@@ -983,6 +983,96 @@
 @media (prefers-reduced-motion: reduce) { .go .glass, .go .round, .go .sl .fill { animation: none; } }
 `;
   var CC_HTML = `<div class="top"><div class="batt glass" id="batt"><span id="bpct">--%</span><div class="shell"><div class="lvl" id="blvl"></div></div></div></div><div class="grid"><div class="glass conn" id="conn"></div><div class="glass media"><div><div class="t" id="mTitle">Not Playing</div><div class="s">Media</div></div><div class="ctl"><div class="ctlb" data-m="prev"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12L18 6v12z"/></svg></div><div class="ctlb big" data-m="play"><svg viewBox="0 0 24 24" id="mIcon"><path d="M8 5v14l11-7z"/></svg></div><div class="ctlb" data-m="next"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18V6l8.5 6z"/></svg></div></div></div><div class="glass tile btn rot" data-t="rotate" style="--c:var(--red)"><i class="halo"></i><i class="glow"></i><svg viewBox="0 0 24 24"><path d="M16.5 3.5A9 9 0 003 12h2a7 7 0 0111.7-5.2L14 9.5h7v-7l-2.500 2.500zM7.500 20.500A9 9 0 0021 12h-2a7 7 0 01-11.700 5.200L10 14.500H3v7l2.500-2.500z"/></svg></div><div class="glass tile btn sil" data-t="silent" style="--c:var(--orange)"><i class="halo"></i><i class="glow"></i><svg viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 002.5-2.5h-5A2.5 2.5 0 0012 22zm7-6v-5c0-3.1-1.600-5.600-4.500-6.300V4a2.500 2.500 0 00-5 0v.7C6.600 5.400 5 7.900 5 11v5l-2 2v1h18v-1l-2-2zM4 3.300L2.700 4.600 19.400 21.300l1.300-1.300z"/></svg></div><div class="glass tile btn dnd" data-t="dnd" style="--c:var(--purple)"><i class="halo"></i><i class="glow"></i><svg viewBox="0 0 24 24"><path d="M12.700 2.200A10 10 0 1021.800 14 8 8 0 0112.700 2.200z"/></svg><div style="position:relative;z-index:1"><b>Do Not Disturb</b><span id="dndS">Off</span></div></div><div class="glass sl slB" id="slB" data-k="brightness"><div class="fill"></div><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 100 10 5 5 0 000-10zM11 1h2v3h-2zM11 20h2v3h-2zM1 11h3v2H1zM20 11h3v2h-3zM4.200 5.600l1.400-1.400 2.100 2.100-1.400 1.400zM16.300 17.700l1.400-1.400 2.100 2.100-1.400 1.400zM17.700 6.300l2.100-2.100 1.400 1.400-2.100 2.100zM4.200 18.400l2.100-2.100 1.400 1.400-2.100 2.100z"/></svg></div></div><div class="glass sl slV" id="slV" data-k="volume"><div class="fill"></div><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.500 3A4.500 4.500 0 0014 8v8a4.500 4.500 0 002.500-4zM14 3.200v2.100a7 7 0 010 13.400v2.100a9 9 0 000-17.600z"/></svg></div></div></div><div class="row4"><div class="glass tile btn " data-t="torch" style="--c:var(--yellow)"><i class="halo"></i><i class="glow"></i><svg viewBox="0 0 24 24"><path d="M7 2h10v5l-2 3v12H9V10L7 7V2zm4 9v3h2v-3z"/></svg></div><div class="glass tile btn " data-s="clock"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 5v5.400l4.200 2.500-.8 1.300L11 13V7h2z"/></svg></div><div class="glass tile btn " data-s="calc"><svg viewBox="0 0 24 24"><path d="M5 2h14a2 2 0 012 2v16a2 2 0 01-2 2H5a2 2 0 01-2-2V4a2 2 0 012-2zm1 3v4h12V5H6zm1 6.500v2h2v-2H7zm4 0v2h2v-2h-2zm4 0v2h2v-2h-2zM7 15.500v2h2v-2H7zm4 0v2h2v-2h-2zm4 0v2h2v-2h-2z"/></svg></div><div class="glass tile btn " data-s="camera"><svg viewBox="0 0 24 24"><path d="M9 3L7.200 5H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V7a2 2 0 00-2-2h-3.200L15 3H9zm3 15a5 5 0 110-10 5 5 0 010 10zm0-2a3 3 0 100-6 3 3 0 000 6z"/></svg></div></div><div class="row4"><div class="glass tile btn stk" data-s="lock"><svg viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></svg></div><div class="glass tile btn stk" data-s="shot"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg></div><div class="glass tile btn stk" data-s="power"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></div><div class="glass tile btn stk" data-s="recents"><svg viewBox="0 0 24 24"><path d="M3 7h18v10H3zM7 3h10M7 21h10"/></svg></div></div><div class="row4"><div class="glass tile btn stk" data-n="assistant"><svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.8L20 11l-5.800 2.200L12 19l-2.200-5.800L4 11l5.800-2.200z"/></svg></div><div class="glass tile btn stk" data-n="notifications"><svg viewBox="0 0 24 24"><path d="M18 16v-5a6 6 0 0 0-12 0v5l-2 2h16zM10 21h4"/></svg></div><div class="glass tile btn stk" data-n="quick"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M8 14v6"/></svg></div><div class="glass tile btn stk" data-s="settings"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12l2-1-1-3-2 .5-1-1 .5-2-3-1-1 2h-1.500l-1-2-3 1 .5 2-1 1-2-.5-1 3 2 1v1.500l-2 1 1 3 2-.5 1 1-.5 2 3 1 1-2h1.500l1 2 3-1-.5-2 1-1 2 .5 1-3-2-1z"/></svg></div></div><div class="banner" id="banner"><b>Turn on Full Control</b>Needed for Lock, Screenshot and Power menu. It only performs actions; it never reads your screen.<br><button id="a11y">Open Accessibility settings</button></div><div class="hint">Swipe up or tap empty space to close</div>`;
+
+  /* ---------- Control Center styles: "27" (round-tile grid), "273" (pill list), "classic" ---------- */
+  var CC_CSS2 = `
+.s27 .rot, .s27 .sil { border-radius: 50%; }
+.s27 .dnd { border-radius: calc(var(--u) * .5); } .s27 .dnd span { display: none; }
+.s27 .sl { border-radius: calc(var(--u) * .5); }
+.s27 .conn { padding: calc(var(--u) * .1); display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: calc(var(--u) * .06); }
+.s27 .conn .mini { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * .06); align-content: center; }
+.s27 .conn .mini .round { width: 100%; aspect-ratio: 1; }
+.s27 .conn > .round { width: 100%; height: 100%; }
+.s27 .row4 { grid-auto-rows: var(--u); }
+.s27 .row4 .tile { border-radius: 50%; }
+.s27 .conn .round svg, .s27 .tile svg { width: calc(var(--u) * .36); height: calc(var(--u) * .36); }
+.s27 .conn .mini .round svg { width: 56%; height: 56%; }
+.s273 .cols { display: flex; gap: var(--g); width: calc(var(--u) * 4 + var(--g) * 3); flex: none; }
+.s273 .left, .s273 .right { width: calc(var(--u) * 2 + var(--g)); display: flex; flex-direction: column; gap: var(--g); }
+.s273 .pill { height: calc(var(--u) * .72); border-radius: calc(var(--u) * .36); display: flex; align-items: center; gap: calc(var(--u) * .12); padding: 0 calc(var(--u) * .14) 0 calc(var(--u) * .1); }
+.s273 .pill .pi { width: calc(var(--u) * .5); height: calc(var(--u) * .5); border-radius: 50%; background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; flex: none; position: relative; z-index: 1; }
+.s273 .pill .pi svg { width: 58%; height: 58%; }
+.s273 .pill .pt { position: relative; z-index: 1; min-width: 0; line-height: 1.15; }
+.s273 .pill .pt b { display: block; font-weight: 600; font-size: calc(var(--u) * .165); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s273 .pill .pt em { display: block; font-style: normal; font-size: calc(var(--u) * .135); color: var(--sub); }
+.s273 .pill.on .pt em { color: rgba(255,255,255,.85); }
+.s273 .media { grid-column: auto; grid-row: auto; height: calc(var(--u) * 1.5); }
+.s273 .sls { display: flex; gap: var(--g); height: calc(var(--u) * 2.4); }
+.s273 .sls .sl { flex: 1; border-radius: calc(var(--u) * .5); grid-column: auto; grid-row: auto; }
+.s273 .circs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--g); }
+.s273 .circs .tile { aspect-ratio: 1; border-radius: 50%; }
+.s273 .circs .tile svg { width: 42%; height: 42%; }
+svg.stk { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+`;
+  var CC_SVG = {
+    air: '<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>',
+    hot: '<svg viewBox="0 0 24 24" class="stk" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round"><path d="' + 'M12 12m-2 0a2 2 0 1 0 4 0 2 2 0 1 0-4 0M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.5 4.5a10.500 10.500 0 0 0 0 15M19.5 4.5a10.500 10.500 0 0 1 0 15' + '"/></svg>',
+    wifi: '<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M12 18.5a1.800 1.800 0 100 3.600 1.800 1.800 0 000-3.600zM12 4C7.900 4 4.200 5.600 1.500 8.300l1.900 1.900C5.600 8 8.600 6.700 12 6.700s6.400 1.300 8.600 3.500l1.900-1.900C19.800 5.600 16.100 4 12 4zm0 5.700c-2.600 0-5 1-6.700 2.800l1.900 1.900c1.200-1.300 3-2 4.800-2s3.600.7 4.800 2l1.900-1.900C17 10.700 14.600 9.700 12 9.700z"/></svg>',
+    data: '<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M2 20h3v-4H2zm5 0h3V12H7zm5 0h3V8h-3zm5 0h3V3h-3z"/></svg>',
+    bt: '<svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg>',
+    nfc: '<svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><path d="M7 8c3 2 3 6 0 8M11 5c5 3 5 11 0 14M15 3c7 4 7 14 0 18"/></svg>',
+    st: function (d) { return '<svg viewBox="0 0 24 24" class="stk"><path d="' + d + '"/></svg>'; }
+  };
+  var CC_P = { torch: IC.torch, timer: 'M12 13m-7 0a7 7 0 1 0 14 0 7 7 0 1 0-14 0M12 13l3-3M10 3h4', calc: IC.calc, cam: IC.cam, lock: IC.lock, shot: IC.shot, alarm: 'M12 13m-7 0a7 7 0 1 0 14 0 7 7 0 1 0-14 0M12 10v3l2 1M5 4L3 6M19 4l2 2', power: IC.power, rec: IC.rec,
+    ai: 'M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z', notif: 'M18 16v-5a6 6 0 0 0-12 0v5l-2 2h16zM10 21h4', quick: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M8 14v6', set: IC.set,
+    mirror: 'M3 7h13v10H3zM8 3h13v10', moon: 'M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z', rot: IC.rotate };
+  function ccTile(attr, key, color, cls) {
+    return '<div class="glass tile btn stk ' + (cls || '') + '" ' + attr + (color ? ' style="--c:' + color + '"' : '') + '>' + (color ? '<i class="halo"></i><i class="glow"></i>' : '') + CC_SVG.st(CC_P[key]) + '</div>';
+  }
+  function ccCommon() {
+    var base = CC_HTML;
+    return {
+      top: base.slice(0, base.indexOf('<div class="grid">')),
+      media: base.slice(base.indexOf('<div class="glass media">'), base.indexOf('<div class="glass tile btn rot"')),
+      sliders: base.slice(base.indexOf('<div class="glass sl slB"'), base.indexOf('<div class="row4">')),
+      tail: base.slice(base.indexOf('<div class="banner"'))
+    };
+  }
+  function ccHtml(style) {
+    var c = ccCommon();
+    if (style === '27') {
+      var rnd = function (attr, svg, col) { return '<div class="round btn" ' + attr + ' style="--c:' + col + '"><i class="halo"></i><i class="glow"></i>' + svg + '</div>'; };
+      var conn = '<div class="glass conn" id="conn">' + rnd('data-c="air"', CC_SVG.air, '#ff9f0a') + rnd('data-s="hotspot"', CC_SVG.hot, '#30d158') + rnd('data-c="wifi"', CC_SVG.wifi, '#0a84ff') +
+        '<div class="mini">' + rnd('data-c="data"', CC_SVG.data, '#30d158') + rnd('data-c="bt"', CC_SVG.bt, '#0a84ff') + rnd('data-s="nfc"', CC_SVG.nfc, '#5e5ce6') + rnd('data-s="location"', CC_SVG.st(IC.loc), '#0a84ff') + '</div></div>';
+      var rot = '<div class="glass tile btn rot stk" data-t="rotate" style="--c:var(--red)"><i class="halo"></i><i class="glow"></i>' + CC_SVG.st(CC_P.rot) + '</div>';
+      var mir = '<div class="glass tile btn sil stk" data-s="recents">' + CC_SVG.st(CC_P.mirror) + '</div>';
+      var dnd = '<div class="glass tile btn dnd" data-t="dnd" style="--c:var(--purple)"><i class="halo"></i><i class="glow"></i>' + CC_SVG.st(CC_P.moon) + '<div style="position:relative;z-index:1"><b>Focus</b><span id="dndS">Off</span></div></div>';
+      var rows = '<div class="row4">' + ccTile('data-t="torch"', 'torch', 'var(--yellow)') + ccTile('data-s="clock"', 'timer') + ccTile('data-s="calc"', 'calc') + ccTile('data-s="camera"', 'cam') + '</div>' +
+        '<div class="row4">' + ccTile('data-s="lock"', 'lock') + ccTile('data-s="shot"', 'shot') + ccTile('data-s="clock"', 'alarm') + ccTile('data-s="power"', 'power') + '</div>' +
+        '<div class="row4">' + ccTile('data-n="assistant"', 'ai') + ccTile('data-n="notifications"', 'notif') + ccTile('data-n="quick"', 'quick') + ccTile('data-s="settings"', 'set') + '</div>';
+      return c.top + '<div class="grid">' + conn + c.media + rot + mir + dnd + c.sliders + rows + c.tail;
+    }
+    // 273: pill list
+    var pill = function (attr, svg, col, name, st) {
+      return '<div class="glass pill btn" ' + attr + ' style="--c:' + col + '"><i class="halo"></i><i class="glow"></i><span class="pi">' + svg + '</span><span class="pt"><b>' + name + '</b><em ' + (st || '') + '></em></span></div>';
+    };
+    var left = pill('data-c="wifi"', CC_SVG.wifi, '#0a84ff', 'Wi‑Fi', 'data-st="wifi"') + pill('data-c="data"', CC_SVG.data, '#30d158', 'Cellular Data', 'data-st="data"') +
+      pill('data-c="air"', CC_SVG.air, '#ff9f0a', 'Airplane Mode', 'data-st="air"') + pill('data-c="bt"', CC_SVG.bt, '#0a84ff', 'Bluetooth', 'data-st="bt"') +
+      pill('data-t="dnd"', CC_SVG.st(CC_P.moon), '#bf5af2', 'Focus', 'id="dndS"') + pill('data-s="hotspot"', CC_SVG.hot, '#30d158', 'Hotspot', 'data-st="hotspot"') +
+      pill('data-s="camera"', CC_SVG.st(CC_P.cam), '#8e8e93', 'Camera', '') + pill('data-s="clock"', CC_SVG.st(CC_P.alarm), '#ff9f0a', 'Alarm', '');
+    var circs = '<div class="circs">' + ccTile('data-t="rotate"', 'rot', 'var(--red)') + ccTile('data-s="recents"', 'mirror') + ccTile('data-t="torch"', 'torch', 'var(--yellow)') + ccTile('data-s="calc"', 'calc') + ccTile('data-s="lock"', 'lock') + ccTile('data-s="settings"', 'set') + '</div>';
+    return c.top + '<div class="cols"><div class="left">' + left + '</div><div class="right">' + c.media + '<div class="sls">' + c.sliders.replace(/<\/div>$/, '') + '</div>' + circs + '</div></div>' + c.tail;
+  }
+  function ccStyle() { try { return localStorage.getItem('p18.cc') || '27'; } catch (e) { return '27'; } }
+  function ccSetStyle(v) {
+    try { localStorage.setItem('p18.cc', v); } catch (e) {}
+    ccBuilt = false; ccShadow.innerHTML = '';
+  }
+  function ccPaint2() {
+    var s = ccLast, m = { wifi: s.wifi, bt: s.bt };
+    ccQA('[data-st]').forEach(function (e) { var k = e.getAttribute('data-st'); e.textContent = m[k] === undefined ? '' : (m[k] ? 'On' : 'Off'); });
+    ccQA('.pill[data-c],.pill[data-t]').forEach(function (e) { var k = e.getAttribute('data-c') || e.getAttribute('data-t'); e.classList.toggle('on', !!(k === 'dnd' ? s.dnd : s[k])); });
+  }
   var ccHost = $('ccHost'), ccShadow = ccHost.attachShadow({ mode: 'open' }), ccBuilt = false, ccNoClose = false, ccPlaying = false, ccLast = {};
   function ccQ(s) { return ccShadow.querySelector(s); }
   function ccQA(s) { return Array.prototype.slice.call(ccShadow.querySelectorAll(s)); }
@@ -996,10 +1086,11 @@
   ];
   function buildCC() {
     if (ccBuilt) return; ccBuilt = true;
-    ccShadow.innerHTML = '<style>' + CC_CSS + '</style><div class="wrap" id="wrap">' + CC_HTML + '</div>';
+    var sty = ccStyle();
+    ccShadow.innerHTML = '<style>' + CC_CSS + CC_CSS2 + '</style><div class="wrap s' + sty + '" id="wrap">' + (sty === 'classic' ? CC_HTML : ccHtml(sty)) + '</div>';
     ccLayout();
-    var conn = ccQ('#conn');
-    CC_CONN.forEach(function (c) {
+    var conn = sty === 'classic' ? ccQ('#conn') : null;
+    if (conn) CC_CONN.forEach(function (c) {
       var d = document.createElement('div'); d.className = 'round btn'; d.setAttribute('data-c', c[0]); d.style.setProperty('--c', c[1]);
       d.innerHTML = '<i class="halo"></i><i class="glow"></i><svg viewBox="0 0 24 24"><path d="' + c[2] + '"/></svg>';
       conn.appendChild(d);
@@ -1074,6 +1165,7 @@
     ccQ('#mIcon').innerHTML = ccPlaying ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
     ccQ('#banner').style.display = (A && !s.a11y) ? 'block' : 'none';
     ccQ('#dndS').textContent = on.dnd ? 'On' : 'Off';
+    ccPaint2();
   }
   function readStates() { if (!A) return {}; try { return JSON.parse(A.getStates()); } catch (e) { return {}; } }
   function refresh() {
@@ -1771,10 +1863,21 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
     var g4 = grp(b, 'Launcher');
     sNav(g4, 'Customize', null, function () { hide(stg); setTimeout(openCz, 200); }, sico('#AF52DE', SP.app));
     sNav(g4, 'Assistant', null, function () { hide(stg); setTimeout(openAI, 200); }, sico('#5856D6', SP.ai));
+    sNav(g4, 'Control Center', ccStyle() === '273' ? 'iOS 27.3' : ccStyle() === 'classic' ? 'Classic' : 'iOS 27', function () { stCC(); }, sico('#8E8E93', SP.disp));
     sSwitch(g4, 'Lock screen', function () { return cfg.lockscreen; }, function (v) { cfg.lockscreen = v; save(); }, sico('#FF9500', SP.lock));
     var g5 = grp(b);
     sNav(g5, 'About', null, function () { stAbout(); }, sico('#8E8E93', SP.about));
     return p;
+  }
+  function stCC() {
+    stPush(function () {
+      var p = stPage('Control Center', 'Control Center');
+      var g = grp(p.body, 'Style', 'Swipe down from the top-right to open it. Pick the look you like; the change applies next time you open it.');
+      sSeg(g, ccStyle(), [['27', 'iOS 27'], ['273', 'iOS 27.3'], ['classic', 'Classic']], function (v) { ccSetStyle(v); stToast('Control Center: ' + (v === '273' ? 'iOS 27.3' : v === 'classic' ? 'Classic' : 'iOS 27')); });
+      var g2 = grp(p.body, 'What each one looks like');
+      g2.appendChild(E('div', 'preview', 'iOS 27: big round tiles, connectivity block, Focus pill and two tall sliders.\niOS 27.3: a list of wide pills (Wi\u2011Fi, Cellular, Airplane, Bluetooth, Focus\u2026) with a media card and sliders beside it.\nClassic: the original compact layout.'));
+      return p;
+    });
   }
   function stNotif() {
     stPush(function () {
