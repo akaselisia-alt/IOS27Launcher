@@ -222,10 +222,38 @@
   #wpick .tg { width: 46px; height: 28px; border-radius: 14px; background: rgba(255,255,255,.25); position: relative; transition: background .2s; }
   #wpick .tg::after { content: ""; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .25s var(--spring); }
   #wpick .tg.on { background: #30d158; } #wpick .tg.on::after { transform: translateX(18px); }
+
+  /* ---- iOS look: edge-to-edge big icons, no names, status bar, banner widgets ---- */
+  #pages { padding-top: 58px; }
+  .page { padding: 10px 14px 0; gap: 0 2px; }
+  .ico { box-shadow: 0 5px 12px rgba(0,0,0,.25); }
+  #sbar { position: fixed; top: 0; left: 0; right: 0; height: 50px; z-index: 4; display: flex; justify-content: space-between; align-items: center; padding: 8px 30px 0; color: #fff; font-weight: 700; font-size: 17px; pointer-events: none; text-shadow: 0 1px 6px rgba(0,0,0,.35); }
+  #sbar .r { display: flex; align-items: center; gap: 6px; }
+  #sbar svg { height: 13px; width: auto; fill: #fff; }
+  #sbar .bt { position: relative; min-width: 26px; height: 13px; padding: 0 4px; border-radius: 4px; background: #fff; color: #111; font-size: 10.5px; font-weight: 800; line-height: 13px; text-align: center; text-shadow: none; }
+  #sbar .bt::after { content: ""; position: absolute; right: -3px; top: 4px; width: 2px; height: 5px; border-radius: 0 2px 2px 0; background: rgba(255,255,255,.7); }
+  body.locked #sbar { display: none; }
+  .wrow.hasTop { grid-template-rows: 1fr 1fr; grid-row: span 4; }
+  .wrow { gap: 12px; }
+  .wrow .stk.top { grid-column: 1 / -1; }
+  .stk { min-height: 0; height: 100%; }
+  .stk .wg { min-height: 0; }
+  .wg.txt { backdrop-filter: none; -webkit-backdrop-filter: none; border: .5px solid rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center; text-align: center; box-shadow: 0 8px 22px rgba(0,0,0,.28); }
+  .wg.txt span { font-size: 54px; line-height: 1.05; padding: 0 12px; word-break: break-word; }
+  .wg.pho { background-size: cover; background-position: center; border: .5px solid rgba(255,255,255,.3); display: flex; align-items: flex-end; justify-content: center; }
+  .wg.pho em { font-style: normal; font-size: 13px; opacity: .85; padding-bottom: 14px; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+  #wpick .ed { margin: 0 0 14px; }
+  #wpick input[type=text] { width: 100%; box-sizing: border-box; padding: 11px 13px; border-radius: 14px; border: .5px solid rgba(255,255,255,.3); background: rgba(255,255,255,.14); color: #fff; font-size: 16px; outline: none; }
+  #wpick .sw2 { display: inline-block; width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); margin-right: 8px; vertical-align: middle; }
+  #wpick .sw2.on { border-color: #fff; transform: scale(1.12); }
+  #wpick .pn { max-height: 88vh; overflow-y: auto; }
+  #dock { gap: 0; justify-content: space-around; }
+  #dock .ico { --ico: min(66px, calc((100vw - 28px - 40px) / 5)); width: var(--ico); height: var(--ico); }
 </style>
 </head>
 <body>
   <div id="wall"></div>
+  <div id="sbar"><span id="sbt"></span><span class="r"><svg viewBox="0 0 20 13"><rect x="0" y="9" width="3.4" height="4" rx="1"/><rect x="5.5" y="6" width="3.4" height="7" rx="1"/><rect x="11" y="3" width="3.4" height="10" rx="1"/><rect x="16.5" y="0" width="3.4" height="13" rx="1" opacity=".4"/></svg><svg viewBox="0 0 18 13"><path d="M9 12.5l2.3-2.6a3.4 3.4 0 0 0-4.6 0zM3.6 8.2L5 9.6a5.6 5.6 0 0 1 8 0l1.4-1.4a7.6 7.6 0 0 0-10.8 0zM.6 5.2l1.4 1.4a9.8 9.8 0 0 1 14 0l1.4-1.4a11.8 11.8 0 0 0-16.8 0z"/></svg><span class="bt" id="sbb">100</span></span></div>
   <div id="grab"></div>
   <div id="clock"><div id="date"></div><div id="time"></div></div>
   <div id="pages"></div>
@@ -344,8 +372,9 @@
   function msg(t) { var m = $('msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(msgT); msgT = setTimeout(function () { m.style.display = 'none'; }, 2600); }
 
   /* ---------- Settings ---------- */
-  var DEF = { wall: 'liquid', cols: 4, size: 54, labels: true, shape: 'squircle', clock: true, lockscreen: true, hidden: [], dock: [] };
+  var DEF = { wall: 'liquid', cols: 4, size: 96, labels: false, shape: 'squircle', clock: true, lockscreen: true, hidden: [], dock: [] };
   var cfg = load();
+  try { if (!localStorage.getItem('p18.look2')) { localStorage.setItem('p18.look2', '1'); cfg.labels = false; cfg.size = 96; localStorage.setItem('ios27cfg', JSON.stringify(cfg)); } } catch (e) {}
   function load() { try { return Object.assign({}, DEF, JSON.parse(localStorage.getItem('ios27cfg') || '{}')); } catch (e) { return Object.assign({}, DEF); } }
   function saveLocal() { try { localStorage.setItem('ios27cfg', JSON.stringify(cfg)); } catch (e) {} }
   function save() { saveLocal(); scheduleSync(); }
@@ -516,7 +545,7 @@
     var h = pages.clientHeight || 400;
     var ico = Math.max(38, Math.min(cfg.size, Math.floor(w / cfg.cols - 14)));
     var cell = ico + (cfg.labels ? 30 : 16);
-    var rows = Math.max(3, Math.floor((h - 12) / cell));
+    var rows = Math.max(3, Math.floor((h - 34) / cell));
     var r = document.documentElement.style;
     r.setProperty('--ico', ico + 'px'); r.setProperty('--cell', cell + 'px');
     return rows * cfg.cols;
@@ -554,7 +583,7 @@
     pages.innerHTML = ''; dots.innerHTML = '';
     var i = 0, first = true;
     while (i < home.length || first) {
-      var cap = first ? Math.max(cfg.cols, per - 2 * cfg.cols) : per;
+      var cap = first ? Math.max(cfg.cols, per - (wcfg().top.length ? 4 : 2) * cfg.cols) : per;
       var p = document.createElement('div'); p.className = 'page';
       if (first) p.appendChild(widgets());
       home.slice(i, i + cap).forEach(function (a) { p.appendChild(tile(a)); });
@@ -566,10 +595,12 @@
   }
 
   /* Home screen widget stacks: swipe a stack to flip, long-press to personalise, smart order by time of day */
-  var WKINDS = { clock: 'Clock', weather: 'Weather', calendar: 'Calendar', music: 'Music', health: 'Health', notes: 'Notes' };
+  var WKINDS = { text: 'Text', photo: 'Photo', clock: 'Clock', weather: 'Weather', calendar: 'Calendar', music: 'Music', health: 'Health', notes: 'Notes' };
+  var WFONTS = { script: ['Script', '"Snell Roundhand","Brush Script MT","Apple Chancery",cursive', 'italic'], bold: ['Bold', 'Impact,"Arial Black",Haettenschweiler,sans-serif', 'normal'], serif: ['Serif', 'Georgia,"Times New Roman",serif', 'normal'], clean: ['Clean', 'var(--sf)', 'normal'] };
+  var WCOL = ['#ffffff', '#ff6fb1', '#7a0020', '#111111', '#ffd24a', '#5ac8fa'], WBG = ['#000000', '#1c1c1e', '#7a0020', '#ff6fb1', '#0a84ff', 'glass'];
   function wcfg() {
-    var d = { a: ['clock', 'calendar', 'notes'], b: ['weather', 'music', 'health'], smart: true };
-    try { var c = JSON.parse(localStorage.getItem('p18.w')); if (c && c.a && c.b) return c; } catch (e) {}
+    var d = { top: ['text'], a: ['photo', 'clock', 'calendar'], b: ['weather', 'music', 'health'], smart: false, txt: { t: 'Blessed', c: '#ff6fb1', bg: '#000000', f: 'script' } };
+    try { var c = JSON.parse(localStorage.getItem('p18.w')); if (c && c.a && c.b) { c.top = c.top || []; c.txt = c.txt || d.txt; return c; } } catch (e) {}
     return d;
   }
   function wsave(c) { try { localStorage.setItem('p18.w', JSON.stringify(c)); } catch (e) {} }
@@ -583,6 +614,18 @@
     var w = document.createElement('div'); w.className = 'wg'; w.dataset.k = kind;
     var d = new Date();
     if (kind === 'clock') { w.innerHTML = '<small id="wgDate"></small><div class="big" id="wgTime"></div><div class="t">Local time</div>'; w.onclick = function () { if (A) { closeAll(); A.openApp('com.google.android.deskclock'); } }; }
+    else if (kind === 'text') {
+      var tx = wcfg().txt, F = WFONTS[tx.f] || WFONTS.clean, len = (tx.t || '').length;
+      w.className = 'wg txt'; w.style.background = tx.bg === 'glass' ? 'rgba(255,255,255,.2)' : tx.bg; w.style.color = tx.c;
+      w.innerHTML = '<span></span>'; var sp = w.firstChild; sp.textContent = tx.t || 'Tap to edit';
+      sp.style.fontFamily = F[1]; sp.style.fontStyle = F[2]; sp.style.fontSize = Math.max(26, Math.min(64, 420 / Math.max(5, len))) + 'px';
+      w.onclick = wpicker;
+    }
+    else if (kind === 'photo') {
+      var ph = ''; try { ph = localStorage.getItem('p18.photo') || ''; } catch (e) {}
+      w.className = 'wg pho'; if (ph) w.style.backgroundImage = 'url(' + ph + ')'; else w.innerHTML = '<em>Tap to add a photo</em>';
+      w.onclick = function () { if (!ph) wphoto(); };
+    }
     else if (kind === 'weather') {
       var place = null, cache = null;
       try { place = JSON.parse(localStorage.getItem('wx.place')); cache = JSON.parse(localStorage.getItem('wx.cache')); } catch (e) {}
@@ -631,7 +674,8 @@
     return st;
   }
   function widgets() {
-    var c = wcfg(), row = document.createElement('div'); row.className = 'wrow';
+    var c = wcfg(), row = document.createElement('div'); row.className = 'wrow' + (c.top.length ? ' hasTop' : '');
+    if (c.top.length) { var ts = wstack(c.top, false); ts.classList.add('top'); row.appendChild(ts); }
     row.appendChild(wstack(c.a, c.smart)); row.appendChild(wstack(c.b, c.smart));
     setTimeout(tick, 0);
     return row;
@@ -640,8 +684,16 @@
     var c = wcfg(), pn = $('wpn');
     function draw() {
       var h = '<h3>Edit widgets</h3><p>Pick what each stack shows. Swipe a stack on the home screen to flip through it.</p>';
-      ['a', 'b'].forEach(function (s) {
-        h += '<div style="font-size:13px;opacity:.7;margin:6px 0">' + (s === 'a' ? 'Left stack' : 'Right stack') + '</div><div class="ch">';
+      h += '<div class="ed"><div style="font-size:13px;opacity:.7;margin:6px 0">Banner / text widget</div><input type="text" id="wtx" maxlength="24" value="' + esc(c.txt.t) + '">';
+      h += '<div style="margin:10px 0 4px;font-size:12px;opacity:.7">Text colour</div>';
+      WCOL.forEach(function (x) { h += '<span class="sw2' + (c.txt.c === x ? ' on' : '') + '" data-tc="' + x + '" style="background:' + x + '"></span>'; });
+      h += '<div style="margin:10px 0 4px;font-size:12px;opacity:.7">Background</div>';
+      WBG.forEach(function (x) { h += '<span class="sw2' + (c.txt.bg === x ? ' on' : '') + '" data-tb="' + x + '" style="background:' + (x === 'glass' ? 'rgba(255,255,255,.35)' : x) + '"></span>'; });
+      h += '<div class="ch" style="margin-top:10px">';
+      Object.keys(WFONTS).forEach(function (k) { h += '<span data-tf="' + k + '" class="' + (c.txt.f === k ? 'on' : '') + '">' + WFONTS[k][0] + '</span>'; });
+      h += '<span data-photo="1">Choose photo</span></div></div>';
+      ['top', 'a', 'b'].forEach(function (s) {
+        h += '<div style="font-size:13px;opacity:.7;margin:6px 0">' + (s === 'top' ? 'Top banner (empty = none)' : s === 'a' ? 'Left stack' : 'Right stack') + '</div><div class="ch">';
         Object.keys(WKINDS).forEach(function (k) { h += '<span data-s="' + s + '" data-k="' + k + '" class="' + (c[s].indexOf(k) >= 0 ? 'on' : '') + '">' + WKINDS[k] + '</span>'; });
         h += '</div>';
       });
@@ -650,14 +702,24 @@
       [].forEach.call(pn.querySelectorAll('.ch span'), function (el) {
         el.onclick = function () {
           var s = el.dataset.s, k = el.dataset.k, i = c[s].indexOf(k);
-          if (i >= 0) { if (c[s].length > 1) c[s].splice(i, 1); } else c[s].push(k);
+          if (i >= 0) { if (c[s].length > 1 || s === 'top') c[s].splice(i, 1); } else c[s].push(k);
           draw();
         };
       });
+      $('wtx').oninput = function () { c.txt.t = this.value; };
+      [].forEach.call(pn.querySelectorAll('[data-tc]'), function (el) { el.onclick = function () { c.txt.c = el.dataset.tc; draw(); }; });
+      [].forEach.call(pn.querySelectorAll('[data-tb]'), function (el) { el.onclick = function () { c.txt.bg = el.dataset.tb; draw(); }; });
+      [].forEach.call(pn.querySelectorAll('[data-tf]'), function (el) { el.onclick = function () { c.txt.f = el.dataset.tf; draw(); }; });
+      pn.querySelector('[data-photo]').onclick = function () { wsave(c); wphoto(); };
       $('wsm').onclick = function () { c.smart = !c.smart; draw(); };
       $('wdone').onclick = function () { wsave(c); $('wpick').classList.remove('in'); render(); };
     }
     draw(); $('wpick').classList.add('in');
+  }
+  function wphoto() {
+    window._wgPick = true;
+    if (A && A.pickWallpaper) A.pickWallpaper();
+    else { var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.onchange = function () { var r = new FileReader(); r.onload = function () { window.onWallpaper(r.result); }; if (f.files[0]) r.readAsDataURL(f.files[0]); }; f.click(); }
   }
   $('wpick').addEventListener('click', function (e) { if (e.target === this) { this.classList.remove('in'); } });
 
@@ -672,6 +734,7 @@
     requestAnimationFrame(function () { rafPending = false; updateDots(); });
   }, { passive: true });
   window.addEventListener('resize', function () { if (layout() !== lastPer) render(); });
+  [150, 600, 1500].forEach(function (t) { setTimeout(function () { if (layout() !== lastPer) render(); }, t); });
 
   function tick() {
     var d = new Date();
@@ -681,7 +744,12 @@
     $('lsTime').textContent = t; $('lsDate').textContent = dt;
     var gt = $('wgTime'); if (gt) { gt.textContent = t; $('wgDate').textContent = d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' }); }
   }
-  tick(); setInterval(tick, 5000);
+  function sbar() {
+    var d = new Date(); $('sbt').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/ ?[AP]M/i, '');
+    var b = 100; try { if (A) { var x = A.getBattery(); if (x >= 0) b = x; } } catch (e) {}
+    $('sbb').textContent = b;
+  }
+  tick(); sbar(); setInterval(tick, 5000); setInterval(sbar, 15000);
 
   /* ---------- Sheets (spring in/out) ---------- */
   var lib = $('lib'), cz = $('cz'), cc = $('cc'), rc = $('rc'), ai = $('ai'), stg = $('st'), stor = $('store'), wxs = $('weather'), mus = $('music'), bis = $('bi'), ls = $('ls');
@@ -747,6 +815,18 @@
     box.appendChild(p);
   }
   window.onWallpaper = function (data) {
+    if (window._wgPick) {
+      window._wgPick = false;
+      var im = new Image();
+      im.onload = function () {
+        var s = Math.min(1, 700 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * s); cv.height = Math.round(im.height * s);
+        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+        try { localStorage.setItem('p18.photo', cv.toDataURL('image/jpeg', .82)); } catch (e) { msg('Photo too large to save'); return; }
+        var c = wcfg(); if (c.top.indexOf('photo') < 0 && c.a.indexOf('photo') < 0 && c.b.indexOf('photo') < 0) { c.a.unshift('photo'); wsave(c); }
+        render(); closeAll();
+      };
+      im.src = data; return;
+    }
     try { localStorage.setItem('ios27wall', data); } catch (e) { msg('Photo too large to save'); return; }
     cfg.wall = 'custom'; save(); applyWall(); buildWalls();
   };
