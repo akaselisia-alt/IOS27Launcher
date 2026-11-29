@@ -256,6 +256,11 @@
   #lsDate { font-size: 19px; font-weight: 700; margin-top: 18px; opacity: 1; text-shadow: 0 1px 8px rgba(0,0,0,.25); }
   #lsTime { transform: none !important; margin: 0 auto !important; display: flex; justify-content: center; background: none; -webkit-background-clip: border-box; color: inherit; line-height: .82; letter-spacing: 0; font-variant-numeric: normal; transform-origin: 50% 0; white-space: nowrap; }
   #lsTime .g { display: inline-block; background: linear-gradient(180deg, var(--c1, rgba(255,255,255,.62)), var(--c2, rgba(255,255,255,.16))); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 1.5px var(--c3, rgba(255,255,255,.5)); filter: drop-shadow(0 2px 10px rgba(0,0,0,.18)); }
+  #lsTime.bold .g { -webkit-text-stroke: 0; background: linear-gradient(180deg, #fff, rgba(255,255,255,.88)); -webkit-background-clip: text; background-clip: text; }
+  #lsSub { display: none; width: 86%; margin: 8px auto 0; align-items: center; justify-content: space-between; }
+  #lsSub.on { display: flex; }
+  #lsSub b { font: italic 400 44px/1 "Snell Roundhand","Brush Script MT","Apple Chancery",cursive; letter-spacing: 1px; text-shadow: 0 1px 8px rgba(0,0,0,.3); }
+  #lsSub .lw { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.14); }
   #lsTime.stack { flex-direction: column; align-items: center; } #lsTime.stack .g { display: block; }
   #lsW { position: absolute; left: 22px; right: 22px; bottom: 150px; height: 74px; border-radius: 26px; display: flex; justify-content: space-evenly; align-items: center; background: rgba(255,255,255,.10); border: .5px solid rgba(255,255,255,.28); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
   #lsW:empty { display: none; }
@@ -286,8 +291,8 @@
   #lsPanel .tabs span.on { background: #fff; color: #111; }
 
   /* ---- iOS App Library: last page, categories as glass folders, A-Z search ---- */
-  body.onlib #dock, body.onlib #psearch { opacity: 0; pointer-events: none; transform: translateY(14px); }
-  #dock, #psearch { transition: opacity .3s, transform .3s var(--spring); }
+  body:not(.locked):not(.unlocking) #dock, body:not(.locked):not(.unlocking) #psearch, body:not(.locked):not(.unlocking) #dots { opacity: calc(1 - var(--lib, 0)); transition: none; }
+  body.onlib #dock, body.onlib #psearch, body.onlib #dots { visibility: hidden; pointer-events: none; }
   .libpage { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow-y: auto; overflow-x: hidden; padding: 4px 16px 24px; box-sizing: border-box; scrollbar-width: none; overscroll-behavior: contain; }
   .libpage::-webkit-scrollbar { display: none; }
   .lbsearch { display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; border-radius: 20px; margin: 4px 0 16px; font-size: 16px; color: rgba(255,255,255,.85); background: rgba(120,120,128,.32); border: .5px solid rgba(255,255,255,.2); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); }
@@ -418,6 +423,7 @@
       <div id="lsLock"><svg viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
       <div id="lsDate"></div>
       <div id="lsTime"></div>
+      <div id="lsSub"><b id="lsSubT"></b><span id="lsRw"></span></div>
     </div>
     <div id="lsW"></div>
     <div id="lsEdit"><span id="lsCancel">Cancel</span><span id="lsDone">Done</span></div>
@@ -484,7 +490,7 @@
   ];
   /* Video wallpapers (bundled clips, looped and muted) */
   var VIDS = [['vorig', 'Hellcat Night', 'orig'], ['vneon', 'Hellcat Neon', 'neon'], ['vnoir', 'Hellcat Noir', 'noir'], ['vember', 'Hellcat Ember', 'ember'], ['vice', 'Hellcat Ice', 'ice'], ['vdream', 'Hellcat Dream', 'dream']];
-  var IMGS = [['iflpink', 'Fluted Pink', 'wall_flute_pink'], ['iflamber', 'Fluted Amber', 'wall_flute_amber'], ['iflcyan', 'Fluted Cyan', 'wall_flute_cyan'], ['icoral', 'Coral Glass', 'wall_coral'], ['icrystal', 'Crystal Blue', 'wall_crystal']];
+  var IMGS = [['isilk', 'Silk Champagne', 'wall_silk'], ['iglow', 'Thermal Glow', 'wall_glow'], ['iflpink', 'Fluted Pink', 'wall_flute_pink'], ['iflamber', 'Fluted Amber', 'wall_flute_amber'], ['iflcyan', 'Fluted Cyan', 'wall_flute_cyan'], ['icoral', 'Coral Glass', 'wall_coral'], ['icrystal', 'Crystal Blue', 'wall_crystal']];
   var WALLS = {};
   IMGS.forEach(function (v) { WALLS[v[0]] = { name: v[1], base: '#000', blobs: [], css: 'url("' + v[2] + '.jpg") center/cover', live: false }; });
   VIDS.forEach(function (v) { WALLS[v[0]] = { name: v[1] + ' \u25b6 Video', base: '#000', blobs: [], css: 'url("wall_' + v[2] + '.jpg") center/cover', live: false, video: 'wall_' + v[2] + '.mp4' }; });
@@ -892,7 +898,10 @@
     var pages = $('pages');
     var idx = Math.round(pages.scrollLeft / Math.max(pages.clientWidth, 1));
     document.querySelectorAll('#dots i').forEach(function (d, i) { d.classList.toggle('on', i === idx); });
-    document.body.classList.toggle('onlib', idx === document.querySelectorAll('#dots i').length - 1 && idx > 0);
+    var n = document.querySelectorAll('#dots i').length, W = Math.max(pages.clientWidth, 1);
+    var pr = n > 1 ? Math.max(0, Math.min(1, (pages.scrollLeft - (n - 2) * W) / W)) : 0;
+    document.body.style.setProperty('--lib', pr.toFixed(3));
+    document.body.classList.toggle('onlib', pr > .92);
   }
   var rafPending = false;
   $('pages').addEventListener('scroll', function () {
@@ -1418,9 +1427,10 @@ svg.stk { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: r
   window.onWake = function () { if (cfg.lockscreen) showLock(); };
 
   /* ---------- iOS 26 lock screen: customisable clock + bottom widgets ---------- */
-  var LS_DEF = { style: 'tall', color: 'glass', size: 100, date: true, w: ['battery', 'weather', 'date'] };
+  var LS_DEF = { style: 'tall', color: 'glass', size: 100, date: true, w: ['battery', 'weather', 'date'], sub: 'hello', subOn: false, rw: 'battery' };
   var LS_COL = { glass: ['rgba(255,255,255,.62)', 'rgba(255,255,255,.16)', 'rgba(255,255,255,.5)'], pink: ['#ffd0ea', 'rgba(255,111,177,.35)', '#ff8cc6'], cyan: ['#c9f6ff', 'rgba(90,200,250,.35)', '#7fdcff'], amber: ['#ffe2a8', 'rgba(255,170,40,.35)', '#ffc15a'], mint: ['#d4ffe6', 'rgba(70,220,150,.3)', '#8ff0bd'], lav: ['#e6dcff', 'rgba(150,120,255,.35)', '#b8a2ff'], solid: ['#ffffff', '#ffffff', '#ffffff'] };
-  var LS_STYLES = [['tall', 'Tall'], ['stack', 'Stacked'], ['round', 'Round'], ['serif', 'Serif']];
+  var LS_STYLES = [['tall', 'Tall'], ['wide', 'Glass wide'], ['bold', 'Bold'], ['stack', 'Stacked'], ['round', 'Round'], ['serif', 'Serif']];
+  var LS_PRESETS = [['iOS 27 glass', { style: 'wide', color: 'amber', subOn: false, wall: 'isilk' }], ['iOS 27.3 bold + hello', { style: 'bold', color: 'solid', subOn: true, sub: 'hello', rw: 'battery', wall: 'iglow' }], ['Tall glass', { style: 'tall', color: 'glass', subOn: false, wall: 'iflpink' }]];
   var LS_WK = { battery: 'Battery', weather: 'Weather', date: 'Date', health: 'Water', notes: 'Notes', music: 'Music', ai: 'Assistant', clock: 'Clock' };
   function lsLoad() { try { var c = JSON.parse(localStorage.getItem('p18.ls')); if (c) return Object.assign({}, LS_DEF, c); } catch (e) {} return Object.assign({}, LS_DEF); }
   var lsCfg = lsLoad();
@@ -1432,12 +1442,13 @@ svg.stk { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: r
     var el = $('lsTime'); if (!el) return;
     var cs = LS_COL[lsCfg.color] || LS_COL.glass, st = lsCfg.style;
     el.style.setProperty('--c1', cs[0]); el.style.setProperty('--c2', cs[1]); el.style.setProperty('--c3', cs[2]);
-    el.className = st === 'stack' ? 'stack' : '';
+    el.className = st === 'stack' ? 'stack' : st === 'bold' ? 'bold' : '';
+    lsSubPaint();
     var H = window.innerHeight, W = window.innerWidth, k = (lsCfg.size || 100) / 100;
     var parts = t.split(':');
-    var fam = st === 'serif' ? 'Georgia,"Times New Roman",serif' : st === 'round' ? 'ui-rounded,"SF Pro Rounded","Nunito","Arial Rounded MT Bold",system-ui,sans-serif' : '"Oswald","Bebas Neue","Roboto Condensed","Arial Narrow",system-ui,sans-serif';
+    var fam = st === 'bold' || st === 'wide' ? '-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",system-ui,sans-serif' : st === 'serif' ? 'Georgia,"Times New Roman",serif' : st === 'round' ? 'ui-rounded,"SF Pro Rounded","Nunito","Arial Rounded MT Bold",system-ui,sans-serif' : '"Oswald","Bebas Neue","Roboto Condensed","Arial Narrow",system-ui,sans-serif';
     el.style.fontFamily = fam;
-    el.style.fontWeight = st === 'round' ? '800' : st === 'serif' ? '300' : '200';
+    el.style.fontWeight = st === 'round' ? '800' : st === 'serif' ? '300' : st === 'bold' ? '700' : st === 'wide' ? '800' : '200';
     if (st === 'stack') {
       el.innerHTML = '<span class="g">' + parts[0] + '</span><span class="g">' + (parts[1] || '') + '</span>';
       el.style.fontSize = Math.round(H * .15 * k) + 'px'; el.style.lineHeight = '.9'; el.style.transform = 'none';
@@ -1446,40 +1457,52 @@ svg.stk { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: r
     el.innerHTML = '<span class="g">' + t + '</span>';
     var g = el.firstChild;
     el.style.lineHeight = '.82';
-    var fs = Math.round(H * (st === 'tall' ? .36 : .2) * k);
+    var fs = Math.round(H * (st === 'tall' ? .36 : st === 'bold' ? .115 : st === 'wide' ? .2 : .2) * k);
     el.style.fontSize = fs + 'px'; el.style.transform = 'none'; g.style.transform = 'none';
-    var nat = g.offsetWidth || 1, maxW = W * .86, sx = st === 'tall' ? Math.min(.7, maxW / nat) : Math.min(1, maxW / nat);
+    var nat = g.offsetWidth || 1, maxW = W * .86, sx = st === 'tall' ? Math.min(.7, maxW / nat) : st === 'wide' ? Math.min(1, W * .94 / nat) : Math.min(1, maxW / nat);
+    el.style.letterSpacing = st === 'bold' ? '-2px' : '0';
     g.style.transformOrigin = '50% 0'; g.style.transform = 'scale(' + sx + ',1)';
     el.style.height = Math.round(fs * .84) + 'px';
+  }
+  function lsBuildW(k) {
+    var d = new Date();
+    function ring(pct) { var C = 2 * Math.PI * 24; return '<svg class="r" viewBox="0 0 56 56"><circle class="bg" cx="28" cy="28" r="24"/><circle class="fg" cx="28" cy="28" r="24" stroke-dasharray="' + (C * Math.max(.03, Math.min(1, pct))).toFixed(1) + ' ' + C.toFixed(1) + '"/></svg>'; }
+    function ico(p) { return '<svg class="i" viewBox="0 0 24 24"><path d="' + p + '"/></svg>'; }
+    var w = document.createElement('div'); w.className = 'lw'; w.dataset.k = k; var act = null;
+    if (k === 'battery') { var b = -1; try { if (A) b = A.getBattery(); } catch (e) {} w.innerHTML = ring(b >= 0 ? b / 100 : 1) + '<span>' + (b >= 0 ? b : '⚡') + '</span>'; }
+    else if (k === 'weather') {
+      var pl = null, ch = null; try { pl = JSON.parse(localStorage.getItem('wx.place')); ch = JSON.parse(localStorage.getItem('wx.cache')); } catch (e) {}
+      var tmp = ch && ch.d && ch.d.current ? Math.round(ch.d.current.temperature_2m) : null;
+      w.innerHTML = ring(tmp == null ? .5 : Math.max(.05, Math.min(1, (tmp + 5) / 45))) + '<span>' + (tmp == null ? '☀︎' : tmp + '°') + '</span>'; act = openWeather;
+    }
+    else if (k === 'date') { w.innerHTML = ring(d.getDate() / new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()) + '<span>' + d.getDate() + '<small>' + d.toLocaleDateString([], { month: 'short' }) + '</small></span>'; act = function () { openBuiltin('cal'); }; }
+    else if (k === 'health') { var wt = 0, key = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); try { wt = ((JSON.parse(localStorage.getItem('bi.health')) || {})[key] || {}).water || 0; } catch (e) {} w.innerHTML = ring(wt / 8) + '<span>' + wt + '<small>of 8</small></span>'; act = function () { openBuiltin('health'); }; }
+    else if (k === 'notes') { w.innerHTML = ring(1) + ico('M6 3h12v18H6zM9 8h6M9 12h6M9 16h4'); act = function () { openBuiltin('notes'); }; }
+    else if (k === 'music') { w.innerHTML = ring(1) + ico('M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-2.5-2.5M19 16a2.500 2.500 0 1 1-2.500-2.500'); act = openMusic; }
+    else if (k === 'ai') { w.innerHTML = ring(1) + ico('M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z'); act = openAI; }
+    else if (k === 'clock') { w.innerHTML = ring(1) + ico('M12 12m-8 0a8 8 0 1 0 16 0 8 8 0 1 0-16 0M12 7v5l3 2'); act = function () { if (A) A.openApp('com.google.android.deskclock'); }; }
+
+    w.addEventListener('click', function () { if (lsEditing) { lsOpenPanel('widgets'); return; } if (act) { unlock(); setTimeout(act, 700); } });
+    w.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
+    return w;
+  }
+  function lsSubPaint() {
+    var s = $('lsSub'); if (!s) return;
+    s.classList.toggle('on', !!lsCfg.subOn); $('lsSubT').textContent = lsCfg.sub || '';
+    var box = $('lsRw'); box.innerHTML = '';
+    if (lsCfg.subOn && lsCfg.rw && lsCfg.rw !== 'none') { var tmp = lsBuildW(lsCfg.rw); if (tmp) box.appendChild(tmp); }
   }
   function lsWidgets() {
     var box = $('lsW'); box.innerHTML = '';
     var d = new Date();
     function ring(pct) { var C = 2 * Math.PI * 24; return '<svg class="r" viewBox="0 0 56 56"><circle class="bg" cx="28" cy="28" r="24"/><circle class="fg" cx="28" cy="28" r="24" stroke-dasharray="' + (C * Math.max(.03, Math.min(1, pct))).toFixed(1) + ' ' + C.toFixed(1) + '"/></svg>'; }
     function ico(p) { return '<svg class="i" viewBox="0 0 24 24"><path d="' + p + '"/></svg>'; }
-    (lsCfg.w || []).slice(0, 4).forEach(function (k) {
-      var w = document.createElement('div'); w.className = 'lw'; w.dataset.k = k; var act = null;
-      if (k === 'battery') { var b = -1; try { if (A) b = A.getBattery(); } catch (e) {} w.innerHTML = ring(b >= 0 ? b / 100 : 1) + '<span>' + (b >= 0 ? b : '⚡') + '</span>'; }
-      else if (k === 'weather') {
-        var pl = null, ch = null; try { pl = JSON.parse(localStorage.getItem('wx.place')); ch = JSON.parse(localStorage.getItem('wx.cache')); } catch (e) {}
-        var tmp = ch && ch.d && ch.d.current ? Math.round(ch.d.current.temperature_2m) : null;
-        w.innerHTML = ring(tmp == null ? .5 : Math.max(.05, Math.min(1, (tmp + 5) / 45))) + '<span>' + (tmp == null ? '☀︎' : tmp + '°') + '</span>'; act = openWeather;
-      }
-      else if (k === 'date') { w.innerHTML = ring(d.getDate() / new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()) + '<span>' + d.getDate() + '<small>' + d.toLocaleDateString([], { month: 'short' }) + '</small></span>'; act = function () { openBuiltin('cal'); }; }
-      else if (k === 'health') { var wt = 0, key = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); try { wt = ((JSON.parse(localStorage.getItem('bi.health')) || {})[key] || {}).water || 0; } catch (e) {} w.innerHTML = ring(wt / 8) + '<span>' + wt + '<small>of 8</small></span>'; act = function () { openBuiltin('health'); }; }
-      else if (k === 'notes') { w.innerHTML = ring(1) + ico('M6 3h12v18H6zM9 8h6M9 12h6M9 16h4'); act = function () { openBuiltin('notes'); }; }
-      else if (k === 'music') { w.innerHTML = ring(1) + ico('M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-2.5-2.5M19 16a2.500 2.500 0 1 1-2.500-2.500'); act = openMusic; }
-      else if (k === 'ai') { w.innerHTML = ring(1) + ico('M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z'); act = openAI; }
-      else if (k === 'clock') { w.innerHTML = ring(1) + ico('M12 12m-8 0a8 8 0 1 0 16 0 8 8 0 1 0-16 0M12 7v5l3 2'); act = function () { if (A) A.openApp('com.google.android.deskclock'); }; }
-      w.addEventListener('click', function () { if (lsEditing) { lsOpenPanel('widgets'); return; } if (act) { unlock(); setTimeout(act, 700); } });
-      w.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
-      box.appendChild(w);
-    });
+    (lsCfg.w || []).slice(0, 4).forEach(function (k) { var w = lsBuildW(k); if (w) box.appendChild(w); });
   }
   var lsEditing = false, lsSnap = null, lsPanelKind = 'clock';
   function lsEdit(on) {
     lsEditing = on; ls.classList.toggle('edit', on);
-    if (on) { lsSnap = JSON.stringify(lsCfg) + '|' + cfg.wall; lsOpenPanel('clock'); }
+    if (on) { lsSnap = JSON.stringify(lsCfg) + '|' + cfg.wall; lsOpenPanel('clock'); var pn0 = $('lsPanel'); pn0.style.pointerEvents = 'none'; setTimeout(function () { pn0.style.pointerEvents = ''; }, 900); }
     else $('lsPanel').classList.remove('in');
     lsWidgets();
   }
@@ -1487,19 +1510,28 @@ svg.stk { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: r
     lsPanelKind = kind;
     var pn = $('lsPanel'), h = '<div class="tabs">' + [['clock', 'Clock'], ['widgets', 'Widgets'], ['wall', 'Wallpaper']].map(function (t) { return '<span data-tab="' + t[0] + '" class="' + (t[0] === kind ? 'on' : '') + '">' + t[1] + '</span>'; }).join('') + '</div>';
     if (kind === 'clock') {
+      h += '<h4>Presets (from iOS 27 / 27.3)</h4><div class="ch">' + LS_PRESETS.map(function (s, i) { return '<span data-ps="' + i + '">' + s[0] + '</span>'; }).join('') + '</div>';
       h += '<h4>Style</h4><div class="ch">' + LS_STYLES.map(function (s) { return '<span data-st="' + s[0] + '" class="' + (lsCfg.style === s[0] ? 'on' : '') + '">' + s[1] + '</span>'; }).join('') + '</div>';
       h += '<h4>Colour</h4><div>' + Object.keys(LS_COL).map(function (c) { var cs = LS_COL[c]; return '<span class="sw3' + (lsCfg.color === c ? ' on' : '') + '" data-col="' + c + '" style="background:' + (c === 'glass' ? 'linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.2))' : cs[2]) + '"></span>'; }).join('') + '</div>';
       h += '<h4 style="margin-top:12px">Size</h4><input type="range" id="lsSz" min="60" max="125" value="' + (lsCfg.size || 100) + '">';
-      h += '<div class="ch"><span data-date="1" class="' + (lsCfg.date !== false ? 'on' : '') + '">Show date</span></div>';
+      h += '<div class="ch"><span data-date="1" class="' + (lsCfg.date !== false ? 'on' : '') + '">Show date</span><span data-subon="1" class="' + (lsCfg.subOn ? 'on' : '') + '">Message + ring</span></div>';
+      if (lsCfg.subOn) {
+        h += '<h4>Message under the clock</h4><input type="text" id="lsSubIn" maxlength="18" value="' + String(lsCfg.sub || '').replace(/[<>&"]/g, '') + '" style="width:100%;box-sizing:border-box;padding:10px 13px;border-radius:14px;border:.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.14);color:#fff;font-size:16px;outline:none;margin-bottom:10px">';
+        h += '<h4>Round widget</h4><div class="ch">' + ['none', 'battery', 'weather', 'date', 'health', 'music'].map(function (k) { return '<span data-rw="' + k + '" class="' + ((lsCfg.rw || 'none') === k ? 'on' : '') + '">' + (k === 'none' ? 'None' : LS_WK[k] || k) + '</span>'; }).join('') + '</div>';
+      }
     } else if (kind === 'widgets') {
       h += '<h4>Pick up to 4 widgets for the bottom row</h4><div class="ch">' + Object.keys(LS_WK).map(function (k) { return '<span data-wk="' + k + '" class="' + (lsCfg.w.indexOf(k) >= 0 ? 'on' : '') + '">' + LS_WK[k] + '</span>'; }).join('') + '</div>';
     } else {
-      h += '<h4>Wallpaper</h4><div class="ch">' + ['iflpink', 'iflamber', 'iflcyan', 'icoral', 'icrystal', 'liquid'].filter(function (k) { return WALLS[k]; }).map(function (k) { return '<span data-wp="' + k + '" class="' + (cfg.wall === k ? 'on' : '') + '">' + WALLS[k].name.replace(' ▶ Video', '') + '</span>'; }).join('') + '</div>';
+      h += '<h4>Wallpaper</h4><div class="ch">' + ['isilk', 'iglow', 'iflpink', 'iflamber', 'iflcyan', 'icoral', 'icrystal', 'liquid'].filter(function (k) { return WALLS[k]; }).map(function (k) { return '<span data-wp="' + k + '" class="' + (cfg.wall === k ? 'on' : '') + '">' + WALLS[k].name.replace(' ▶ Video', '') + '</span>'; }).join('') + '</div>';
     }
     pn.innerHTML = h; pn.classList.add('in');
     [].forEach.call(pn.querySelectorAll('[data-tab]'), function (e) { e.onclick = function () { lsOpenPanel(e.dataset.tab); }; });
     [].forEach.call(pn.querySelectorAll('[data-st]'), function (e) { e.onclick = function () { lsCfg.style = e.dataset.st; lsPaintTime(); lsOpenPanel('clock'); }; });
     [].forEach.call(pn.querySelectorAll('[data-col]'), function (e) { e.onclick = function () { lsCfg.color = e.dataset.col; lsPaintTime(); lsOpenPanel('clock'); }; });
+    [].forEach.call(pn.querySelectorAll('[data-ps]'), function (e) { e.onclick = function () { var s = LS_PRESETS[+e.dataset.ps][1]; Object.keys(s).forEach(function (k) { if (k === 'wall') { cfg.wall = s.wall; applyWall(); } else lsCfg[k] = s[k]; }); lsPaintTime(); lsOpenPanel('clock'); }; });
+    [].forEach.call(pn.querySelectorAll('[data-subon]'), function (e) { e.onclick = function () { lsCfg.subOn = !lsCfg.subOn; lsPaintTime(); lsOpenPanel('clock'); }; });
+    [].forEach.call(pn.querySelectorAll('[data-rw]'), function (e) { e.onclick = function () { lsCfg.rw = e.dataset.rw; lsSubPaint(); lsOpenPanel('clock'); }; });
+    var si = $('lsSubIn'); if (si) si.oninput = function () { lsCfg.sub = si.value; lsSubPaint(); };
     var sz = $('lsSz'); if (sz) sz.oninput = function () { lsCfg.size = +sz.value; lsPaintTime(); };
     [].forEach.call(pn.querySelectorAll('[data-date]'), function (e) { e.onclick = function () { lsCfg.date = lsCfg.date === false; tick(); lsOpenPanel('clock'); }; });
     [].forEach.call(pn.querySelectorAll('[data-wk]'), function (e) { e.onclick = function () { var k = e.dataset.wk, i = lsCfg.w.indexOf(k); if (i >= 0) lsCfg.w.splice(i, 1); else if (lsCfg.w.length < 4) lsCfg.w.push(k); lsWidgets(); lsOpenPanel('widgets'); }; });
