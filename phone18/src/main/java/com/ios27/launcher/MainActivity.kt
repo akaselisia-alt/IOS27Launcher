@@ -88,6 +88,11 @@ class MainActivity : AppCompatActivity() {
             if (t != null) webView.evaluateJavascript("window.onSpeech(" + JSONObject.quote(t) + ")", null)
         }
 
+    private val phonePermReq =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { _ ->
+            webView.evaluateJavascript("window.onPhonePerms && window.onPhonePerms()", null)
+        }
+
     private val pickImage =
         registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
             if (uri != null) Thread { loadWallpaper(uri) }.start()
@@ -633,6 +638,143 @@ class MainActivity : AppCompatActivity() {
                 }
                 try {
                     startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                } catch (_: Exception) {
+                    toast("Not available on this phone")
+                }
+            }
+        }
+
+        private fun permOk(p: String): Boolean =
+            ContextCompat.checkSelfPermission(this@MainActivity, p) == android.content.pm.PackageManager.PERMISSION_GRANTED
+
+        /** Phone app: place a call (or open the dialer when calling isn't allowed yet). "voicemail" opens voicemail. */
+        @JavascriptInterface
+        fun dial(number: String) {
+            runOnUiThread {
+                try {
+                    val clean = number.filter { it.isDigit() || it == '+' || it == '*' || it == '#' }
+                    val voicemail = number == "voicemail"
+                    val uri = if (voicemail) Uri.parse("voicemail:") else Uri.fromParts("tel", clean, null)
+                    val canCall = permOk(android.Manifest.permission.CALL_PHONE)
+                    val action = if (canCall) Intent.ACTION_CALL else Intent.ACTION_DIAL
+                    startActivity(Intent(action, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                } catch (_: Exception) {
+                    toast("Can't place a call from this phone")
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun sms(number: String) {
+            runOnUiThread {
+                try {
+                    val clean = number.filter { it.isDigit() || it == '+' }
+                    startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + clean)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                } catch (_: Exception) {
+                    toast("No messaging app found")
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun phonePerms(): String {
+            return JSONObject()
+                .put("contacts", permOk(android.Manifest.permission.READ_CONTACTS))
+                .put("calllog", permOk(android.Manifest.permission.READ_CALL_LOG))
+                .put("call", permOk(android.Manifest.permission.CALL_PHONE))
+                .toString()
+        }
+
+        @JavascriptInterface
+        fun requestPhonePerms() {
+            runOnUiThread {
+                phonePermReq.launch(
+                    arrayOf(
+                        android.Manifest.permission.READ_CONTACTS,
+                        android.Manifest.permission.READ_CALL_LOG,
+                        android.Manifest.permission.CALL_PHONE
+                    )
+                )
+            }
+        }
+
+        @JavascriptInterface
+        fun getContacts(): String {
+            val out = JSONArray()
+            if (!permOk(android.Manifest.permission.READ_CONTACTS)) return out.toString()
+            try {
+                val ph = android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI
+                val cur = contentResolver.query(
+                    ph,
+                    arrayOf(
+                        android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                        android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER
+                    ),
+                    null, null,
+                    android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " COLLATE NOCASE ASC"
+                )
+                if (cur != null) {
+                    val seen = HashSet<String>()
+                    var n = 0
+                    while (cur.moveToNext() && n < 3000) {
+                        val name = cur.getString(0) ?: ""
+                        val num = cur.getString(1) ?: ""
+                        if (num.isEmpty()) continue
+                        val key = name + "|" + num.filter { it.isDigit() }
+                        if (!seen.add(key)) continue
+                        out.put(JSONObject().put("n", name).put("p", num))
+                        n++
+                    }
+                    cur.close()
+                }
+            } catch (_: Exception) {
+            }
+            return out.toString()
+        }
+
+        @JavascriptInterface
+        fun getCallLog(): String {
+            val out = JSONArray()
+            if (!permOk(android.Manifest.permission.READ_CALL_LOG)) return out.toString()
+            try {
+                val cur = contentResolver.query(
+                    android.provider.CallLog.Calls.CONTENT_URI,
+                    arrayOf(
+                        android.provider.CallLog.Calls.NUMBER,
+                        android.provider.CallLog.Calls.CACHED_NAME,
+                        android.provider.CallLog.Calls.TYPE,
+                        android.provider.CallLog.Calls.DATE,
+                        android.provider.CallLog.Calls.DURATION
+                    ),
+                    null, null, android.provider.CallLog.Calls.DATE + " DESC"
+                )
+                if (cur != null) {
+                    var n = 0
+                    while (cur.moveToNext() && n < 150) {
+                        out.put(
+                            JSONObject()
+                                .put("p", cur.getString(0) ?: "")
+                                .put("n", cur.getString(1) ?: "")
+                                .put("t", cur.getInt(2))
+                                .put("d", cur.getLong(3))
+                                .put("s", cur.getLong(4))
+                        )
+                        n++
+                    }
+                    cur.close()
+                }
+            } catch (_: Exception) {
+            }
+            return out.toString()
+        }
+
+        /** Settings app: open any Android settings screen by action name (only android.settings.* is allowed). */
+        @JavascriptInterface
+        fun openSetting(action: String) {
+            runOnUiThread {
+                if (!action.startsWith("android.settings.")) return@runOnUiThread
+                try {
+                    startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 } catch (_: Exception) {
                     toast("Not available on this phone")
                 }
