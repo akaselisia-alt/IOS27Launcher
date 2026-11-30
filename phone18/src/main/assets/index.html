@@ -245,6 +245,7 @@
   #wpick .sw2 { display: inline-block; width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); margin-right: 8px; vertical-align: middle; }
   #wpick .sw2.on { border-color: #fff; transform: scale(1.12); }
   #wpick .pn { max-height: 88vh; overflow-y: auto; }
+  body.rm *, body.rm *::before, body.rm *::after { animation: none !important; transition-duration: .01s !important; scroll-behavior: auto !important; }
   #dock { gap: 0; justify-content: space-around; }
   #dock .ico { --ico: min(66px, calc((100vw - 28px - 40px) / 5)); width: var(--ico); height: var(--ico); }
 
@@ -2044,6 +2045,7 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
 `;
   var stHost = $('stHost'), stShadow = stHost.attachShadow({ mode: 'open' }), stApp = null, stack = [];
   var stPref = (function () { try { return Object.assign({ appearance: 'auto', textSize: 17, bold: false }, JSON.parse(localStorage.getItem('ios27st') || '{}')); } catch (e) { return { appearance: 'auto', textSize: 17, bold: false }; } })();
+  try { if (stPref.reduceMotion) document.body.classList.add('rm'); } catch (e) {}
   function stPrefSave() { try { localStorage.setItem('ios27st', JSON.stringify(stPref)); } catch (e) {} }
   var stMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   function stTheme() {
@@ -2167,26 +2169,45 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
     paintWho(); who.onclick = function () { stAccount(); }; g0.appendChild(who);
     p.refresh = paintWho;
 
+    var sr = E('input', 'fld'); sr.type = 'text'; sr.placeholder = 'Search'; sr.autocomplete = 'off'; sr.style.cssText = 'width:100%;box-sizing:border-box;margin:2px 0 14px;padding:10px 14px;border-radius:12px;border:0;outline:0;background:rgba(120,120,128,.2);font-size:17px;color:inherit';
+    b.insertBefore(sr, g0);
     var s = stSt();
     var g1 = grp(b);
     sNav(g1, 'Airplane Mode', null, function () { sys('air'); }, sico('#FF9500', SP.plane));
     sNav(g1, 'Wi-Fi', s.wifi === undefined ? null : (s.wifi ? 'On' : 'Off'), function () { sys('wifi'); }, sico('#007AFF', SP.wifi));
     sNav(g1, 'Bluetooth', s.bt === undefined ? null : (s.bt ? 'On' : 'Off'), function () { sys('bt'); }, sico('#007AFF', SP.bt));
-    sNav(g1, 'Mobile Data', null, function () { sys('data'); }, sico('#34C759', SP.sig));
+    sNav(g1, 'Cellular', null, function () { sys('data'); }, sico('#34C759', SP.sig));
+    sNav(g1, 'Personal Hotspot', null, function () { sys('hotspot'); }, sico('#34C759', SP2.hot));
     var g2 = grp(b);
     sNav(g2, 'Notifications', null, function () { stNotif(); }, sico('#FF3B30', SP.notif));
-    sNav(g2, 'Sounds', null, function () { stSounds(); }, sico('#FF2D55', SP.snd));
+    sNav(g2, 'Sounds & Haptics', null, function () { stSounds(); }, sico('#FF2D55', SP.snd));
+    sNav(g2, 'Focus', s.dnd ? 'On' : null, function () { stFocus(); }, sico('#5E5CE6', SP2.moon));
+    sNav(g2, 'Screen Time', null, function () { stScreenTime(); }, sico('#5E5CE6', SP2.hour));
     var g3 = grp(b);
+    sNav(g3, 'General', null, function () { stGeneral(); }, sico('#8E8E93', SP2.gen));
+    sNav(g3, 'Control Center', ccStyle() === '273' ? 'iOS 27.3' : ccStyle() === 'classic' ? 'Classic' : 'iOS 27', function () { stCC(); }, sico('#8E8E93', SP2.cc));
     sNav(g3, 'Display & Brightness', null, function () { stDisplay(); }, sico('#007AFF', SP.disp));
+    sNav(g3, 'Home Screen & App Library', null, function () { stHome(); }, sico('#5856D6', SP2.home));
+    sNav(g3, 'Accessibility', null, function () { stAccess(); }, sico('#007AFF', SP2.acc));
+    sNav(g3, 'Wallpaper', null, function () { hide(stg); setTimeout(openCz, 200); }, sico('#32ADE6', SP2.wall));
+    sNav(g3, 'Siri & Search', null, function () { stSiri(); }, sico('#5856D6', SP.ai));
+    sNav(g3, 'Face ID & Passcode', null, function () { stSecurity(); }, sico('#34C759', SP.lock));
+    sNav(g3, 'Emergency SOS', null, function () { stSOS(); }, sico('#FF3B30', SP2.sos));
+    sNav(g3, 'Privacy & Security', null, function () { stPrivacy(); }, sico('#007AFF', SP.key));
     sNav(g3, 'Battery', null, function () { stBattery(); }, sico('#34C759', SP.bat));
-    sNav(g3, 'Storage', null, function () { stStorage(); }, sico('#8E8E93', SP.stor));
-    var g4 = grp(b, 'Launcher');
-    sNav(g4, 'Customize', null, function () { hide(stg); setTimeout(openCz, 200); }, sico('#AF52DE', SP.app));
-    sNav(g4, 'Assistant', null, function () { hide(stg); setTimeout(openAI, 200); }, sico('#5856D6', SP.ai));
-    sNav(g4, 'Control Center', ccStyle() === '273' ? 'iOS 27.3' : ccStyle() === 'classic' ? 'Classic' : 'iOS 27', function () { stCC(); }, sico('#8E8E93', SP.disp));
-    sSwitch(g4, 'Lock screen', function () { return cfg.lockscreen; }, function (v) { cfg.lockscreen = v; save(); }, sico('#FF9500', SP.lock));
+    var g4 = grp(b);
+    sNav(g4, 'App Store', null, function () { hide(stg); setTimeout(openStore, 200); }, sico('#007AFF', SP.app));
+    sNav(g4, 'Wallet', null, function () { hide(stg); setTimeout(function () { openBuiltin('wallet'); }, 200); }, sico('#1C1C1E', SP2.wallet));
     var g5 = grp(b);
-    sNav(g5, 'About', null, function () { stAbout(); }, sico('#8E8E93', SP.about));
+    sNav(g5, 'Apps', null, function () { stAppsList(); }, sico('#5856D6', SP.app));
+    sNav(g5, 'Customize launcher', null, function () { hide(stg); setTimeout(openCz, 200); }, sico('#AF52DE', SP.app));
+    sNav(g5, 'Assistant', null, function () { hide(stg); setTimeout(openAI, 200); }, sico('#5856D6', SP.ai));
+    var g6 = grp(b);
+    sNav(g6, 'About', null, function () { stAbout(); }, sico('#8E8E93', SP.about));
+    sr.oninput = function () {
+      var q = sr.value.trim().toLowerCase();
+      [].forEach.call(b.querySelectorAll('.row'), function (r) { var l = r.querySelector('.l'); if (r.classList.contains('big')) return; r.style.display = !q || (l && l.textContent.toLowerCase().indexOf(q) >= 0) ? '' : 'none'; });
+    };
     return p;
   }
   function stCC() {
@@ -2197,6 +2218,144 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
       var g2 = grp(p.body, 'What each one looks like');
       g2.appendChild(E('div', 'preview', 'iOS 27: big round tiles, connectivity block, Focus pill and two tall sliders.\niOS 27.3: a list of wide pills (Wi\u2011Fi, Cellular, Airplane, Bluetooth, Focus\u2026) with a media card and sliders beside it.\nClassic: the original compact layout.'));
       return p;
+    });
+  }
+
+  /* ===== Settings: the full iPhone list, every row does something ===== */
+  var SP2 = {
+    hot: 'M12 11c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm6 2c0-3.3-2.7-6-6-6s-6 2.7-6 6c0 2.2 1.2 4.1 3 5.2l1-1.7c-1.2-.7-2-2-2-3.5 0-2.2 1.8-4 4-4s4 1.8 4 4c0 1.5-.8 2.8-2 3.5l1 1.7c1.8-1.1 3-3 3-5.2z',
+    moon: 'M12.7 2.2A10 10 0 1021.8 14 8 8 0 0112.7 2.2z',
+    hour: 'M6 2v6l4 4-4 4v6h12v-6l-4-4 4-4V2H6zm10 14.5V20H8v-3.5l4-4 4 4zm-4-5l-4-4V4h8v3.5l-4 4z',
+    gen: 'M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z',
+    acc: 'M12 2a2 2 0 110 4 2 2 0 010-4zM4 8h16v2h-6v4l2 8h-2.2L12 16l-1.8 6H8l2-8v-4H4z',
+    wall: 'M4 4h16v16H4zm2 13h12l-4-5-3 4-2-2z',
+    sos: 'M12 2L2 20h20L12 2zm1 14h-2v-2h2v2zm0-4h-2V8h2v4z',
+    wallet: 'M3 6h18v12H3zm13 5h3v2h-3z',
+    cc: 'M7 4a3 3 0 100 6 3 3 0 000-6zm10 10a3 3 0 100 6 3 3 0 000-6zM3 6h1M10 6h11M3 18h10M20 18h1',
+    home: 'M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z',
+    msg: 'M4 4h16v12H8l-4 4z',
+    cam: 'M9 3L7.2 5H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V7a2 2 0 00-2-2h-3.2L15 3H9zm3 15a5 5 0 110-10 5 5 0 010 10z',
+    web: 'M12 2a10 10 0 100 20 10 10 0 000-20zm0 2c1.4 1.600 2.300 3.700 2.500 6h-5C9.700 7.700 10.600 5.600 12 4zM4.300 14a8 8 0 010-4h3.200a17 17 0 000 4zM12 20c-1.400-1.600-2.300-3.700-2.500-6h5c-.2 2.300-1.100 4.400-2.500 6z',
+    mail: 'M3 5h18v14H3zm0 2l9 6 9-6',
+    phone: 'M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11 11 0 003.5.56 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.2.2 2.4.56 3.5a1 1 0 01-.25 1z',
+    music: 'M9 18V6l10-2v12M9 18a2.500 2.500 0 11-2.500-2.500M19 16a2.500 2.500 0 11-2.500-2.500',
+    note: 'M6 3h12v18H6zM9 8h6M9 12h6M9 16h4',
+    wx: 'M12 7a5 5 0 100 10 5 5 0 000-10z'
+  };
+  function osx(a) { if (A && A.openSetting) A.openSetting('android.settings.' + a); else stToast('Only works inside the launcher app'); }
+  function sub(title, build) { stPush(function () { var p = stPage(title, title); build(p, stSt()); return p; }); }
+  function appByRe(re) { var l = getApps(); for (var i = 0; i < l.length; i++) if (re.test((l[i].pkg + ' ' + l[i].name).toLowerCase())) return l[i]; return null; }
+  function openAppRe(re, fallback) { var a = appByRe(re); if (a) { hide(stg); setTimeout(function () { launchApp(a); }, 220); } else if (fallback) fallback(); else stToast('That app is not on this phone'); }
+  function stGeneral() {
+    sub('General', function (p, s) {
+      var g = grp(p.body);
+      sNav(g, 'About', null, function () { stAbout(); }, sico('#8E8E93', SP.about));
+      sNav(g, 'Software Update', null, function () { osx('SYSTEM_UPDATE_SETTINGS'); }, sico('#8E8E93', SP2.gen));
+      var g2 = grp(p.body);
+      sNav(g2, 'iPhone Storage', null, function () { stStorage(); }, sico('#8E8E93', SP.stor));
+      sNav(g2, 'Background App Refresh', null, function () { osx('IGNORE_BATTERY_OPTIMIZATION_SETTINGS'); }, sico('#8E8E93', SP.app));
+      var g3 = grp(p.body);
+      sNav(g3, 'Date & Time', null, function () { osx('DATE_SETTINGS'); }, sico('#007AFF', SP2.gen));
+      sNav(g3, 'Keyboard', null, function () { osx('INPUT_METHOD_SETTINGS'); }, sico('#8E8E93', SP2.gen));
+      sNav(g3, 'Language & Region', null, function () { osx('LOCALE_SETTINGS'); }, sico('#007AFF', SP2.web));
+      sNav(g3, 'AutoFill & Passwords', null, function () { osx('REQUEST_SET_AUTOFILL_SERVICE'); }, sico('#8E8E93', SP.key));
+      var g4 = grp(p.body);
+      sNav(g4, 'VPN & Device Management', null, function () { osx('VPN_SETTINGS'); }, sico('#8E8E93', SP.lock));
+      sNav(g4, 'AirDrop (nearby sharing)', null, function () { sys('bt'); }, sico('#007AFF', SP.bt));
+      var g5 = grp(p.body);
+      sNav(g5, 'Transfer or Reset', null, function () { osx('PRIVACY_SETTINGS'); }, sico('#8E8E93', SP2.gen));
+    });
+  }
+  function stFocus() {
+    sub('Focus', function (p, s) {
+      var g = grp(p.body, null, 'Do Not Disturb silences calls and alerts. Android asks permission the first time.');
+      sSwitch(g, 'Do Not Disturb', function () { return !!s.dnd; }, function () { if (A) A.toggle('dnd'); else stToast('Only works inside the launcher app'); }, sico('#5E5CE6', SP2.moon));
+      var g2 = grp(p.body);
+      sNav(g2, 'Allowed notifications & schedules', null, function () { osx('ZEN_MODE_SETTINGS'); }, sico('#5E5CE6', SP.notif));
+      sNav(g2, 'Sleep schedule', null, function () { osx('ZEN_MODE_AUTOMATION_SETTINGS'); }, sico('#32ADE6', SP2.moon));
+    });
+  }
+  function stScreenTime() {
+    sub('Screen Time', function (p, s) {
+      var g = grp(p.body);
+      sNav(g, 'See all activity', null, function () { openAppRe(/wellbeing/, function () { osx('USAGE_ACCESS_SETTINGS'); }); }, sico('#5E5CE6', SP2.hour));
+      sNav(g, 'App Limits & Downtime', null, function () { openAppRe(/wellbeing/, function () { osx('USAGE_ACCESS_SETTINGS'); }); }, sico('#FF9500', SP2.hour));
+      var g2 = grp(p.body, null, 'Recent apps in the launcher need Usage access.');
+      sNav(g2, 'Usage access for this launcher', s.usage ? 'On' : 'Off', function () { if (A) A.requestUsageAccess(); }, sico('#34C759', SP.app));
+    });
+  }
+  function stHome() {
+    sub('Home Screen & App Library', function (p) {
+      var g = grp(p.body, 'Home screen grid');
+      sSeg(g, String(cfg.cols), [['4', '4 across'], ['5', '5 across'], ['6', '6 across']], function (v) { cfg.cols = +v; changed(); });
+      sSlider(g, 'Icon size', cfg.size, 56, 110, function (v) { return v + ''; }, function (v) { cfg.size = v; changed(); });
+      sSwitch(g, 'Show app names', function () { return cfg.labels; }, function (v) { cfg.labels = v; changed(); });
+      var g2 = grp(p.body, 'Icon shape');
+      sSeg(g2, cfg.shape, [['squircle', 'Rounded'], ['circle', 'Circle'], ['square', 'Square']], function (v) { cfg.shape = v; changed(); });
+      var g3 = grp(p.body);
+      sSwitch(g3, 'Show clock on home', function () { return cfg.clock; }, function (v) { cfg.clock = v; changed(); });
+      sNav(g3, 'Widgets (long-press a widget)', null, function () { hide(stg); setTimeout(function () { wpicker(); }, 250); });
+      sNav(g3, 'App Library', null, function () { hide(stg); setTimeout(openLib, 250); });
+    });
+  }
+  function stAccess() {
+    sub('Accessibility', function (p) {
+      var g = grp(p.body, 'Display & Text Size');
+      sSwitch(g, 'Bold Text', function () { return stPref.bold; }, function (v) { stPref.bold = v; stPrefSave(); stTheme(); });
+      sSlider(g, 'Larger Text', stPref.textSize, 13, 24, function (v) { return v + ' pt'; }, function (v) { stPref.textSize = v; stPrefSave(); stTheme(); });
+      sSwitch(g, 'Reduce Motion', function () { return !!stPref.reduceMotion; }, function (v) { stPref.reduceMotion = v; stPrefSave(); document.body.classList.toggle('rm', v); });
+      var g2 = grp(p.body, 'Android accessibility');
+      sNav(g2, 'Screen reader, captions, magnification', null, function () { osx('ACCESSIBILITY_SETTINGS'); }, sico('#007AFF', SP2.acc));
+      sNav(g2, 'Full Control (lock, screenshot, power)', null, function () { if (A) A.openAccessibilitySettings(); }, sico('#34C759', SP.lock));
+    });
+  }
+  function stSiri() {
+    sub('Siri & Search', function (p) {
+      var g = grp(p.body);
+      sNav(g, 'Ask the Assistant', null, function () { hide(stg); setTimeout(openAI, 220); }, sico('#5856D6', SP.ai));
+      sNav(g, 'Search the App Library', null, function () { hide(stg); setTimeout(openSearch, 300); }, sico('#8E8E93', SP.app));
+      var g2 = grp(p.body, null, 'Voice input uses the Android speech service.');
+      sNav(g2, 'Voice input & language', null, function () { osx('VOICE_INPUT_SETTINGS'); }, sico('#FF2D55', SP.snd));
+    });
+  }
+  function stSecurity() {
+    sub('Face ID & Passcode', function (p) {
+      var g = grp(p.body, null, 'Your launcher lock screen is separate from Android’s screen lock.');
+      sSwitch(g, 'Launcher lock screen', function () { return cfg.lockscreen; }, function (v) { cfg.lockscreen = v; save(); }, sico('#FF9500', SP.lock));
+      sNav(g, 'Customize lock screen', null, function () { hide(stg); setTimeout(function () { showLock(); setTimeout(function () { lsEdit(true); }, 500); }, 250); }, sico('#AF52DE', SP2.wall));
+      var g2 = grp(p.body);
+      sNav(g2, 'Fingerprint / Face unlock & screen lock', null, function () { osx('SECURITY_SETTINGS'); }, sico('#34C759', SP.key));
+    });
+  }
+  function stSOS() {
+    sub('Emergency SOS', function (p) {
+      var g = grp(p.body, null, 'Calls the international emergency number 112.');
+      sAct(g, 'Call emergency services', function () { if (A) A.dial('112'); else stToast('Only works inside the launcher app'); }, 'red');
+      var g2 = grp(p.body);
+      sNav(g2, 'Emergency information', null, function () { osx('DEVICE_INFO_SETTINGS'); }, sico('#FF3B30', SP2.sos));
+    });
+  }
+  function stPrivacy() {
+    sub('Privacy & Security', function (p, s) {
+      var g = grp(p.body);
+      sNav(g, 'Location Services', null, function () { sys('location'); }, sico('#007AFF', SP2.home));
+      sNav(g, 'Permission manager', null, function () { osx('PRIVACY_SETTINGS'); }, sico('#007AFF', SP.key));
+      sNav(g, 'Allow Phone: contacts, calls, call history', null, function () { if (A) A.requestPhonePerms(); else stToast('Only works inside the launcher app'); }, sico('#34C759', SP2.phone));
+      var g2 = grp(p.body);
+      sNav(g2, 'Security', null, function () { osx('SECURITY_SETTINGS'); }, sico('#8E8E93', SP.lock));
+      sNav(g2, 'Notification access', null, function () { osx('NOTIFICATION_LISTENER_SETTINGS'); }, sico('#FF3B30', SP.notif));
+      sNav(g2, 'Install unknown apps (for the Store)', null, function () { osx('MANAGE_UNKNOWN_APP_SOURCES'); }, sico('#FF9500', SP.stor));
+    });
+  }
+  function stCCpage() { stCC(); }
+  function stAppsList() {
+    sub('Apps', function (p) {
+      var rows = [['Phone', SP2.phone, '#34C759', function () { hide(stg); setTimeout(openPhone, 220); }], ['Messages', SP2.msg, '#34C759', function () { openAppRe(/messag|mms|\.sms/); }], ['Camera', SP2.cam, '#8E8E93', function () { sys('camera'); }],
+        ['Safari (browser)', SP2.web, '#007AFF', function () { openAppRe(/chrome|browser|firefox|brave|opera/); }], ['Mail', SP2.mail, '#007AFF', function () { openAppRe(/mail/); }], ['Music (Fmusic)', SP2.music, '#FF2D55', function () { hide(stg); setTimeout(openMusic, 220); }],
+        ['Weather', SP2.wx, '#007AFF', function () { hide(stg); setTimeout(openWeather, 220); }], ['Notes', SP2.note, '#FFCC00', function () { hide(stg); setTimeout(function () { openBuiltin('notes'); }, 220); }], ['Wallet', SP2.wallet, '#1C1C1E', function () { hide(stg); setTimeout(function () { openBuiltin('wallet'); }, 220); }],
+        ['Health', SP.bat, '#FF2D55', function () { hide(stg); setTimeout(function () { openBuiltin('health'); }, 220); }], ['Calendar', SP2.gen, '#FF3B30', function () { hide(stg); setTimeout(function () { openBuiltin('cal'); }, 220); }], ['Store', SP.app, '#007AFF', function () { hide(stg); setTimeout(openStore, 220); }]];
+      var g = grp(p.body);
+      rows.forEach(function (r) { sNav(g, r[0], null, r[3], sico(r[2], r[1])); });
     });
   }
   function stNotif() {
