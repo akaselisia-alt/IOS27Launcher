@@ -295,7 +295,9 @@
   /* ---- iOS App Library: last page, categories as glass folders, A-Z search ---- */
   body:not(.locked):not(.unlocking) #dock, body:not(.locked):not(.unlocking) #psearch, body:not(.locked):not(.unlocking) #dots { opacity: calc(1 - var(--lib, 0)); transition: none; }
   body.onlib #dock, body.onlib #psearch, body.onlib #dots { visibility: hidden; pointer-events: none; }
-  .libpage { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow-y: auto; overflow-x: hidden; padding: 4px 16px 24px; box-sizing: border-box; scrollbar-width: none; overscroll-behavior: contain; }
+  #pages { margin-bottom: calc(-1 * var(--low, 0px)); }
+  .page { padding-bottom: var(--low, 0px) !important; box-sizing: border-box; }
+  .libpage { overscroll-behavior-x: auto !important; padding-bottom: 34px !important; flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow-y: auto; overflow-x: hidden; padding: 4px 16px 24px; box-sizing: border-box; scrollbar-width: none; overscroll-behavior: contain; }
   .libpage::-webkit-scrollbar { display: none; }
   .lbsearch { display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; border-radius: 20px; margin: 4px 0 16px; font-size: 16px; color: rgba(255,255,255,.85); background: rgba(120,120,128,.32); border: .5px solid rgba(255,255,255,.2); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); }
   .lbsearch svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
@@ -612,6 +614,7 @@
     return el;
   }
   function launchApp(app) {
+    if (/(^|\.)settings$/.test(app.pkg.toLowerCase()) && app.pkg !== '__settings__') { openSt(); return; }
     if (app.pkg === '__phone__' || (A && /dialer|incallui|\.phone$|\.phone\./.test(app.pkg.toLowerCase()) && !/contacts|messag/.test(app.pkg.toLowerCase())) || (!A && /^demo\.phone$/.test(app.pkg))) { openPhone(); return; }
     if (app.pkg === '__apps__') openLib();
     else if (app.pkg === '__custom__') openCz();
@@ -627,7 +630,11 @@
   function layout() {
     var pages = $('pages');
     var w = pages.clientWidth || window.innerWidth;
-    var h = pages.clientHeight || 400;
+    var lowEl = $('dots'), low = 0;
+    try { low = Math.max(0, Math.round(window.innerHeight - lowEl.getBoundingClientRect().top)); } catch (e) {}
+    if (low > window.innerHeight * .5) low = 0;
+    document.documentElement.style.setProperty('--low', low + 'px');
+    var h = (pages.clientHeight || 400) - low;
     var ico = Math.max(38, Math.min(cfg.size, Math.floor(w / cfg.cols - 14)));
     var cell = ico + (cfg.labels ? 30 : 16);
     var rows = Math.max(3, Math.floor((h - 34) / cell));
@@ -640,7 +647,7 @@
   function render() {
     var per = layout(); lastPer = per;
     var all = getApps();
-    var home = all.filter(function (a) { return cfg.hidden.indexOf(a.pkg) < 0; });
+    var home = all.filter(function (a) { return cfg.hidden.indexOf(a.pkg) < 0 && !/(^|\.)settings$/.test(a.pkg.toLowerCase()); });
 
     var dockApps = [];
     if (cfg.dock.length) {
@@ -824,7 +831,7 @@
     ['Utilities', /settings|clock|file|compass|manager|cleaner|vpn|security|antivirus|flash|translate|device|backup|launcher|assistant|customize|store/]
   ];
   function libAll(all) {
-    var out = all.slice();
+    var out = all.filter(function (a) { return !/(^|\.)settings$/.test(a.pkg.toLowerCase()); });
     BUILTINS.forEach(function (b) { if (!all.some(function (a) { return b[2].test((a.pkg + ' ' + a.name).toLowerCase()); })) out.push({ name: b[1], pkg: '__b_' + b[0] + '__' }); });
     [['Assistant', '__ai__'], ['Customize', '__custom__'], ['Store', '__store__'], ['Fmusic', '__music__'], ['Weather', '__weather__'], ['Settings', '__settings__']].forEach(function (v) { out.push({ name: v[0], pkg: v[1] }); });
     var seen = {}; return out.filter(function (a) { if (seen[a.pkg]) return false; seen[a.pkg] = 1; return true; });
@@ -846,6 +853,14 @@
   function miniIco(a) { var m = document.createElement('div'); m.className = 'm'; var i = document.createElement('div'); i.className = 'ico'; iconInto(i, a); m.appendChild(i); return { m: m, i: i }; }
   function buildLibPage(all) {
     var pg = document.createElement('div'); pg.className = 'libpage';
+    (function () {
+      var sx0 = 0, sy0 = 0, on = false;
+      pg.addEventListener('touchstart', function (e) { var t = e.touches[0]; sx0 = t.clientX; sy0 = t.clientY; on = true; }, { passive: true });
+      pg.addEventListener('touchend', function (e) {
+        if (!on) return; on = false; var t = e.changedTouches[0], dx = t.clientX - sx0, dy = t.clientY - sy0;
+        if (dx > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) { var ps = $('pages'); ps.scrollTo({ left: Math.max(0, ps.scrollLeft - ps.clientWidth), behavior: 'smooth' }); }
+      }, { passive: true });
+    })();
     var sb = document.createElement('div'); sb.className = 'lbsearch'; sb.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>App Library';
     sb.onclick = libSearchOpen; pg.appendChild(sb);
     var gr = document.createElement('div'); gr.className = 'lbgrid'; pg.appendChild(gr);
@@ -2658,9 +2673,8 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
     if (isOpen(cc)) { var wr = ccBuilt ? ccQ('#wrap') : null; if (dy < -60 && !ccNoClose && !(wr && wr.scrollHeight > wr.clientHeight + 4)) hide(cc); return; }   // a scrollable sheet scrolls instead of closing
     if (anyOpen()) return;
     if (sy > window.innerHeight - 28) return;   // home-bar zone has its own gestures
-    if (dy < -70 && Math.abs(dx) < Math.abs(dy) * 0.6) {  // swipe up: dock = Recents, elsewhere = App Library
-      if (fromDock) openRecents(); else openLib();
-    }
+    // swiping up on the home screen does nothing now: the App Library is a page you swipe to, and the home bar opens Recents
+
   });
 
   /* ---------- Home-bar gestures: up = Home, up + hold = Recents, side swipe = flip pages, long press edge-left = back ---------- */
