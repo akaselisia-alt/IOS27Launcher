@@ -466,6 +466,7 @@
   var DEF = { wall: 'liquid', cols: 4, size: 96, labels: false, shape: 'squircle', clock: true, lockscreen: true, hidden: [], dock: [] };
   var cfg = load();
   try { if (!localStorage.getItem('p18.look3')) { localStorage.setItem('p18.look3', '1'); cfg.wall = 'iflpink'; localStorage.setItem('ios27cfg', JSON.stringify(cfg)); } } catch (e) {}
+  try { if (!localStorage.getItem('p18.look4')) { localStorage.setItem('p18.look4', '1'); cfg.wall = 'ifmag'; localStorage.setItem('ios27cfg', JSON.stringify(cfg)); var l4 = JSON.parse(localStorage.getItem('p18.ls') || '{}'); l4.w = []; l4.style = 'tall'; l4.color = 'glass'; localStorage.setItem('p18.ls', JSON.stringify(l4)); } } catch (e) {}
   try { if (!localStorage.getItem('p18.look2')) { localStorage.setItem('p18.look2', '1'); cfg.labels = false; cfg.size = 96; localStorage.setItem('ios27cfg', JSON.stringify(cfg)); } } catch (e) {}
   function load() { try { return Object.assign({}, DEF, JSON.parse(localStorage.getItem('ios27cfg') || '{}')); } catch (e) { return Object.assign({}, DEF); } }
   function saveLocal() { try { localStorage.setItem('ios27cfg', JSON.stringify(cfg)); } catch (e) {} }
@@ -503,7 +504,7 @@
   ];
   /* Video wallpapers (bundled clips, looped and muted) */
   var VIDS = [['vorig', 'Hellcat Night', 'orig'], ['vneon', 'Hellcat Neon', 'neon'], ['vnoir', 'Hellcat Noir', 'noir'], ['vember', 'Hellcat Ember', 'ember'], ['vice', 'Hellcat Ice', 'ice'], ['vdream', 'Hellcat Dream', 'dream']];
-  var IMGS = [['isilk', 'Silk Champagne', 'wall_silk'], ['iglow', 'Thermal Glow', 'wall_glow'], ['iflpink', 'Fluted Pink', 'wall_flute_pink'], ['iflamber', 'Fluted Amber', 'wall_flute_amber'], ['iflcyan', 'Fluted Cyan', 'wall_flute_cyan'], ['icoral', 'Coral Glass', 'wall_coral'], ['icrystal', 'Crystal Blue', 'wall_crystal']];
+  var IMGS = [['isilk', 'Silk Champagne', 'wall_silk'], ['iglow', 'Thermal Glow', 'wall_glow'], ['iflpink', 'Fluted Pink', 'wall_flute_pink'], ['iflamber', 'Fluted Amber', 'wall_flute_amber'], ['iflcyan', 'Fluted Cyan', 'wall_flute_cyan'], ['icoral', 'Coral Glass', 'wall_coral'], ['icrystal', 'Crystal Blue', 'wall_crystal'], ['ifmag', 'Fluted Magenta', 'wall_flute_mag']];
   var WALLS = {};
   IMGS.forEach(function (v) { WALLS[v[0]] = { name: v[1], base: '#000', blobs: [], css: 'url("' + v[2] + '.jpg") center/cover', live: false }; });
   VIDS.forEach(function (v) { WALLS[v[0]] = { name: v[1] + ' \u25b6 Video', base: '#000', blobs: [], css: 'url("wall_' + v[2] + '.jpg") center/cover', live: false, video: 'wall_' + v[2] + '.mp4' }; });
@@ -1470,9 +1471,9 @@ svg.stk { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: r
 
   /* ---------- iOS 26 lock screen: customisable clock + bottom widgets ---------- */
   var LS_DEF = { style: 'tall', color: 'glass', size: 100, date: true, w: ['battery', 'weather', 'date'], sub: 'hello', subOn: false, rw: 'battery' };
-  var LS_COL = { glass: ['rgba(255,255,255,.62)', 'rgba(255,255,255,.16)', 'rgba(255,255,255,.5)'], pink: ['#ffd0ea', 'rgba(255,111,177,.35)', '#ff8cc6'], cyan: ['#c9f6ff', 'rgba(90,200,250,.35)', '#7fdcff'], amber: ['#ffe2a8', 'rgba(255,170,40,.35)', '#ffc15a'], mint: ['#d4ffe6', 'rgba(70,220,150,.3)', '#8ff0bd'], lav: ['#e6dcff', 'rgba(150,120,255,.35)', '#b8a2ff'], solid: ['#ffffff', '#ffffff', '#ffffff'] };
+  var LS_COL = { glass: ['rgba(255,236,250,.66)', 'rgba(255,212,240,.30)', 'rgba(255,255,255,.72)'], pink: ['#ffd0ea', 'rgba(255,111,177,.35)', '#ff8cc6'], cyan: ['#c9f6ff', 'rgba(90,200,250,.35)', '#7fdcff'], amber: ['#ffe2a8', 'rgba(255,170,40,.35)', '#ffc15a'], mint: ['#d4ffe6', 'rgba(70,220,150,.3)', '#8ff0bd'], lav: ['#e6dcff', 'rgba(150,120,255,.35)', '#b8a2ff'], solid: ['#ffffff', '#ffffff', '#ffffff'] };
   var LS_STYLES = [['tall', 'Tall'], ['wide', 'Glass wide'], ['bold', 'Bold'], ['stack', 'Stacked'], ['round', 'Round'], ['serif', 'Serif']];
-  var LS_PRESETS = [['iOS 27 glass', { style: 'wide', color: 'amber', subOn: false, wall: 'isilk' }], ['iOS 27.3 bold + hello', { style: 'bold', color: 'solid', subOn: true, sub: 'hello', rw: 'battery', wall: 'iglow' }], ['Tall glass', { style: 'tall', color: 'glass', subOn: false, wall: 'iflpink' }]];
+  var LS_PRESETS = [['iOS 26 fluted', { style: 'tall', color: 'glass', subOn: false, w: [], wall: 'ifmag' }], ['iOS 27 glass', { style: 'wide', color: 'amber', subOn: false, wall: 'isilk' }], ['iOS 27.3 bold + hello', { style: 'bold', color: 'solid', subOn: true, sub: 'hello', rw: 'battery', wall: 'iglow' }], ['Tall glass', { style: 'tall', color: 'glass', subOn: false, wall: 'iflpink' }]];
   var LS_WK = { battery: 'Battery', weather: 'Weather', date: 'Date', health: 'Water', notes: 'Notes', music: 'Music', ai: 'Assistant', clock: 'Clock' };
   function lsLoad() { try { var c = JSON.parse(localStorage.getItem('p18.ls')); if (c) return Object.assign({}, LS_DEF, c); } catch (e) {} return Object.assign({}, LS_DEF); }
   var lsCfg = lsLoad();
@@ -1499,9 +1500,9 @@ svg.stk { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: r
     el.innerHTML = '<span class="g">' + t + '</span>';
     var g = el.firstChild;
     el.style.lineHeight = '.82';
-    var fs = Math.round(H * (st === 'tall' ? .36 : st === 'bold' ? .115 : st === 'wide' ? .2 : .2) * k);
+    var fs = Math.round(H * (st === 'tall' ? .52 : st === 'bold' ? .115 : st === 'wide' ? .2 : .2) * k);
     el.style.fontSize = fs + 'px'; el.style.transform = 'none'; g.style.transform = 'none';
-    var nat = g.offsetWidth || 1, maxW = W * .86, sx = st === 'tall' ? Math.min(.7, maxW / nat) : st === 'wide' ? Math.min(1, W * .94 / nat) : Math.min(1, maxW / nat);
+    var nat = g.offsetWidth || 1, maxW = W * .86, sx = st === 'tall' ? Math.min(.56, maxW / nat) : st === 'wide' ? Math.min(1, W * .94 / nat) : Math.min(1, maxW / nat);
     el.style.letterSpacing = st === 'bold' ? '-2px' : '0';
     g.style.transformOrigin = '50% 0'; g.style.transform = 'scale(' + sx + ',1)';
     el.style.height = Math.round(fs * .84) + 'px';
@@ -1564,7 +1565,7 @@ svg.stk { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: r
     } else if (kind === 'widgets') {
       h += '<h4>Pick up to 4 widgets for the bottom row</h4><div class="ch">' + Object.keys(LS_WK).map(function (k) { return '<span data-wk="' + k + '" class="' + (lsCfg.w.indexOf(k) >= 0 ? 'on' : '') + '">' + LS_WK[k] + '</span>'; }).join('') + '</div>';
     } else {
-      h += '<h4>Wallpaper</h4><div class="ch">' + ['isilk', 'iglow', 'iflpink', 'iflamber', 'iflcyan', 'icoral', 'icrystal', 'liquid'].filter(function (k) { return WALLS[k]; }).map(function (k) { return '<span data-wp="' + k + '" class="' + (cfg.wall === k ? 'on' : '') + '">' + WALLS[k].name.replace(' ▶ Video', '') + '</span>'; }).join('') + '</div>';
+      h += '<h4>Wallpaper</h4><div class="ch">' + ['ifmag', 'isilk', 'iglow', 'iflpink', 'iflamber', 'iflcyan', 'icoral', 'icrystal', 'liquid'].filter(function (k) { return WALLS[k]; }).map(function (k) { return '<span data-wp="' + k + '" class="' + (cfg.wall === k ? 'on' : '') + '">' + WALLS[k].name.replace(' ▶ Video', '') + '</span>'; }).join('') + '</div>';
     }
     pn.innerHTML = h; pn.classList.add('in');
     [].forEach.call(pn.querySelectorAll('[data-tab]'), function (e) { e.onclick = function () { lsOpenPanel(e.dataset.tab); }; });
