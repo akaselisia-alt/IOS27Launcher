@@ -10,7 +10,7 @@
   html, body { margin: 0; height: 100%; background: transparent; font-family: -apple-system, system-ui, Roboto, sans-serif; color: #fff; overflow: hidden; overscroll-behavior: none; }
   body { display: flex; flex-direction: column; }
   input { user-select: text; -webkit-user-select: text; font-family: inherit; }
-  #wall { position: fixed; inset: 0; z-index: 0; background-size: cover; background-position: center; overflow: hidden; }
+  #wall { position: fixed; top: 0; bottom: 0; left: -7%; right: -7%; z-index: 0; will-change: transform; transform: translate3d(0,0,0); background-size: cover; background-position: center; overflow: hidden; }
   .blob { position: absolute; width: 95vmax; height: 95vmax; margin: -47vmax 0 0 -47vmax; border-radius: 50%; animation: drift 18s ease-in-out infinite alternate; will-change: transform; }
   @keyframes drift { from { transform: translate3d(-7vmax,-5vmax,0) scale(1); } to { transform: translate3d(9vmax,7vmax,0) scale(1.18); } }
   .scrim { position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,.14), rgba(0,0,0,.30)); }
@@ -24,9 +24,9 @@
   #time, #lsTime { font-size: var(--clk); letter-spacing: calc(var(--clk) * -0.05); transform: scaleY(1.5); margin-bottom: calc(var(--clk) * .5); }
   #date, #lsDate { font-size: 18px; font-weight: 600; opacity: .92; letter-spacing: .2px; }
 
-  #pages { flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth; overscroll-behavior: contain; scrollbar-width: none; }
+  #pages { flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; will-change: scroll-position; }
   #pages::-webkit-scrollbar { display: none; }
-  .page { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; display: grid; grid-template-columns: repeat(var(--cols), 1fr); grid-auto-rows: var(--cell); padding: 10px 6px 0; align-content: start; }
+  .page { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: normal; display: grid; grid-template-columns: repeat(var(--cols), 1fr); grid-auto-rows: var(--cell); padding: 10px 6px 0; align-content: start; }
 
   .app { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
   .ico { position: relative; width: var(--ico); height: var(--ico); border-radius: var(--rad); background: rgba(255,255,255,.16); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,.28); transition: transform .3s var(--spring), opacity .2s; }
@@ -295,9 +295,13 @@
   /* ---- iOS App Library: last page, categories as glass folders, A-Z search ---- */
   body:not(.locked):not(.unlocking) #dock, body:not(.locked):not(.unlocking) #psearch, body:not(.locked):not(.unlocking) #dots { opacity: calc(1 - var(--lib, 0)); transition: none; }
   body.onlib #dock, body.onlib #psearch, body.onlib #dots { visibility: hidden; pointer-events: none; }
+  #wblur { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: var(--lib, 0); visibility: hidden; background: rgba(20,20,30,.28); -webkit-backdrop-filter: blur(34px) saturate(1.5); backdrop-filter: blur(34px) saturate(1.5); will-change: opacity; }
+  body.libnear #wblur { visibility: visible; }
+  body.locked #wblur, body.unlocking #wblur { display: none; }
+  .libpage .lbgrid, .libpage .lbsearch { transform: translate3d(calc((1 - var(--lib, 0)) * 36px), 0, 0) scale(calc(.94 + .06 * var(--lib, 0))); transform-origin: 50% 0; will-change: transform; }
   #pages { margin-bottom: calc(-1 * var(--low, 0px)); }
   .page { padding-bottom: var(--low, 0px) !important; box-sizing: border-box; }
-  .libpage { overscroll-behavior-x: auto !important; padding-bottom: 34px !important; flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow-y: auto; overflow-x: hidden; padding: 4px 16px 24px; box-sizing: border-box; scrollbar-width: none; overscroll-behavior: contain; }
+  .libpage { overscroll-behavior-x: auto !important; padding-bottom: 34px !important; flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: normal; overflow-y: auto; overflow-x: hidden; padding: 4px 16px 24px; box-sizing: border-box; scrollbar-width: none; overscroll-behavior: contain; }
   .libpage::-webkit-scrollbar { display: none; }
   .lbsearch { display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; border-radius: 20px; margin: 4px 0 16px; font-size: 16px; color: rgba(255,255,255,.85); background: rgba(120,120,128,.32); border: .5px solid rgba(255,255,255,.2); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); }
   .lbsearch svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
@@ -329,6 +333,7 @@
 </head>
 <body>
   <div id="wall"></div>
+  <div id="wblur"></div>
   <div id="sbar"><span id="sbt"></span><span id="sbc">Phone 18 <svg viewBox="0 0 24 24" style="height:12px;vertical-align:-1px"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4M3 3l18 18" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></span><span class="r"><svg viewBox="0 0 20 13"><rect x="0" y="9" width="3.4" height="4" rx="1"/><rect x="5.5" y="6" width="3.4" height="7" rx="1"/><rect x="11" y="3" width="3.4" height="10" rx="1"/><rect x="16.5" y="0" width="3.4" height="13" rx="1" opacity=".4"/></svg><svg viewBox="0 0 18 13"><path d="M9 12.5l2.3-2.6a3.4 3.4 0 0 0-4.6 0zM3.6 8.2L5 9.6a5.6 5.6 0 0 1 8 0l1.4-1.4a7.6 7.6 0 0 0-10.8 0zM.6 5.2l1.4 1.4a9.8 9.8 0 0 1 14 0l1.4-1.4a11.8 11.8 0 0 0-16.8 0z"/></svg><span class="bt" id="sbb">100</span></span></div>
   <div id="grab"></div>
   <div id="clock"><div id="date"></div><div id="time"></div></div>
@@ -922,6 +927,9 @@
     var pr = n > 1 ? Math.max(0, Math.min(1, (pages.scrollLeft - (n - 2) * W) / W)) : 0;
     document.body.style.setProperty('--lib', pr.toFixed(3));
     document.body.classList.toggle('onlib', pr > .92);
+    document.body.classList.toggle('libnear', pr > .002);
+    var tot = Math.max(1, (pages.scrollWidth - W)), pp = Math.max(0, Math.min(1, pages.scrollLeft / tot));
+    var wl = $('wall'); if (wl) wl.style.transform = 'translate3d(' + ((0.5 - pp) * 0.13 * W).toFixed(1) + 'px,0,0)';
   }
   var rafPending = false;
   $('pages').addEventListener('scroll', function () {
