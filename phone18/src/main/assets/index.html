@@ -7,6 +7,8 @@
 <style>
   :root { --spring: cubic-bezier(.34, 1.32, .64, 1); --ease: cubic-bezier(.22, 1, .36, 1); }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  html { background: #2a1424; }
+  body.boot #dock, body.boot #psearch, body.boot #dots, body.boot #pages { opacity: 0 !important; }
   html, body { margin: 0; height: 100%; background: transparent; font-family: -apple-system, system-ui, Roboto, sans-serif; color: #fff; overflow: hidden; overscroll-behavior: none; }
   body { display: flex; flex-direction: column; }
   input { user-select: text; -webkit-user-select: text; font-family: inherit; }
@@ -331,7 +333,7 @@
   #libSrch .rw .ico { width: 40px; height: 40px; flex: none; }
 </style>
 </head>
-<body>
+<body class="boot">
   <div id="wall"></div>
   <div id="wblur"></div>
   <div id="sbar"><span id="sbt"></span><span id="sbc">Phone 18 <svg viewBox="0 0 24 24" style="height:12px;vertical-align:-1px"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4M3 3l18 18" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></span><span class="r"><svg viewBox="0 0 20 13"><rect x="0" y="9" width="3.4" height="4" rx="1"/><rect x="5.5" y="6" width="3.4" height="7" rx="1"/><rect x="11" y="3" width="3.4" height="10" rx="1"/><rect x="16.5" y="0" width="3.4" height="13" rx="1" opacity=".4"/></svg><svg viewBox="0 0 18 13"><path d="M9 12.5l2.3-2.6a3.4 3.4 0 0 0-4.6 0zM3.6 8.2L5 9.6a5.6 5.6 0 0 1 8 0l1.4-1.4a7.6 7.6 0 0 0-10.8 0zM.6 5.2l1.4 1.4a9.8 9.8 0 0 1 14 0l1.4-1.4a11.8 11.8 0 0 0-16.8 0z"/></svg><span class="bt" id="sbb">100</span></span></div>
@@ -519,6 +521,7 @@
   function applyWall() {
     var w = $('wall'), l = $('lsWall'), bg;
     w.innerHTML = ''; l.innerHTML = '';
+    document.documentElement.style.background = cfg.wall === 'system' ? 'transparent' : '';
     if (cfg.wall === 'system') { w.style.background = SCRIM; l.style.background = WALLS.liquid.css; $('ls').style.background = '#101018'; return; }
     if (cfg.wall === 'custom' && customWall()) { bg = SCRIM + ', url("' + customWall() + '") center/cover'; w.style.background = bg; l.style.background = bg; return; }
     var p = WALLS[cfg.wall] || WALLS.liquid;
@@ -590,12 +593,23 @@
     [/wallet|gpay|\.pay$/, 'ic_wallet.png'], [/meet|duo|facetime|videocall/, 'ic_facetime.png'], [/vending|appstore|galaxystore|\.market/, 'ic_appstore.png'],
     [/compass/, 'ic_compass.png']
   ];
-  function iconFile(app) {
-    if (ICONFILE[app.pkg]) return ICONFILE[app.pkg];
-    if (/^__/.test(app.pkg || '')) return '';
+  /* each iOS icon is given to ONE app only (the launcher's own first, then the first real match); any other app keeps its own icon, so there are no look-alike duplicates */
+  var ICOWN = {};
+  function ruleFile(app) {
     var p = ((app.pkg || '') + ' ' + (app.name || '')).toLowerCase();
     for (var i = 0; i < ICONRULES.length; i++) if (ICONRULES[i][0].test(p)) return ICONRULES[i][1];
     return '';
+  }
+  function iconOwners(all) {
+    var o = {}; Object.keys(ICONFILE).forEach(function (k) { if (!/^__b_/.test(k)) o[ICONFILE[k]] = k; });
+    (all || []).forEach(function (a) { if (/^__/.test(a.pkg || '')) return; var f = ruleFile(a); if (f && !o[f]) o[f] = a.pkg; });
+    ICOWN = o;
+  }
+  function iconFile(app) {
+    if (ICONFILE[app.pkg]) return ICONFILE[app.pkg];
+    if (/^__/.test(app.pkg || '')) return '';
+    var f = ruleFile(app);
+    return f && ICOWN[f] === app.pkg ? f : '';
   }
   function iconInto(ico, app) {
     var ifile = iconFile(app);
@@ -651,7 +665,7 @@
   var lastPer = 0;
   function render() {
     var per = layout(); lastPer = per;
-    var all = getApps();
+    var all = getApps(); iconOwners(all);
     var home = all.filter(function (a) { return cfg.hidden.indexOf(a.pkg) < 0 && !/(^|\.)settings$/.test(a.pkg.toLowerCase()); });
 
     var dockApps = [];
@@ -2740,6 +2754,7 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
   applyCfg();
   render();
   if (cfg.lockscreen) showLock();
+  requestAnimationFrame(function () { setTimeout(function () { document.body.classList.remove('boot'); }, 60); });
 })();
 </script>
 </body>
