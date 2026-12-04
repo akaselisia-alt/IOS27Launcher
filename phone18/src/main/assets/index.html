@@ -640,6 +640,8 @@
     var lbl = document.createElement('div'); lbl.className = 'lbl'; lbl.textContent = app.name;
     el.appendChild(ico); el.appendChild(lbl);
     iconInto(ico, app);
+    el.setAttribute('role', 'button'); el.setAttribute('aria-label', app.name); el.tabIndex = 0;
+    el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); launchApp(app); } });
     el.addEventListener('click', function () { launchApp(app); });
     return el;
   }
@@ -977,7 +979,8 @@
     var b = 100; try { if (A) { var x = A.getBattery(); if (x >= 0) b = x; } } catch (e) {}
     $('sbb').textContent = b;
   }
-  tick(); sbar(); setInterval(tick, 5000); setInterval(sbar, 15000);
+  tick(); sbar(); setInterval(function () { if (!document.hidden) tick(); }, 5000); setInterval(function () { if (!document.hidden) sbar(); }, 15000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { tick(); sbar(); } });
 
   /* ---------- Sheets (spring in/out) ---------- */
   var lib = $('lib'), cz = $('cz'), cc = $('cc'), rc = $('rc'), ai = $('ai'), stg = $('st'), stor = $('store'), wxs = $('weather'), mus = $('music'), bis = $('bi'), phs = $('ph'), ls = $('ls');

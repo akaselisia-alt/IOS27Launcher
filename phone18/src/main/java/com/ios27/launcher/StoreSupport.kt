@@ -34,6 +34,8 @@ class StoreSupport(
     private val token: () -> String
 ) {
     private val exec = Executors.newFixedThreadPool(2)
+
+    fun shutdown() { exec.shutdownNow() }
     private val picked = HashMap<String, Uri>()
     private val sizes = HashMap<String, Long>()
     private var pickKind = ""
@@ -60,7 +62,7 @@ class StoreSupport(
         js("window.onStorePicked(" + JSONObject.quote(pickKind) + "," + JSONObject.quote(name) + "," + (if (size < 0) 0 else size) + ")")
     }
 
-    private fun js(code: String) = act.runOnUiThread { web().evaluateJavascript(code, null) }
+    private fun js(code: String) = act.runOnUiThread { if (!act.isFinishing && !act.isDestroyed) web().evaluateJavascript(code, null) }
     private fun progress(id: Int, state: String, pct: Int, text: String = "") =
         js("window.onStoreProgress($id,'$state',$pct,${JSONObject.quote(text)})")
     private fun upProgress(id: Int, state: String, pct: Int, text: String = "") =

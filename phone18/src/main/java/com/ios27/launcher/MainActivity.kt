@@ -70,6 +70,16 @@ class MainActivity : AppCompatActivity() {
     private val llmExecutor = Executors.newSingleThreadExecutor()
     private val netExecutor = Executors.newFixedThreadPool(2)
 
+    private val loadingApps = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val reloadApps = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    /** Runs JS on the UI thread, and never touches a WebView that is already gone (late callbacks from worker threads used to hit a destroyed view). */
+    private fun evalJs(code: String) {
+        runOnUiThread {
+            if (!isFinishing && !isDestroyed && ::webView.isInitialized) webView.evaluateJavascript(code, null)
+        }
+    }
+
     private fun modelFile() = File(filesDir, "model.litertlm")
 
     private val pickModel =
@@ -86,12 +96,12 @@ class MainActivity : AppCompatActivity() {
     private val speech =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
             val t = r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
-            if (t != null) webView.evaluateJavascript("window.onSpeech(" + JSONObject.quote(t) + ")", null)
+            if (t != null) evalJs("window.onSpeech(" + JSONObject.quote(t) + ")")
         }
 
     private val phonePermReq =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { _ ->
-            webView.evaluateJavascript("window.onPhonePerms && window.onPhonePerms()", null)
+            evalJs("window.onPhonePerms && window.onPhonePerms()")
         }
 
     private val pickImage =
@@ -116,8 +126,8 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         // Keep the real status bar and nav bar readable: white icons on a light scrim
-        window.statusBarColor = Color.parseColor("#55000000")
-        window.navigationBarColor = Color.parseColor("#55000000")
+        @Suppress("DEPRECATION") run { window.statusBarColor = Color.parseColor("#55000000")
+        window.navigationBarColor = Color.parseColor("#55000000") }
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = false
             isAppearanceLightNavigationBars = false
@@ -150,6 +160,7 @@ class MainActivity : AppCompatActivity() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val url = request.url
                 if (url.scheme == "file" && url.path?.startsWith("/android_asset/") == true) return false
+                if (url.scheme !in setOf("http", "https", "mailto", "tel", "sms")) return true  // never fire arbitrary intent:// links
                 try {
                     startActivity(Intent(Intent.ACTION_VIEW, url).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 } catch (_: Exception) {
@@ -163,7 +174,7 @@ class MainActivity : AppCompatActivity() {
         // Back closes whichever panel is open; otherwise it stays on the home screen
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                webView.evaluateJavascript("window.onBack ? window.onBack() : false", null)
+                evalJs("window.onBack ? window.onBack() : false")
             }
         })
     }
@@ -172,10 +183,10 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         loadApps()
         applyRefreshRate()
-        webView.evaluateJavascript("window.onResumed && window.onResumed()", null)
+        evalJs("window.onResumed && window.onResumed()")
         if (wasScreenOff) {
             wasScreenOff = false
-            webView.evaluateJavascript("window.onWake && window.onWake()", null)
+            evalJs("window.onWake && window.onWake()")
         }
     }
 
@@ -187,6 +198,15 @@ class MainActivity : AppCompatActivity() {
         try {
             LocalLlm.release()
         } catch (_: Throwable) {
+        }
+        llmExecutor.shutdownNow()
+        netExecutor.shutdownNow()
+        storeSupport.shutdown()
+        if (::webView.isInitialized) {
+            webView.removeJavascriptInterface("Android")
+            webView.stopLoading()
+            (webView.parent as? android.view.ViewGroup)?.removeView(webView)
+            webView.destroy()
         }
         super.onDestroy()
     }
@@ -217,7 +237,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Copies the model file you pick into the app's private storage (llama-style models are large, so this shows progress). */
     private fun importModel(uri: Uri) {
-        fun js(code: String) = runOnUiThread { webView.evaluateJavascript(code, null) }
+        fun js(code: String) = evalJs(code)
         val tmp = File(filesDir, "model.tmp")
         try {
             var name = "model.litertlm"
@@ -300,7 +320,7 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.hasCategory(Intent.CATEGORY_HOME)) {
-            webView.evaluateJavascript("window.onHome && window.onHome()", null)
+            evalJs("window.onHome && window.onHome()")
         }
     }
 
@@ -320,7 +340,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun loadApps() {
+        // one scan at a time; a request that arrives mid-scan triggers exactly one more scan afterwards
+        if (!loadingApps.compareAndSet(false, true)) { reloadApps.set(true); return }
         Thread {
+          try {
             val pm = packageManager
             val query = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
             val list = pm.queryIntentActivities(query, 0)
@@ -336,9 +359,14 @@ class MainActivity : AppCompatActivity() {
                 if (!isFinishing && !isDestroyed) {
                     apps = list
                     iconCache.clear()
-                    webView.evaluateJavascript("window.onAppsChanged && window.onAppsChanged()", null)
+                    evalJs("window.onAppsChanged && window.onAppsChanged()")
                 }
             }
+          } catch (_: Throwable) {
+          } finally {
+            loadingApps.set(false)
+            if (reloadApps.getAndSet(false) && !isFinishing && !isDestroyed) runOnUiThread { loadApps() }
+          }
         }.start()
     }
 
@@ -371,6 +399,7 @@ class MainActivity : AppCompatActivity() {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
             var sample = 1
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) { runOnUiThread { toast("Couldn't load that image") }; return }
             while (bounds.outWidth / sample > 1400 || bounds.outHeight / sample > 2400) sample *= 2
             val opts = BitmapFactory.Options().apply { inSampleSize = sample }
             val bmp = contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
@@ -380,8 +409,9 @@ class MainActivity : AppCompatActivity() {
             }
             val out = ByteArrayOutputStream()
             bmp.compress(Bitmap.CompressFormat.JPEG, 80, out)
+            bmp.recycle()
             val data = "data:image/jpeg;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
-            runOnUiThread { webView.evaluateJavascript("window.onWallpaper(" + JSONObject.quote(data) + ")", null) }
+            runOnUiThread { evalJs("window.onWallpaper(" + JSONObject.quote(data) + ")") }
         } catch (_: Exception) {
             runOnUiThread { toast("Couldn't load that image") }
         }
@@ -486,6 +516,7 @@ class MainActivity : AppCompatActivity() {
                 val out = ByteArrayOutputStream()
                 bmp.compress(Bitmap.CompressFormat.PNG, 100, out)
                 val uri = "data:image/png;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+                bmp.recycle()
                 iconCache[pkg] = uri
                 uri
             } catch (_: Exception) {
@@ -923,7 +954,7 @@ class MainActivity : AppCompatActivity() {
                 } catch (_: Throwable) {
                 }
                 modelFile().delete()
-                runOnUiThread { webView.evaluateJavascript("window.onModelRemoved()", null) }
+                runOnUiThread { evalJs("window.onModelRemoved()") }
             }
         }
 
@@ -939,7 +970,7 @@ class MainActivity : AppCompatActivity() {
                     err = t.message ?: t.javaClass.simpleName
                 }
                 val js = "window.onLocal(" + id + "," + JSONObject.quote(text) + "," + JSONObject.quote(err) + ")"
-                runOnUiThread { webView.evaluateJavascript(js, null) }
+                runOnUiThread { evalJs(js) }
             }
         }
 
@@ -1052,7 +1083,7 @@ class MainActivity : AppCompatActivity() {
                     text = JSONObject().put("error", e.message ?: "No connection").toString()
                 }
                 val js = "window.onNet(" + id + "," + status + "," + JSONObject.quote(text) + ")"
-                runOnUiThread { webView.evaluateJavascript(js, null) }
+                runOnUiThread { evalJs(js) }
             }
         }
     }
