@@ -2216,7 +2216,7 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
     var who = E('div', 'row tap big');
     function paintWho() {
       var signed = acct && acct.signedIn;
-      who.innerHTML = '<div class="who">' + (signed ? esc((acct.id || '?').charAt(0).toUpperCase()) : '+') + '</div><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:20px;overflow:hidden;text-overflow:ellipsis">' + (signed ? esc(acct.id) : 'Sign in / Create account') + '</div><div class="sub">' + (signed ? 'Launcher account' : 'Sync your layout and wallpaper') + '</div></div>' + CHEV;
+      who.innerHTML = '<div class="who">' + (signed ? esc((acct.id || '?').charAt(0).toUpperCase()) : '+') + '</div><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:20px;overflow:hidden;text-overflow:ellipsis">' + (signed ? esc(acct.id) : 'Sign in to your iPhone') + '</div><div class="sub">' + (signed ? 'Launcher account' : 'Set up iCloud, the App Store and more.') + '</div></div>' + CHEV;
     }
     paintWho(); who.onclick = function () { stAccount(); }; g0.appendChild(who);
     p.refresh = paintWho;
@@ -2230,31 +2230,34 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
     sNav(g1, 'Bluetooth', s.bt === undefined ? null : (s.bt ? 'On' : 'Off'), function () { sys('bt'); }, sico('#007AFF', SP.bt));
     sNav(g1, 'Cellular', null, function () { sys('data'); }, sico('#34C759', SP.sig));
     sNav(g1, 'Personal Hotspot', null, function () { sys('hotspot'); }, sico('#34C759', SP2.hot));
+    var g1b = grp(b);
+    sNav(g1b, 'Battery', null, function () { stBattery(); }, sico('#34C759', SP.bat));
+    sNav(g1b, 'VPN', null, function () { osx('VPN_SETTINGS'); }, sico('#007AFF', SP2.web));
+    var g3 = grp(b);
+    sNav(g3, 'General', null, function () { stGeneral(); }, sico('#8E8E93', SP2.gen));
+    sNav(g3, 'Accessibility', null, function () { stAccess(); }, sico('#007AFF', SP2.acc));
+    sNav(g3, 'Control Center', ccStyle() === '273' ? 'iOS 27.3' : ccStyle() === 'classic' ? 'Classic' : 'iOS 27', function () { stCC(); }, sico('#8E8E93', SP2.cc));
+    sNav(g3, 'Display & Brightness', null, function () { stDisplay(); }, sico('#007AFF', SP.disp));
+    sNav(g3, 'Home Screen & App Library', null, function () { stHome(); }, sico('#5856D6', SP2.home));
+    sNav(g3, 'Siri & Search', null, function () { stSiri(); }, sico('#5856D6', SP.ai));
+    sNav(g3, 'Wallpaper', null, function () { hide(stg); setTimeout(openCz, 200); }, sico('#32ADE6', SP2.wall));
     var g2 = grp(b);
     sNav(g2, 'Notifications', null, function () { stNotif(); }, sico('#FF3B30', SP.notif));
     sNav(g2, 'Sounds & Haptics', null, function () { stSounds(); }, sico('#FF2D55', SP.snd));
     sNav(g2, 'Focus', s.dnd ? 'On' : null, function () { stFocus(); }, sico('#5E5CE6', SP2.moon));
     sNav(g2, 'Screen Time', null, function () { stScreenTime(); }, sico('#5E5CE6', SP2.hour));
-    var g3 = grp(b);
-    sNav(g3, 'General', null, function () { stGeneral(); }, sico('#8E8E93', SP2.gen));
-    sNav(g3, 'Control Center', ccStyle() === '273' ? 'iOS 27.3' : ccStyle() === 'classic' ? 'Classic' : 'iOS 27', function () { stCC(); }, sico('#8E8E93', SP2.cc));
-    sNav(g3, 'Display & Brightness', null, function () { stDisplay(); }, sico('#007AFF', SP.disp));
-    sNav(g3, 'Home Screen & App Library', null, function () { stHome(); }, sico('#5856D6', SP2.home));
-    sNav(g3, 'Accessibility', null, function () { stAccess(); }, sico('#007AFF', SP2.acc));
-    sNav(g3, 'Wallpaper', null, function () { hide(stg); setTimeout(openCz, 200); }, sico('#32ADE6', SP2.wall));
-    sNav(g3, 'Siri & Search', null, function () { stSiri(); }, sico('#5856D6', SP.ai));
-    sNav(g3, 'Face ID & Passcode', null, function () { stSecurity(); }, sico('#34C759', SP.lock));
-    sNav(g3, 'Emergency SOS', null, function () { stSOS(); }, sico('#FF3B30', SP2.sos));
-    sNav(g3, 'Privacy & Security', null, function () { stPrivacy(); }, sico('#007AFF', SP.key));
-    sNav(g3, 'Battery', null, function () { stBattery(); }, sico('#34C759', SP.bat));
+    var g3b = grp(b);
+    sNav(g3b, 'Face ID & Passcode', null, function () { stSecurity(); }, sico('#34C759', SP.lock));
+    sNav(g3b, 'Emergency SOS', null, function () { stSOS(); }, sico('#FF3B30', SP2.sos));
+    sNav(g3b, 'Privacy & Security', null, function () { stPrivacy(); }, sico('#007AFF', SP.key));
     var g4 = grp(b);
     sNav(g4, 'App Store', null, function () { hide(stg); setTimeout(openStore, 200); }, sico('#007AFF', SP.app));
-    sNav(g4, 'Wallet', null, function () { hide(stg); setTimeout(function () { openBuiltin('wallet'); }, 200); }, sico('#1C1C1E', SP2.wallet));
+    sNav(g4, 'Wallet & Apple Pay', null, function () { hide(stg); setTimeout(function () { openBuiltin('wallet'); }, 200); }, sico('#1C1C1E', SP2.wallet));
     var g5 = grp(b);
     sNav(g5, 'Apps', null, function () { stAppsList(); }, sico('#5856D6', SP.app));
-    sNav(g5, 'Customize launcher', null, function () { hide(stg); setTimeout(openCz, 200); }, sico('#AF52DE', SP.app));
-    sNav(g5, 'Assistant', null, function () { hide(stg); setTimeout(openAI, 200); }, sico('#5856D6', SP.ai));
     var g6 = grp(b);
+    sNav(g6, 'Customize Launcher', null, function () { hide(stg); setTimeout(openCz, 200); }, sico('#AF52DE', SP.app));
+    sNav(g6, 'Assistant', null, function () { hide(stg); setTimeout(openAI, 200); }, sico('#5856D6', SP.ai));
     sNav(g6, 'About', null, function () { stAbout(); }, sico('#8E8E93', SP.about));
     sr.oninput = function () {
       var q = sr.value.trim().toLowerCase();
@@ -2357,7 +2360,7 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
       sSlider(g, 'Larger Text', stPref.textSize, 13, 24, function (v) { return v + ' pt'; }, function (v) { stPref.textSize = v; stPrefSave(); stTheme(); });
       sSwitch(g, 'Reduce Motion', function () { return !!stPref.reduceMotion; }, function (v) { stPref.reduceMotion = v; stPrefSave(); document.body.classList.toggle('rm', v); });
       var g2 = grp(p.body, 'Android accessibility');
-      sNav(g2, 'Screen reader, captions, magnification', null, function () { osx('ACCESSIBILITY_SETTINGS'); }, sico('#007AFF', SP2.acc));
+      sNav(g2, 'VoiceOver, Zoom, Display & Text Size', null, function () { osx('ACCESSIBILITY_SETTINGS'); }, sico('#007AFF', SP2.acc));
       sNav(g2, 'Full Control (lock, screenshot, power)', null, function () { if (A) A.openAccessibilitySettings(); }, sico('#34C759', SP.lock));
     });
   }
@@ -2376,7 +2379,7 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
       sSwitch(g, 'Launcher lock screen', function () { return cfg.lockscreen; }, function (v) { cfg.lockscreen = v; save(); }, sico('#FF9500', SP.lock));
       sNav(g, 'Customize lock screen', null, function () { hide(stg); setTimeout(function () { showLock(); setTimeout(function () { lsEdit(true); }, 500); }, 250); }, sico('#AF52DE', SP2.wall));
       var g2 = grp(p.body);
-      sNav(g2, 'Fingerprint / Face unlock & screen lock', null, function () { osx('SECURITY_SETTINGS'); }, sico('#34C759', SP.key));
+      sNav(g2, 'Face ID & Passcode', null, function () { osx('SECURITY_SETTINGS'); }, sico('#34C759', SP.key));
     });
   }
   function stSOS() {
@@ -2391,12 +2394,12 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
     sub('Privacy & Security', function (p, s) {
       var g = grp(p.body);
       sNav(g, 'Location Services', null, function () { sys('location'); }, sico('#007AFF', SP2.home));
-      sNav(g, 'Permission manager', null, function () { osx('PRIVACY_SETTINGS'); }, sico('#007AFF', SP.key));
+      sNav(g, 'App Privacy Report', null, function () { osx('PRIVACY_SETTINGS'); }, sico('#007AFF', SP.key));
       sNav(g, 'Allow Phone: contacts, calls, call history', null, function () { if (A) A.requestPhonePerms(); else stToast('Only works inside the launcher app'); }, sico('#34C759', SP2.phone));
       var g2 = grp(p.body);
       sNav(g2, 'Security', null, function () { osx('SECURITY_SETTINGS'); }, sico('#8E8E93', SP.lock));
-      sNav(g2, 'Notification access', null, function () { osx('NOTIFICATION_LISTENER_SETTINGS'); }, sico('#FF3B30', SP.notif));
-      sNav(g2, 'Install unknown apps (for the Store)', null, function () { osx('MANAGE_UNKNOWN_APP_SOURCES'); }, sico('#FF9500', SP.stor));
+      sNav(g2, 'Notification Access', null, function () { osx('NOTIFICATION_LISTENER_SETTINGS'); }, sico('#FF3B30', SP.notif));
+      sNav(g2, 'Allow apps from the Store', null, function () { osx('MANAGE_UNKNOWN_APP_SOURCES'); }, sico('#FF9500', SP.stor));
     });
   }
   function stCCpage() { stCC(); }
