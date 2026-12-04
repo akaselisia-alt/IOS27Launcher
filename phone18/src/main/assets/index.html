@@ -59,7 +59,7 @@
   #dots { display: flex; justify-content: center; gap: 6px; padding: 4px 0; flex: none; min-height: 14px; }
   #dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.4); transition: transform .25s var(--spring), background .2s; }
   #dots i.on { background: #fff; transform: scale(1.25); }
-  #dock { display: flex; justify-content: space-around; align-items: center; margin: 2px 10px 6px; padding: 10px 6px; border-radius: 28px; background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.3); box-shadow: inset 0 1px 1px rgba(255,255,255,.5), 0 10px 30px rgba(0,0,0,.25); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); flex: none; }
+  #dock { display: flex; justify-content: space-around; align-items: center; margin: 2px 10px 6px; padding: 10px 6px; border-radius: 28px; background: rgba(70,60,90,.26); border: 1px solid rgba(255,255,255,.3); box-shadow: inset 0 1px 1px rgba(255,255,255,.5), 0 10px 30px rgba(0,0,0,.25); backdrop-filter: blur(26px) saturate(.8) brightness(.92); -webkit-backdrop-filter: blur(26px) saturate(.8) brightness(.92); flex: none; }
   #dock .lbl { display: none; }
 
   #grab { position: fixed; left: 0; right: 0; top: 0; height: 46px; z-index: 5; }
@@ -306,7 +306,7 @@
   /* ---- iOS App Library: last page, categories as glass folders, A-Z search ---- */
   body:not(.locked):not(.unlocking) #dock, body:not(.locked):not(.unlocking) #psearch, body:not(.locked):not(.unlocking) #dots { opacity: calc(1 - var(--lib, 0)); transition: none; }
   body.onlib #dock, body.onlib #psearch, body.onlib #dots { visibility: hidden; pointer-events: none; }
-  #wblur { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: var(--lib, 0); visibility: hidden; background: rgba(20,20,30,.28); -webkit-backdrop-filter: blur(34px) saturate(1.5); backdrop-filter: blur(34px) saturate(1.5); will-change: opacity; }
+  #wblur { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: var(--lib, 0); visibility: hidden; background: rgba(20,16,34,.42); -webkit-backdrop-filter: blur(34px) saturate(.8); backdrop-filter: blur(34px) saturate(.8); will-change: opacity; }
   body.libnear #wblur { visibility: visible; }
   body.locked #wblur, body.unlocking #wblur { display: none; }
   .libpage .lbgrid, .libpage .lbsearch { transform: translate3d(calc((1 - var(--lib, 0)) * 36px), 0, 0) scale(calc(.94 + .06 * var(--lib, 0))); transform-origin: 50% 0; will-change: transform; }
@@ -318,7 +318,7 @@
   .lbsearch svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
   .lbgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; }
   .lbc { min-width: 0; }
-  .lbt { aspect-ratio: 1; border-radius: 30px; padding: 12px; box-sizing: border-box; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; background: rgba(255,255,255,.14); border: .5px solid rgba(255,255,255,.28); backdrop-filter: blur(26px) saturate(1.6); -webkit-backdrop-filter: blur(26px) saturate(1.6); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 8px 22px rgba(0,0,0,.2); }
+  .lbt { aspect-ratio: 1; border-radius: 30px; padding: 12px; box-sizing: border-box; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; background: rgba(70,60,90,.22); border: .5px solid rgba(255,255,255,.28); backdrop-filter: blur(26px) saturate(.85) brightness(.95); -webkit-backdrop-filter: blur(26px) saturate(.85) brightness(.95); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 8px 22px rgba(0,0,0,.2); }
   .lbt .m { min-width: 0; min-height: 0; position: relative; }
   .lbt .m .ico { width: 100% !important; height: 100% !important; border-radius: 22.4%; box-shadow: 0 2px 6px rgba(0,0,0,.25); font-size: 18px; }
   .lbt .m .ico img { width: 100%; height: 100%; }
@@ -533,6 +533,7 @@
     var w = $('wall'), l = $('lsWall'), bg;
     w.innerHTML = ''; l.innerHTML = '';
     document.documentElement.style.background = cfg.wall === 'system' ? 'transparent' : '';
+    try { A && A.setSystemWall && A.setSystemWall(cfg.wall === 'system'); } catch (e) {}
     if (cfg.wall === 'system') { w.style.background = SCRIM; l.style.background = WALLS.liquid.css; $('ls').style.background = '#101018'; return; }
     if (cfg.wall === 'custom' && customWall()) { bg = SCRIM + ', url("' + customWall() + '") center/cover'; w.style.background = bg; l.style.background = bg; return; }
     var p = WALLS[cfg.wall] || WALLS.liquid;

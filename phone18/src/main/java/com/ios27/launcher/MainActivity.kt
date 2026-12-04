@@ -699,6 +699,12 @@ class MainActivity : AppCompatActivity() {
 
         /** Phone app: place a call (or open the dialer when calling isn't allowed yet). "voicemail" opens voicemail. */
         @JavascriptInterface
+        fun setSystemWall(on: Boolean) {
+            // black behind the page (no system-wallpaper flash on launch) unless the user chose "system wallpaper"
+            runOnUiThread { window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(if (on) Color.TRANSPARENT else Color.BLACK)) }
+        }
+
+        @JavascriptInterface
         fun dial(number: String) {
             runOnUiThread {
                 try {
