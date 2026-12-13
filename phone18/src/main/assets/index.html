@@ -2101,6 +2101,25 @@ h1 { font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: .3px;
 :host(.ex) .grp { border-radius: 26px; margin-bottom: 26px; }
 :host(.ex) .row { min-height: 50px; padding: 0 20px; }
 :host(.ex) h1 { font-size: 34px; letter-spacing: .37px; }
+:host(.ex) .row { font-size: 17px; letter-spacing: -.4px; }
+:host(.ex) .ico { width: 29px; height: 29px; border-radius: 6.5px; margin-left: 0; margin-right: 2px; }
+:host(.ex) .ico svg { width: 17px; height: 17px; }
+:host(.ex) .row:has(> .ico)::before { left: 65px; }
+:host(.ex) .row + .row::before { left: 20px; background: var(--line); }
+:host(.ex) .chev { width: 7px; height: 13px; color: #C7C7CC; }
+:host(.ex) .sw { width: 64px; height: 30px; border-radius: 15px; }
+:host(.ex) .sw::after { width: 40px; height: 26px; border-radius: 13px; left: 2px; top: 2px; transition: transform .35s cubic-bezier(.32,.72,0,1); box-shadow: 0 2px 6px rgba(0,0,0,.28); }
+:host(.ex) .sw.on::after { transform: translateX(20px); }
+:host(.ex) .seg { border-radius: 20px; padding: 3px; }
+:host(.ex) .seg div { border-radius: 17px; padding: 7px 0; }
+:host(.ex) .bar { background: color-mix(in srgb, var(--bg) 72%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); }
+:host(.ex) .page { transition-duration: .42s; transition-timing-function: cubic-bezier(.32,.72,0,1); }
+:host(.ex) .fld { height: 38px; border-radius: 19px !important; padding-left: 38px !important; font-size: 17px !important; background: rgba(118,118,128,.14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21'/%3E%3C/svg%3E") no-repeat 12px 50% / 17px !important; }
+:host(.ex) .fld { text-align: left !important; }
+:host(.ex) .row.big { min-height: 88px; padding: 14px 20px; }
+:host(.ex) .who { width: 60px; height: 60px; font-size: 26px; }
+:host(.ex) .cap { padding: 0 20px 7px; letter-spacing: -.08px; }
+:host(.ex) .foot { padding: 0 20px; }
 .cap { font-size: 13px; color: var(--sub); text-transform: uppercase; padding: 0 16px 6px; margin-top: -10px; letter-spacing: -.1px; }
 .foot { font-size: 13px; color: var(--sub); padding: 0 16px; margin: -14px 0 22px; line-height: 1.35; }
 .row { min-height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 12px; position: relative; }
