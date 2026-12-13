@@ -327,7 +327,17 @@
   body.exact .sheet.zoom.in { transform: none; border-radius: 0; opacity: 1; }
   body.exact .sheet.zoom:not(.in) { transition: transform .42s var(--ease), border-radius .42s var(--ease), opacity .14s linear .24s; }
   body.exact #pages, body.exact #dock, body.exact #dots, body.exact #clock { transition: transform .46s var(--ease), opacity .3s ease-out; }
-  body.exact.sheetOpen #pages, body.exact.sheetOpen #dock, body.exact.sheetOpen #dots { transform: scale(1.1); opacity: 0; }
+  body.exact.zoomopen #pages, body.exact.zoomopen #dock, body.exact.zoomopen #dots { transform: scale(1.1); opacity: 0; }
+  /* unlock: the lock screen slides straight up with your finger; the home screen settles from a zoomed-in state */
+  body.exact #ls { transition: transform .52s var(--ease), opacity .3s linear; }
+  body.exact #ls.leaving { transform: translate3d(0,-100%,0); opacity: 1; filter: none; }
+  body.exact.locked #pages, body.exact.locked #dots, body.exact.locked #dock { transform: scale(calc(1.14 - .14 * var(--p, 0))); opacity: var(--p, 0); }
+  body.exact.locked #clock { transform: scale(calc(1.1 - .1 * var(--p, 0))); }
+  body.exact.unlocking #pages, body.exact.unlocking #dots, body.exact.unlocking #dock, body.exact.unlocking #clock { transition: transform .55s var(--ease), opacity .4s ease-out; }
+  /* Control Center: grows out of the top-right corner, home screen behind recedes */
+  body.exact #cc { transform-origin: 88% 0; transform: scale(.86); transition: opacity .3s ease-out, transform .5s var(--ease); }
+  body.exact #cc.in { transform: none; }
+  body.exact.ccopen #pages, body.exact.ccopen #dock, body.exact.ccopen #dots { transform: scale(.94); transition: transform .5s var(--ease); }
   body.exact .lbt { border-radius: calc(26 * var(--u)); }
   body.exact .lbsearch { border-radius: 14px; height: 40px; }
   body.exact #dots { gap: 9px; }
@@ -1021,10 +1031,13 @@
   /* Exact iOS: an app opens by zooming out of its icon and closes back into it */
   function show(el) {
     if (exactOn() && lastTap && Date.now() - lastTap.t < 900 && el !== cc && el !== rc) { el.style.transformOrigin = lastTap.x + 'px ' + lastTap.y + 'px'; el.classList.add('zoom'); } else el.classList.remove('zoom');
+    document.body.classList.toggle('zoomopen', el.classList.contains('zoom'));
+    document.body.classList.toggle('ccopen', el === cc);
     el.classList.add('show'); void el.offsetWidth; el.classList.add('in'); document.body.classList.add('sheetOpen'); wallVideo(false); }
   function hide(el) {
     if (!el.classList.contains('show')) return;
     if (el === bis && window.BuiltinUI) BuiltinUI.close();
+    document.body.classList.remove('zoomopen', 'ccopen');
     el.classList.remove('in');
     setTimeout(function () {
       if (el.classList.contains('in')) return;
@@ -1480,7 +1493,7 @@ svg.stk { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: r
     ls.style.transition = ''; ls.style.transform = ''; ls.style.filter = ''; ls.style.opacity = '';
     ls.classList.add('leaving');                       // lock screen blurs, zooms and fades away
     setTimeout(function () { B.style.setProperty('--p', 0); }, 30);
-    setTimeout(function () { ls.classList.remove('show', 'leaving'); B.classList.remove('unlocking'); locked = false; wallVideo(!B.classList.contains('sheetOpen')); }, 440);
+    setTimeout(function () { ls.classList.remove('show', 'leaving'); B.classList.remove('unlocking'); locked = false; wallVideo(!B.classList.contains('sheetOpen')); }, exactOn() ? 560 : 440);
   }
   function doLock() {
     hide(cc);
@@ -1493,8 +1506,8 @@ svg.stk { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: r
     if (!lsDrag) return;
     var dy = Math.min(0, e.touches[0].clientY - ly);
     var p = Math.min(1, -dy / (window.innerHeight * 0.5));
-    ls.style.transform = 'translate3d(0,' + (dy * 0.6) + 'px,0)';
-    ls.style.opacity = String(1 - p * 0.9);
+    ls.style.transform = 'translate3d(0,' + (exactOn() ? dy : dy * 0.6) + 'px,0)';
+    ls.style.opacity = exactOn() ? '1' : String(1 - p * 0.9);
     B.style.setProperty('--p', p);                     // home screen un-blurs in step with your finger
   }, { passive: true });
   function lsRelease(unlockOk) {
