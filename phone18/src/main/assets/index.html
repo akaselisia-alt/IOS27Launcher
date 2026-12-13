@@ -306,6 +306,23 @@
   /* ---- iOS App Library: last page, categories as glass folders, A-Z search ---- */
   body:not(.locked):not(.unlocking) #dock, body:not(.locked):not(.unlocking) #psearch, body:not(.locked):not(.unlocking) #dots { opacity: calc(1 - var(--lib, 0)); transition: none; }
   body.onlib #dock, body.onlib #psearch, body.onlib #dots { visibility: hidden; pointer-events: none; }
+  /* ===== Exact iOS mode (experimental): real iPhone metrics at a 390pt-wide reference, flat icons, iOS spring curves ===== */
+  body.exact { --spring: cubic-bezier(.32,.72,0,1); --ease: cubic-bezier(.32,.72,0,1); --u: calc(100vw / 390); }
+  body.exact .page { padding: 12px calc(27 * var(--u)) 0; }
+  body.exact .app { gap: 6px; }
+  body.exact.nolabels .lbl { display: block; }
+  body.exact #dock .lbl { display: none; }
+  body.exact .ico { border-radius: 22.37% !important; background: transparent; box-shadow: none; }
+  body.exact .ico::before, body.exact .ico::after { display: none; }
+  body.exact .ico.raw { box-shadow: none !important; }
+  body.exact .app:active .ico { transform: none; opacity: .6; transition-duration: .06s; }
+  body.exact .lbl { font-size: 11px; font-weight: 400; letter-spacing: 0; text-shadow: 0 0 4px rgba(0,0,0,.35); padding: 0; }
+  body.exact #dock { margin: 0 calc(11 * var(--u)) 8px; padding: calc(12 * var(--u)) calc(14 * var(--u)); border-radius: calc(38 * var(--u)); justify-content: space-between; background: rgba(255,255,255,.2); }
+  body.exact #dock .ico { --ico: calc(60 * var(--u)); width: var(--ico); height: var(--ico); }
+  body.exact #dots { gap: 9px; }
+  body.exact #dots i { width: 7px; height: 7px; background: rgba(255,255,255,.38); transform: none; }
+  body.exact #dots i.on { background: #fff; transform: none; }
+  body.exact .stk { border-radius: calc(22 * var(--u)); }
   #wblur { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: var(--lib, 0); visibility: hidden; background: rgba(20,16,34,.42); -webkit-backdrop-filter: blur(34px) saturate(.8); backdrop-filter: blur(34px) saturate(.8); will-change: opacity; }
   body.libnear #wblur { visibility: visible; }
   body.locked #wblur, body.unlocking #wblur { display: none; }
@@ -668,15 +685,18 @@
     if (low > window.innerHeight * .5) low = 0;
     document.documentElement.style.setProperty('--low', low + 'px');
     var h = (pages.clientHeight || 400) - low;
-    var ico = Math.max(38, Math.min(cfg.size, Math.floor(w / cfg.cols - 14)));
-    var cell = ico + (cfg.labels ? 30 : 16);
+    var ex = exactOn(), cols = ex ? 4 : cfg.cols, u = (window.innerWidth || 390) / 390;
+    var ico = ex ? Math.round(60 * u) : Math.max(38, Math.min(cfg.size, Math.floor(w / cfg.cols - 14)));
+    var cell = ex ? Math.round(96 * u) : ico + (cfg.labels ? 30 : 16);
     var rows = Math.max(3, Math.floor((h - 34) / cell));
     var r = document.documentElement.style;
-    r.setProperty('--ico', ico + 'px'); r.setProperty('--cell', cell + 'px');
-    return rows * cfg.cols;
+    r.setProperty('--ico', ico + 'px'); r.setProperty('--cell', cell + 'px'); r.setProperty('--cols', cols);
+    return rows * cols;
   }
 
   var lastPer = 0;
+  function exactOn() { try { return localStorage.getItem('p18.exact') === '1'; } catch (e) { return false; } }
+  function applyExact() { document.body.classList.toggle('exact', exactOn()); }
   function render() {
     var per = layout(); lastPer = per;
     var all = getApps(); iconOwners(all);
@@ -2216,7 +2236,7 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
     var who = E('div', 'row tap big');
     function paintWho() {
       var signed = acct && acct.signedIn;
-      who.innerHTML = '<div class="who">' + (signed ? esc((acct.id || '?').charAt(0).toUpperCase()) : '+') + '</div><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:20px;overflow:hidden;text-overflow:ellipsis">' + (signed ? esc(acct.id) : 'Sign in to your iPhone') + '</div><div class="sub">' + (signed ? 'Launcher account' : 'Set up iCloud, the App Store and more.') + '</div></div>' + CHEV;
+      who.innerHTML = '<div class="who">' + (signed ? esc((acct.id || '?').charAt(0).toUpperCase()) : '+') + '</div><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:20px;overflow:hidden;text-overflow:ellipsis">' + (signed ? esc(acct.id) : 'Sign in to your iPhone') + '</div><div class="sub">' + (signed ? 'iCloud' : 'Set up iCloud, the App Store and more.') + '</div></div>' + CHEV;
     }
     paintWho(); who.onclick = function () { stAccount(); }; g0.appendChild(who);
     p.refresh = paintWho;
@@ -2256,6 +2276,7 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
     var g5 = grp(b);
     sNav(g5, 'Apps', null, function () { stAppsList(); }, sico('#5856D6', SP.app));
     var g6 = grp(b);
+    sSwitch(g6, 'Exact iOS (Experimental)', exactOn, function (v) { try { localStorage.setItem('p18.exact', v ? '1' : '0'); } catch (e) {} applyExact(); render(); stToast(v ? 'Exact iOS on' : 'Exact iOS off'); }, sico('#FF9500', SP2.gen));
     sNav(g6, 'Customize Launcher', null, function () { hide(stg); setTimeout(openCz, 200); }, sico('#AF52DE', SP.app));
     sNav(g6, 'Assistant', null, function () { hide(stg); setTimeout(openAI, 200); }, sico('#5856D6', SP.ai));
     sNav(g6, 'About', null, function () { stAbout(); }, sico('#8E8E93', SP.about));
@@ -2500,51 +2521,78 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
   }
 
   /* ----- account ----- */
+  /* ----- iOS 26 style iCloud setup: welcome -> sign in / create -> ready ----- */
+  function icSetup(p, build) {
+    var CLOUD = '<svg width="58" height="58" viewBox="0 0 24 24" fill="#fff"><path d="M19.4 10.04A7.5 7.5 0 005.1 8.2 5.5 5.5 0 006.5 19h12a4.5 4.5 0 00.9-8.96z"/></svg>';
+    function clear() { p.body.innerHTML = ''; p.note = null; }
+    function hero(title, sub, icon) {
+      p.body.appendChild(E('div', '', '<div style="text-align:center;padding:30px 12px 14px"><div style="width:100px;height:100px;margin:0 auto 20px;border-radius:26px;background:linear-gradient(160deg,#5AC8FA,#007AFF);display:flex;align-items:center;justify-content:center;box-shadow:0 12px 32px rgba(0,122,255,.38)">' + (icon || CLOUD) + '</div><div style="font-size:30px;font-weight:700;letter-spacing:-.5px">' + title + '</div><div style="font-size:15px;opacity:.62;margin-top:9px;line-height:1.38;padding:0 8px">' + sub + '</div></div>'));
+    }
+    function btn(label, fn, kind) {
+      var b = E('div', '', esc(label));
+      b.style.cssText = kind === 'link' ? 'text-align:center;color:#0A84FF;font-size:17px;padding:14px;cursor:pointer' : 'margin:10px 4px;height:54px;border-radius:27px;background:#0A84FF;color:#fff;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 18px rgba(10,132,255,.35)';
+      b.onclick = fn; p.body.appendChild(b); return b;
+    }
+    function done(title, sub) {
+      clear(); hero(title, sub, '<svg width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>');
+      var g = grp(p.body, 'Syncs with iCloud', 'Layout, wallpaper choice, icon style, dock and hidden apps. Photos are not uploaded.');
+      sSwitch(g, 'Auto-sync', function () { return !!syncState.auto; }, function (v) { syncState.auto = v; saveSync(); });
+      btn('Done', function () { acctRefresh(); build(); });
+    }
+    function afterIn(msgTitle) {
+      acctRefresh();
+      api('GET', '/api/settings', null, function (s2, j2) {
+        if (s2 === 200 && j2.settings) { applySync(j2.settings); syncState.last = j2.updatedAt; saveSync(); } else pushSettings(true);
+        done(msgTitle, 'Your launcher settings are now synced with iCloud.');
+      });
+    }
+    function chk(id, pw) {
+      if (!/^[a-z0-9_.]{3,24}$/.test(id)) { sNote(p, 'ID: 3–24 letters, numbers, dot or underscore.'); return false; }
+      if (pw.length < 8) { sNote(p, 'Password needs at least 8 characters.'); return false; }
+      return true;
+    }
+    function welcome() {
+      clear(); hero('iCloud', 'Sign in to sync your layout, wallpaper and settings across your phones. No email or phone number needed.');
+      btn('Sign In', signin); btn('Create New iCloud ID', create, 'link');
+    }
+    function signin() {
+      clear(); hero('Sign in to iCloud', 'Enter your iCloud ID and password.');
+      var g = grp(p.body); var idI = sField(g, 'iCloud ID', 'text', 'name'), pwI = sField(g, 'Password', 'password', 'required');
+      btn('Next', function () {
+        var id = idI.value.trim().toLowerCase(), pw = pwI.value; if (!chk(id, pw)) return; sNote(p, 'Signing in…');
+        api('POST', '/api/login', { id: id, password: pw }, function (s, j) { if (s !== 200) { sNote(p, errText(s, j)); return; } afterIn('Welcome back'); });
+      });
+      btn('Forgot Password?', function () { stForgot(build); }, 'link'); btn('Back', welcome, 'link');
+    }
+    function create() {
+      clear(); hero('Create iCloud ID', 'Pick any ID and password. You get a recovery code in case you forget your password.');
+      var g = grp(p.body); var idI = sField(g, 'iCloud ID', 'text', 'name'), pwI = sField(g, 'Password', 'password', 'required'), vI = sField(g, 'Verify', 'password', 'retype password');
+      btn('Create', function () {
+        var id = idI.value.trim().toLowerCase(), pw = pwI.value; if (!chk(id, pw)) return;
+        if (pw !== vI.value) { sNote(p, 'Passwords don\u2019t match.'); return; }
+        sNote(p, 'Creating your iCloud ID…');
+        api('POST', '/api/register', { id: id, password: pw }, function (s, j) {
+          if (s === 201 || s === 200) { acctRefresh(); pushSettings(true); stRecovery(j.recovery, function () { done('iCloud is ready', 'Your iCloud ID ' + esc(id) + ' is set up.'); }); }
+          else sNote(p, errText(s, j));
+        });
+      });
+      btn('Back', welcome, 'link');
+    }
+    welcome();
+  }
   function stAccount() {
     acctRefresh();
-    var p = stPush(function () { return stPage('Account', 'Account'); });
+    var p = stPush(function () { return stPage('iCloud', 'iCloud'); });
     function build() {
-      p.body.innerHTML = ''; p.body.appendChild(E('h1', '', 'Account')); p.note = null;
+      p.body.innerHTML = ''; p.body.appendChild(E('h1', '', 'iCloud')); p.note = null;
       if (!acct.server) {
-        var g = grp(p.body, null, 'No account server is set up yet. Enter its address (see DEPLOY.md in the project).');
+        var g = grp(p.body, null, 'iCloud has no server yet. Enter its address (see DEPLOY.md in the project).');
         sNav(g, 'Server', null, function () { stServer(build); });
         return;
       }
-      if (!acct.signedIn) {
-        var g1 = grp(p.body, null, 'Pick any ID and password. No Google account, email or phone number is needed. You get a recovery code in case you forget your password.');
-        var idI = sField(g1, 'ID', 'text', 'your launcher ID'), pwI = sField(g1, 'Password', 'password', '8+ characters');
-        var g2 = grp(p.body);
-        var creds = function () {
-          var id = idI.value.trim().toLowerCase(), pw = pwI.value;
-          if (!/^[a-z0-9_.]{3,24}$/.test(id)) { sNote(p, 'ID: 3–24 letters, numbers, dot or underscore.'); return null; }
-          if (pw.length < 8) { sNote(p, 'Password needs at least 8 characters.'); return null; }
-          return { id: id, password: pw };
-        };
-        sAct(g2, 'Create Account', function () {
-          var c = creds(); if (!c) return; sNote(p, 'Creating your account…');
-          api('POST', '/api/register', c, function (s, j) {
-            if (s === 201 || s === 200) { acctRefresh(); pushSettings(true); stRecovery(j.recovery, build); }
-            else sNote(p, errText(s, j));
-          });
-        });
-        sAct(g2, 'Sign In', function () {
-          var c = creds(); if (!c) return; sNote(p, 'Signing in…');
-          api('POST', '/api/login', c, function (s, j) {
-            if (s !== 200) { sNote(p, errText(s, j)); return; }
-            acctRefresh();
-            api('GET', '/api/settings', null, function (s2, j2) {
-              if (s2 === 200 && j2.settings) { applySync(j2.settings); syncState.last = j2.updatedAt; saveSync(); } else pushSettings(true);
-              if (stack[0] && stack[0].refresh) stack[0].refresh();
-              build(); sNote(p, 'Signed in.');
-            });
-          });
-        });
-        sAct(g2, 'Forgot Password', function () { stForgot(build); }, '');
-        if (!acct.builtIn) { var g3 = grp(p.body); sNav(g3, 'Server', acct.server.replace('https://', ''), function () { stServer(build); }); }
-        return;
-      }
+      if (!acct.signedIn) { icSetup(p, build); return; }
       var g = grp(p.body);
-      g.appendChild(E('div', 'row', '<span class="l">Signed in as</span><span class="v">' + esc(acct.id) + '</span>'));
+      g.appendChild(E('div', 'row', '<span class="l">iCloud ID</span><span class="v">' + esc(acct.id) + '</span>'));
       var g2 = grp(p.body, 'Sync', 'Syncs layout, wallpaper choice, icon style, dock and hidden apps. Photos are not uploaded.');
       sSwitch(g2, 'Auto-sync', function () { return !!syncState.auto; }, function (v) { syncState.auto = v; saveSync(); });
       sAct(g2, 'Upload Now', function () { sNote(p, 'Uploading…'); stMsgEl = p.note; pushSettings(false); });
@@ -2556,7 +2604,7 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
       sAct(g4, 'Sign Out', function () {
         api('POST', '/api/logout', {}, function () { if (A) A.acctSignOut(); acctRefresh(); if (stack[0] && stack[0].refresh) stack[0].refresh(); build(); });
       }, 'tint');
-      sNav(g4, 'Delete Account', null, function () { stDelete(build); });
+      sNav(g4, 'Delete iCloud Account', null, function () { stDelete(build); });
       if (!acct.builtIn) { var g5 = grp(p.body); sNav(g5, 'Server', acct.server.replace('https://', ''), function () { stServer(build); }); }
     }
     stMsgEl = null; p.rebuild = build; build();
@@ -2770,6 +2818,7 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
   window.onResumed = function () { if (isOpen(cc)) refresh(); if (isOpen(stor) && storeCtl) storeCtl.resumed(); if (isOpen(mus) && musCtl) musCtl.resumed(); };
 
   applyCfg();
+  applyExact();
   render();
   if (cfg.lockscreen) showLock();
   (function () {
