@@ -1,9 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="48dp"
-    android:height="48dp"
-    android:viewportWidth="48"
-    android:viewportHeight="48">
-    <path android:fillColor="#1C1C1E" android:pathData="M12,0 H36 A12,12 0 0 1 48,12 V36 A12,12 0 0 1 36,48 H12 A12,12 0 0 1 0,36 V12 A12,12 0 0 1 12,0 Z" />
-    <path android:fillColor="#FFFFFF" android:pathData="M11,11 H22 V22 H11 Z M26,11 H37 V22 H26 Z M11,26 H22 V37 H11 Z M26,26 H37 V37 H26 Z" />
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- iOS-style squircle tile -->
+    <path android:pathData="M30,0 H78 C99,0 108,9 108,30 V78 C108,99 99,108 78,108 H30 C9,108 0,99 0,78 V30 C0,9 9,0 30,0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="108" android:endY="108">
+                <item android:offset="0" android:color="#FF5E5CE6" />
+                <item android:offset="0.55" android:color="#FF2A2A52" />
+                <item android:offset="1" android:color="#FF0B0B16" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- glass ring -->
+    <path android:pathData="M54,54m-27,0a27,27 0 1,1 54,0a27,27 0 1,1 -54,0" android:strokeWidth="4" android:fillColor="#00000000">
+        <aapt:attr name="android:strokeColor">
+            <gradient android:type="linear" android:startX="30" android:startY="26" android:endX="80" android:endY="84">
+                <item android:offset="0" android:color="#FFFFFFFF" />
+                <item android:offset="1" android:color="#55FFFFFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- glowing orb -->
+    <path android:pathData="M54,54m-16,0a16,16 0 1,1 32,0a16,16 0 1,1 -32,0">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="48" android:centerY="47" android:gradientRadius="26">
+                <item android:offset="0" android:color="#FFFFFFFF" />
+                <item android:offset="0.6" android:color="#FFE4DEFF" />
+                <item android:offset="1" android:color="#FF8A6BFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
 </vector>
