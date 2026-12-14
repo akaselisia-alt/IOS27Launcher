@@ -13,6 +13,12 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var store = { get: function (k, d) { try { var v = localStorage.getItem('bi.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: function (k, v) { try { localStorage.setItem('bi.' + k, JSON.stringify(v)); } catch (e) {} } };
   var $ = function (s, r) { return (r || document).querySelector(s); };
+  /* iOS look per app (colours and dark/light match the real apps) */
+  CSS += '.a-calc .keys button{background:#333!important;color:#fff!important}.a-calc .keys button.fn{background:#a5a5a5!important;color:#000!important}.a-calc .keys button.op{background:#ff9f0a!important;color:#fff!important}.a-calc .keys button.op.sel{background:#fff!important;color:#ff9f0a!important}' +
+    '.a-clock{--sheet:#000;--card:#1c1c1e;--ink:#fff;--ink2:rgba(235,235,245,.6);--line:rgba(84,84,88,.65);--accent:#ff9f0a}' +
+    '.a-cal{--accent:#ff3b30}.a-notes{--accent:#e0a100}.a-health{--accent:#ff2d55}' +
+    '.a-compass{--sheet:#000;--card:#0d0d0f;--ink:#fff;--ink2:rgba(235,235,245,.7)}.a-compass h1.lg{display:none}.a-compass #dial{box-shadow:0 0 0 1px rgba(255,255,255,.12)!important}' +
+    '.a-wallet{--sheet:#000;--card:#1c1c1e;--ink:#fff;--ink2:rgba(235,235,245,.6);--line:rgba(84,84,88,.65)}';
   var APPS = {}, toastEl = null, toastT = 0, closeFn = null;
   function toast(t) { if (!toastEl) return; toastEl.textContent = t; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove('on'); }, 1800); }
   function nav(w, title) { var n = document.createElement('div'); n.className = 'nav'; n.innerHTML = '<span class="l"></span><span>' + esc(title || '') + '</span><span class="r"></span>'; w.appendChild(n); return n; }
@@ -37,6 +43,7 @@ APPS.calc=function(w){
     else{if(op!==null&&!fresh){cur=String(calc(acc,op,cur))}acc=cur;op=k;fresh=true;sel(k)}
     if(cur==='Error'){show('Error');cur='0';acc=null;op=null;fresh=true;return}
     show(cur);
+    keys.children[0].textContent=(cur==='0'&&acc===null&&fresh)?'AC':'C';
   }
 };
 
@@ -160,7 +167,7 @@ APPS.wallet=function(w){
     var sh = host.shadowRoot || host.attachShadow({ mode: 'open' });
     if (cur && cur._cleanup) { try { cur._cleanup(); } catch (e) {} }
     sh.innerHTML = '<style>' + CSS + '</style>';
-    var w = document.createElement('div'); w.className = 'win' + (id === 'calc' ? ' calc' : ''); w.innerHTML = '<div class="top"></div>';
+    var w = document.createElement('div'); w.className = 'win a-' + id + (id === 'calc' ? ' calc' : ''); w.innerHTML = '<div class="top"></div>';
     sh.appendChild(w); cur = w; closeFn = env && env.close;
     var $sh = function (s, r) { return (r || sh).querySelector(s); };
     toastEl = document.createElement('div'); toastEl.className = 'toast'; sh.appendChild(toastEl);
