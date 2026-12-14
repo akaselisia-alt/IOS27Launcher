@@ -26,6 +26,7 @@
     '.wrow{display:flex;align-items:center;justify-content:space-between;border-bottom:.5px solid var(--line);padding:10px 2px}.wsub{font-size:14px;color:var(--ink2)}.wcity{font-size:26px}.wtime{font-family:var(--disp);font-size:48px;font-weight:200;font-variant-numeric:tabular-nums;letter-spacing:-1px}' +
     '.isw{width:51px;height:31px;border-radius:16px;background:#39393d;position:relative;flex:none;transition:background .25s}.isw::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.3);transition:transform .25s cubic-bezier(.32,.72,0,1)}.isw.on{background:#34c759}.isw.on::after{transform:translateX(20px)}' +
     '.wh{width:84px;height:180px;overflow-y:scroll;scroll-snap-type:y mandatory;text-align:right;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}.wh::-webkit-scrollbar{display:none}.wi{height:36px;line-height:36px;font-size:24px;scroll-snap-align:center;padding-right:8px}.wl{align-self:center;font-size:17px;font-weight:600;margin:0 14px 0 4px;width:36px}';
+  CSS += '.cal{display:grid;grid-template-columns:repeat(7,1fr);row-gap:6px;text-align:center}.cal b{font-size:12px;color:var(--ink2);font-weight:600;padding:4px 0}.cal span{position:relative;height:44px;display:flex;align-items:center;justify-content:center;font-size:20px;border-radius:50%;margin:0 auto;width:44px}.cal span.td{background:#ff3b30;color:#fff;font-weight:600}.cal span.sl{background:rgba(120,120,128,.2)}.cal span i{position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:#8e8e93}.cal span.td i{background:#fff}.a-cal .nbar{justify-content:space-around}';
   var APPS = {}, toastEl = null, toastT = 0, closeFn = null;
   function toast(t) { if (!toastEl) return; toastEl.textContent = t; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove('on'); }, 1800); }
   function nav(w, title) { var n = document.createElement('div'); n.className = 'nav'; n.innerHTML = '<span class="l"></span><span>' + esc(title || '') + '</span><span class="r"></span>'; w.appendChild(n); return n; }
@@ -130,19 +131,29 @@ APPS.clock=function(w){
 };
 
 APPS.cal=function(w){
-  var d=new Date(),y=d.getFullYear(),m=d.getMonth(),today=d.getDate(),thisM=m,thisY=y;nav(w,'');var b=bodyEl(w);
-  var ev={5:1,12:1,19:1,26:1};
+  var d=new Date(),y=d.getFullYear(),m=d.getMonth(),T=d.getDate(),tM=m,tY=y,sel=T,R='#ff3b30';
+  var n=nav(w,'');var b=bodyEl(w);b.style.paddingBottom='80px';
+  var ev=store.get('events',{});
+  function k(yy,mm,dd){return yy+'-'+(mm+1)+'-'+dd}
+  var bar=document.createElement('div');bar.className='nbar';
+  bar.innerHTML='<button id="ct" style="color:'+R+';font-size:17px;padding:6px">Today</button><span style="color:'+R+';font-size:17px">Calendars</span><span style="color:'+R+';font-size:17px">Inbox</span>';w.appendChild(bar);
+  $('#ct',bar).onclick=function(){y=tY;m=tM;sel=T;draw()};
   function draw(){
+    n.children[0].innerHTML='<span style="color:'+R+';font-size:19px">‹ '+y+'</span>';n.children[0].onclick=function(){y--;draw()};
+    n.children[2].innerHTML='<span style="color:'+R+';font-size:28px;line-height:20px;font-weight:300">+</span>';
+    n.children[2].onclick=function(){var t=prompt('New event title');if(!t)return;var kk=k(y,m,sel);(ev[kk]=ev[kk]||[]).push(t.slice(0,60));store.set('events',ev);draw()};
     var first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
-    var h='<div style="display:flex;align-items:center;justify-content:space-between;margin:4px 0 14px"><h1 class="lg" style="margin:0">'+new Date(y,m,1).toLocaleDateString(undefined,{month:'long',year:'numeric'})+'</h1><span><button id="pm" style="color:var(--accent);padding:8px 12px;font-size:22px" aria-label="Previous">‹</button><button id="nm" style="color:var(--accent);padding:8px 12px;font-size:22px" aria-label="Next">›</button></span></div><div class="cal">'+['S','M','T','W','T','F','S'].map(function(x){return '<b>'+x+'</b>'}).join('');
+    var h='<h1 class="lg" style="color:'+(y===tY&&m===tM?R:'var(--ink)')+';margin:4px 0 8px;font-size:34px">'+new Date(y,m,1).toLocaleDateString(undefined,{month:'long'})+'</h1><div class="cal">'+['S','M','T','W','T','F','S'].map(function(x){return '<b>'+x+'</b>'}).join('');
     for(var i=0;i<first;i++)h+='<span></span>';
-    for(var k=1;k<=days;k++)h+='<span class="'+(k===today&&m===thisM&&y===thisY?'td':'')+(ev[k]&&!(k===today&&m===thisM&&y===thisY)?' ev':'')+'">'+k+'</span>';
-    h+='</div><h2 style="font-family:var(--disp);margin:26px 0 8px">Upcoming</h2><div class="card"><div class="row"><span style="width:4px;height:34px;border-radius:2px;background:var(--bad)"></span><div><b>Design review</b><div class="sub">10:00 – 11:00</div></div></div><div class="row"><span style="width:4px;height:34px;border-radius:2px;background:var(--accent)"></span><div><b>Lunch with Ama</b><div class="sub">13:00 – 14:00</div></div></div></div>';
-    b.innerHTML=h;$('#pm',b).onclick=function(){m--;if(m<0){m=11;y--}draw()};$('#nm',b).onclick=function(){m++;if(m>11){m=0;y++}draw()};
-  }draw();
+    for(var q=1;q<=days;q++){var isT=q===T&&m===tM&&y===tY,isS=q===sel;h+='<span data-d="'+q+'" class="'+(isT?'td':isS?'sl':'')+'">'+q+(ev[k(y,m,q)]?'<i></i>':'')+'</span>'}
+    var list=ev[k(y,m,sel)]||[];
+    h+='</div><div style="border-top:.5px solid var(--line);margin-top:10px;padding-top:12px">'+new Date(y,m,sel).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}).replace(/^/,'<div class="sub" style="font-size:13px;font-weight:600;text-transform:uppercase;margin-bottom:8px">')+'</div>'+(list.length?list.map(function(t,i){return '<div class="wrow" style="padding:10px 0"><div style="display:flex;gap:10px;align-items:center"><span style="width:4px;height:34px;border-radius:2px;background:'+R+'"></span><div><b>'+esc(t)+'</b><div class="sub" style="font-size:13px">All-day</div></div></div><button data-x="'+i+'" style="color:'+R+'">Delete</button></div>'}).join(''):'<div class="sub" style="text-align:center;padding:24px">No Events</div>')+'</div>';
+    b.innerHTML=h;
+    [].forEach.call(b.querySelectorAll('[data-d]'),function(s){s.onclick=function(){sel=+s.dataset.d;draw()}});
+    [].forEach.call(b.querySelectorAll('[data-x]'),function(s){s.onclick=function(){ev[k(y,m,sel)].splice(+s.dataset.x,1);store.set('events',ev);draw()}});
+  }
+  draw();
 };
-
-
 
 /* ---- Compass ---- */
 APPS.compass=function(w){
@@ -187,7 +198,7 @@ APPS.wallet=function(w){
   function home(){
     n.children[0].textContent='';n.children[0].onclick=null;n.children[1].textContent='Wallet';n.children[2].textContent='Add';n.children[2].onclick=add;
     b.innerHTML='<h1 class="lg">Wallet</h1>'+(cards.length?'':'<div class="empty" style="text-align:center;padding:40px 10px" ><p class="sub">No cards yet. Add a loyalty or membership card.</p></div>')+'<div id="cl"></div><p class="sub" style="font-size:12px;text-align:center;margin-top:16px">For loyalty, library and membership cards. Do not add bank card numbers: this is not secure storage and cannot make payments.</p>';
-    var cl=$('#cl',b);cards.forEach(function(c,i){var d=document.createElement('div');d.style.cssText='border-radius:18px;padding:18px;color:#fff;margin-bottom:14px;height:150px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;background:linear-gradient(135deg,'+c.col+');box-shadow:0 8px 20px rgba(0,0,0,.2)';d.innerHTML='<div style="font-weight:700;font-size:20px">'+esc(c.name)+'</div><div style="font-size:15px;letter-spacing:2px;opacity:.9">'+esc(c.code)+'</div>';d.onclick=function(){show(i)};cl.appendChild(d)});
+    var cl=$('#cl',b);cl.style.paddingBottom='110px';cards.forEach(function(c,i){var d=document.createElement('div');d.style.cssText='border-radius:18px;padding:18px;color:#fff;margin-bottom:-104px;height:190px;position:relative;box-shadow:0 -2px 8px rgba(0,0,0,.35);display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;background:linear-gradient(135deg,'+c.col+');';d.innerHTML='<div style="font-weight:700;font-size:20px">'+esc(c.name)+'</div><div style="font-size:15px;letter-spacing:2px;opacity:.9">'+esc(c.code)+'</div>';d.onclick=function(){show(i)};cl.appendChild(d)});
   }
   function show(i){var c=cards[i];n.children[0].textContent='‹ Wallet';n.children[0].onclick=home;n.children[2].textContent='Delete';n.children[2].onclick=function(){cards.splice(i,1);persist();home()};
     b.innerHTML='<div style="border-radius:20px;padding:20px;color:#fff;background:linear-gradient(135deg,'+c.col+');margin-top:10px"><div style="font-weight:700;font-size:24px;margin-bottom:22px">'+esc(c.name)+'</div>'+bars(c.code)+'<div style="text-align:center;margin-top:10px;letter-spacing:3px;font-size:16px">'+esc(c.code)+'</div></div>'}
