@@ -87,6 +87,13 @@ class MainActivity : AppCompatActivity() {
             if (uri != null) Thread { importModel(uri) }.start()
         }
 
+    private val powerReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            val on = intent?.action == Intent.ACTION_POWER_CONNECTED
+            evalJs("window.onPower && window.onPower(" + on + ")")
+        }
+    }
+
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             wasScreenOff = true
@@ -148,6 +155,11 @@ class MainActivity : AppCompatActivity() {
         ContextCompat.registerReceiver(
             this, screenReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED
         )
+        ContextCompat.registerReceiver(
+            this, powerReceiver,
+            IntentFilter().apply { addAction(Intent.ACTION_POWER_CONNECTED); addAction(Intent.ACTION_POWER_DISCONNECTED) },
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
         webView.setBackgroundColor(Color.TRANSPARENT)
         with(webView.settings) {
             javaScriptEnabled = true
@@ -193,6 +205,7 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         try {
             unregisterReceiver(screenReceiver)
+            unregisterReceiver(powerReceiver)
         } catch (_: Exception) {
         }
         try {
@@ -923,6 +936,13 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun getHz(): Int = Math.round(bestMode()?.refreshRate ?: 60f)
+
+        @JavascriptInterface
+        fun getCharging(): Boolean {
+            val i = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            val st = i?.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1) ?: -1
+            return st == android.os.BatteryManager.BATTERY_STATUS_CHARGING || st == android.os.BatteryManager.BATTERY_STATUS_FULL
+        }
 
         @JavascriptInterface
         fun getBattery(): Int {
