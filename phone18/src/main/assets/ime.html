@@ -1,0 +1,16 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"></head>
+<body>
+<script src="kb-dict.js"></script>
+<script src="ios-keyboard.js"></script>
+<script>
+  IOSKB.mountIME({
+    commit: function (t) { IME.commit(t); },
+    del: function (n) { IME.del(n); },
+    enter: function () { IME.enter(); },
+    switchIme: function () { IME.switchIme(); },
+    vibrate: function () { IME.vibrate(); },
+    resize: function (px) { IME.resize(px); }
+  });
+</script>
+</body></html>

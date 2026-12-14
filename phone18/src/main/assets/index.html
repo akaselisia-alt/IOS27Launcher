@@ -501,6 +501,8 @@
 <script src="music-ui.js"></script>
 <script src="phone-ui.js"></script>
 <script src="builtin-ui.js"></script>
+<script src="kb-dict.js"></script>
+<script src="ios-keyboard.js"></script>
 <script>
 (function () {
   var A = window.Android;
@@ -2868,6 +2870,7 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
   window.onResumed = function () { if (isOpen(cc)) refresh(); if (isOpen(stor) && storeCtl) storeCtl.resumed(); if (isOpen(mus) && musCtl) musCtl.resumed(); };
 
   applyCfg();
+  try { IOSKB.attach(); } catch (e) {}
   applyExact();
   render();
   if (cfg.lockscreen) showLock();

@@ -51,6 +51,20 @@
             </intent-filter>
         </activity>
 
+        <!-- iOS-style keyboard: enable it in Settings > System > Keyboard, then pick it as the default -->
+        <service
+            android:name=".KeyboardService"
+            android:exported="true"
+            android:label="iOS Keyboard"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data
+                android:name="android.view.im"
+                android:resource="@xml/method" />
+        </service>
+
         <service
             android:name=".ControlService"
             android:exported="true"
