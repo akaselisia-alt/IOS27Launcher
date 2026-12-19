@@ -77,7 +77,7 @@
   #stHost { position: absolute; inset: 0; display: block; }
   .sheet.in { opacity: 1; transform: none; }
   .sheet h2 { margin: 4px 0 14px; font-size: 17px; font-weight: 600; text-align: center; }
-  .done { position: absolute; right: 16px; top: 16px; font-size: 14px; color: #7cc4ff; padding: 6px; }
+  .done { display: none !important; position: absolute; right: 16px; top: 16px; font-size: 14px; color: #7cc4ff; padding: 6px; }
   .agrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 4px; }
 
   /* Control Center */
@@ -207,6 +207,10 @@
   #hzone { position: fixed; left: 0; right: 0; bottom: 0; height: 26px; z-index: 16; touch-action: none; }
   body.locked #hbar, body.locked #hzone { display: none; }
   body.sheetOpen #hbar { opacity: .9; }
+  body.exact #hbar { width: 34.4%; margin-left: -17.2%; height: 5px; bottom: 8px; background: #fff; box-shadow: none; opacity: 1; transition: background .3s linear, opacity .3s; }
+  body.exact.lightbg #hbar { background: #000; }
+  body.exact { --hb: 22px; }
+  body.exact #hbar.press { transform: scaleX(1.06); transition: transform .12s ease-out, background .3s linear; }
   #dock { margin-bottom: 20px !important; }
   .stk { position: relative; border-radius: 26px; min-height: 150px; min-width: 0; overflow: hidden; }
   .stk .trk { display: flex; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 26px; }
@@ -1063,7 +1067,7 @@
     if (exactOn() && lastTap && Date.now() - lastTap.t < 900 && el !== cc && el !== rc) { el.style.transformOrigin = lastTap.x + 'px ' + lastTap.y + 'px'; el.classList.add('zoom'); } else el.classList.remove('zoom');
     document.body.classList.toggle('zoomopen', el.classList.contains('zoom'));
     document.body.classList.toggle('ccopen', el === cc);
-    el.classList.add('show'); void el.offsetWidth; el.classList.add('in'); document.body.classList.add('sheetOpen'); wallVideo(false); }
+    el.classList.add('show'); void el.offsetWidth; el.classList.add('in'); document.body.classList.add('sheetOpen'); wallVideo(false); setTimeout(updateBar, 120); setTimeout(updateBar, 520); }
   function hide(el) {
     if (!el.classList.contains('show')) return;
     if (el === bis && window.BuiltinUI) BuiltinUI.close();
@@ -1073,9 +1077,27 @@
       if (el.classList.contains('in')) return;
       el.classList.remove('show');
       if (!anyShown()) { document.body.classList.remove('sheetOpen'); wallVideo(true); }
+      updateBar();
       if (el === stg) { stShadow.innerHTML = ''; stack = []; }
     }, 300);
   }
+  function bgAt(x, y) {
+    var el = document.elementsFromPoint(x, y).filter(function (e) { return e.id !== 'hzone' && e.id !== 'hbar'; })[0];
+    while (el && el.shadowRoot) { var sr = el.shadowRoot, inner = sr.elementsFromPoint(x, y).filter(function (e) { return e.getRootNode() === sr; })[0]; if (!inner || inner === el) break; el = inner; }
+    for (var n = el, k = 0; n && k < 40; k++) {
+      var c = getComputedStyle(n).backgroundColor, m = /^(rgba?|color)\(([^)]+)\)/.exec(c);
+      if (m) { var p = m[2].replace('srgb', '').split(/[\s,\/]+/).filter(Boolean).map(parseFloat); if (m[1] === 'color') for (var q = 0; q < 3; q++) p[q] *= 255; if (p.length < 4 || p[3] > .5) return p; }
+      n = n.parentElement || (n.getRootNode && n.getRootNode().host);
+    }
+    return [0, 0, 0];
+  }
+  function updateBar() {
+    var light = false;
+    if (exactOn() && anyShown() && !locked) { var c = bgAt(innerWidth / 2, innerHeight - 12); light = (.299 * c[0] + .587 * c[1] + .114 * c[2]) / 255 > .6; }
+    document.body.classList.toggle('lightbg', light);
+  }
+  document.addEventListener('click', function () { setTimeout(updateBar, 80); setTimeout(updateBar, 450); }, true);
+  window.updateBar = updateBar;
   function anyShown() { return [lib, cz, cc, rc, ai, stg, stor, wxs, mus, bis, phs].some(function (e) { return e.classList.contains('show'); }); }
   function anyOpen() { return isOpen(lib) || isOpen(cz) || isOpen(cc) || isOpen(rc) || isOpen(ai) || isOpen(stg) || isOpen(stor) || isOpen(wxs) || isOpen(mus) || isOpen(bis) || isOpen(phs); }
   function closeAll() { [lib, cz, cc, rc, ai, stg, stor, wxs, mus, bis, phs].forEach(hide); }
@@ -2156,7 +2178,14 @@ h1 { font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: .3px;
 :host(.ex) .seg { border-radius: 20px; padding: 3px; }
 :host(.ex) .seg div { border-radius: 17px; padding: 7px 0; }
 :host(.ex) .bar { background: color-mix(in srgb, var(--bg) 72%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); }
-:host(.ex) .page { transition-duration: .42s; transition-timing-function: cubic-bezier(.32,.72,0,1); }
+:host(.ex) .page { transition-duration: .5s; transition-timing-function: cubic-bezier(.32,.72,0,1); }
+:host(.ex) .page::after { content: ''; position: absolute; inset: 0; background: #000; opacity: var(--dim, 0); pointer-events: none; z-index: 6; transition: opacity .5s cubic-bezier(.32,.72,0,1); }
+:host(.ex) .page.under { --dim: .13; }
+:host(.ex) .page:not(.root).on { box-shadow: -1px 0 0 rgba(0,0,0,.06), -14px 0 32px rgba(0,0,0,.14); }
+:host(.ex) .bar { position: absolute; top: 0; left: 0; right: 0; background: color-mix(in srgb, var(--bg) calc(var(--bp, 0) * 80%), transparent); -webkit-backdrop-filter: blur(calc(var(--bp, 0) * 22px)) saturate(1.8); backdrop-filter: blur(calc(var(--bp, 0) * 22px)) saturate(1.8); }
+:host(.ex) .bar::after, :host(.ex) .bar.line::after { opacity: var(--bp, 0); }
+:host(.ex) .bar .t, :host(.ex) .bar.line .t { opacity: var(--bp, 0); transition: none; }
+:host(.ex) .scroll { padding-top: calc(44px + env(safe-area-inset-top)); }
 :host(.ex) .fld { height: 38px; border-radius: 19px !important; padding-left: 38px !important; font-size: 17px !important; background: rgba(118,118,128,.14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21'/%3E%3C/svg%3E") no-repeat 12px 50% / 17px !important; }
 :host(.ex) .fld { text-align: left !important; }
 :host(.ex) .row.big { min-height: 88px; padding: 14px 20px; }
@@ -2252,7 +2281,7 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
     var page = E('div', 'page' + (isRoot ? ' root' : ''));
     var bar = E('div', 'bar');
     if (isRoot) {
-      var d = E('div', 'act', 'Done'); d.onclick = function () { hide(stg); }; page.appendChild(d);
+      /* no Done button: iOS closes an app with the home bar */
     } else {
       var b = E('div', 'back', BACKI + '<span>' + esc(stack.length ? stack[stack.length - 1].title : 'Settings') + '</span>'); b.onclick = stPop; bar.appendChild(b);
     }
@@ -2260,7 +2289,7 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
     var sc = E('div', 'scroll'); sc.appendChild(E('h1', '', esc(big || title)));
     page.appendChild(bar); page.appendChild(sc);
     var tk = false;
-    sc.addEventListener('scroll', function () { if (tk) return; tk = true; requestAnimationFrame(function () { tk = false; bar.classList.toggle('line', sc.scrollTop > 40); }); }, { passive: true });
+    sc.addEventListener('scroll', function () { if (tk) return; tk = true; requestAnimationFrame(function () { tk = false; bar.classList.toggle('line', sc.scrollTop > 40); bar.style.setProperty('--bp', Math.max(0, Math.min(1, (sc.scrollTop - 26) / 18))); }); }, { passive: true });
     return { el: page, body: sc, title: title };
   }
   function grp(parent, cap, foot) {
@@ -2848,15 +2877,50 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
   /* ---------- Home-bar gestures: up = Home, up + hold = Recents, side swipe = flip pages, long press edge-left = back ---------- */
   (function () {
     var z = $('hzone'), bar = $('hbar'), x0 = 0, y0 = 0, t0 = 0, on = false;
-    z.addEventListener('touchstart', function (e) { var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); on = true; bar.style.transition = 'none'; }, { passive: true });
+    var drag = null, vy = 0, ly = 0, lt = 0;
+    function dragSheet() { var l = [bis, stg, stor, wxs, mus, phs, lib, cz, ai]; for (var i = 0; i < l.length; i++) if (isOpen(l[i])) return l[i]; return null; }
+    function dragReset() {
+      bar.classList.remove('press');
+      if (!drag) return;
+      var s = drag.el; s.style.transition = ''; s.style.transform = ''; s.style.borderRadius = '';
+      ['pages', 'dock', 'dots'].forEach(function (id) { var n = $(id); if (n) { n.style.transition = ''; n.style.opacity = ''; n.style.transform = ''; } });
+      drag = null;
+    }
+    z.addEventListener('touchstart', function (e) {
+      var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); on = true; vy = 0; ly = y0; lt = t0; drag = null;
+      if (exactOn()) { bar.classList.add('press'); return; }
+      bar.style.transition = 'none';
+    }, { passive: true });
     z.addEventListener('touchmove', function (e) {
-      if (!on) return; var t = e.touches[0], dy = Math.min(0, t.clientY - y0), dx = t.clientX - x0;
+      if (!on) return; var t = e.touches[0], dy = Math.min(0, t.clientY - y0), dx = t.clientX - x0, now = Date.now();
+      if (now > lt) { vy = (t.clientY - ly) / (now - lt) * .6 + vy * .4; ly = t.clientY; lt = now; }
+      if (exactOn()) {
+        var H = innerHeight, p = Math.min(1, -dy / (H * .6)), op = (!drag && -dy > 6) ? dragSheet() : (drag && drag.el);
+        if (op && op !== cc && !drag) { drag = { el: op, zoom: op.classList.contains('zoom') }; op.style.transition = 'none'; }
+        if (drag) {
+          var s = 1 - p * (drag.zoom ? .62 : .3);
+          drag.el.style.transform = 'translate3d(' + (dx * .6) + 'px,' + (dy * (drag.zoom ? .3 : .5)) + 'px,0) scale(' + s + ')';
+          drag.el.style.borderRadius = Math.min(38, p * 60) + 'px';
+          if (drag.zoom) ['pages', 'dock', 'dots'].forEach(function (id) { var n = $(id); if (n) { n.style.transition = 'none'; n.style.opacity = Math.min(1, p * 1.6); n.style.transform = 'scale(' + (1.1 - .1 * p) + ')'; } });
+        }
+        return;
+      }
       bar.style.transform = 'translate(' + (dx * 0.4) + 'px,' + (dy * 0.5) + 'px) scaleX(' + (1 + Math.min(.4, -dy / 300)) + ')';
     }, { passive: true });
     function end(e) {
       if (!on) return; on = false; bar.style.transition = ''; bar.style.transform = '';
-      var t = (e.changedTouches || [])[0]; if (!t || locked) return;
+      var t = (e.changedTouches || [])[0];
+      if (!t || locked) { dragReset(); return; }
       var dx = t.clientX - x0, dy = t.clientY - y0, dt = Date.now() - t0;
+      if (exactOn()) {
+        var H = innerHeight, fast = (Date.now() - lt < 90) && vy < -.45, held = dt > 420;   // a pause before letting go means no flick
+        dragReset();   // clearing the inline state lets the sheet animate on from exactly where the finger left it
+        if (dy > -50 || Math.abs(dy) < Math.abs(dx)) { if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) && !anyOpen()) { var pg0 = $('pages'); pg0.scrollBy({ left: dx < 0 ? pg0.clientWidth : -pg0.clientWidth, behavior: 'smooth' }); } return; }
+        if (!fast && -dy < H * .15 && anyOpen()) return;                                       // let go early: the app springs back
+        if (!fast && ((held && -dy > H * .18) || -dy > H * .42)) openRecents();                // pause halfway = app switcher
+        else { if (anyOpen()) closeAll(); $('pages').scrollTo({ left: 0, behavior: 'smooth' }); }
+        return;
+      }
       if (dy < -50 && Math.abs(dy) > Math.abs(dx)) {
         if (dt > 420 || dy < -260) openRecents();        // slow or long swipe = app switcher
         else { if (anyOpen()) closeAll(); $('pages').scrollTo({ left: 0, behavior: 'smooth' }); }   // quick flick = Home
@@ -2864,13 +2928,34 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
         var pg = $('pages'); if (!anyOpen()) pg.scrollBy({ left: dx < 0 ? pg.clientWidth : -pg.clientWidth, behavior: 'smooth' });
       }
     }
-    z.addEventListener('touchend', end); z.addEventListener('touchcancel', function () { on = false; bar.style.transform = ''; });
+    z.addEventListener('touchend', end); z.addEventListener('touchcancel', function () { on = false; bar.style.transform = ''; dragReset(); });
     // edge swipe from the left = Back
-    var ex = null;
-    document.addEventListener('touchstart', function (e) { var t = e.touches[0]; ex = t.clientX < 16 ? { x: t.clientX, y: t.clientY } : null; }, { passive: true });
+    var ex = null, sw = null, svx = 0, slx = 0, slt = 0;
+    function swReset() {
+      if (!sw) return;
+      [sw.top, sw.below].forEach(function (n) { n.style.transition = ''; n.style.transform = ''; });
+      sw = null;
+    }
+    document.addEventListener('touchstart', function (e) { var t = e.touches[0]; ex = t.clientX < 16 ? { x: t.clientX, y: t.clientY } : null; sw = null; svx = 0; slx = t.clientX; slt = Date.now(); }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      if (!ex || locked || !exactOn() || !isOpen(stg) || stack.length < 2) return;
+      var t = e.touches[0], dx = t.clientX - ex.x, now = Date.now();
+      if (now > slt) { svx = (t.clientX - slx) / (now - slt) * .6 + svx * .4; slx = t.clientX; slt = now; }
+      if (!sw) { if (dx > 8 && Math.abs(t.clientY - ex.y) < dx) sw = { top: stack[stack.length - 1].el, below: stack[stack.length - 2].el }; else return; }
+      var p = Math.max(0, Math.min(1, dx / innerWidth));
+      sw.top.style.transition = 'none'; sw.below.style.transition = 'none';
+      sw.top.style.transform = 'translateX(' + Math.max(0, dx) + 'px)'; sw.below.style.transform = 'translateX(' + (-30 + 30 * p) + '%)';
+    }, { passive: true });
+    document.addEventListener('touchcancel', function () { swReset(); ex = null; });
     document.addEventListener('touchend', function (e) {
-      if (!ex || locked) return; var t = e.changedTouches[0];
-      if (t.clientX - ex.x > 70 && Math.abs(t.clientY - ex.y) < 60 && anyOpen()) { if (!window.onBack()) closeAll(); }
+      if (!ex || locked) return; var t = e.changedTouches[0], dx = t.clientX - ex.x;
+      if (sw) {
+        var done = dx > innerWidth * .35 || ((Date.now() - slt < 90) && svx > .5);
+        swReset();                       // the pages animate on from where the finger left them
+        if (done) stPop();
+        ex = null; return;
+      }
+      if (dx > 70 && Math.abs(t.clientY - ex.y) < 60 && anyOpen()) { if (!window.onBack()) closeAll(); }
       ex = null;
     });
     // swipe down in the middle of the home screen = Search (App Library search)

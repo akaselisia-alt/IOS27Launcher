@@ -9,6 +9,7 @@
     '.top{flex:none;height:calc(46px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);display:flex;align-items:center;justify-content:space-between;padding-left:8px;padding-right:8px}',
     '.top button{height:44px;min-width:44px;padding:0 12px;font:inherit;font-weight:600;color:#fff;background:none;border:0;cursor:pointer}',
     '.sc{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 16px 30px}',
+    '#d{display:none!important}',
     '.hd{text-align:center;padding-top:4px}.hd .city{font-size:30px;font-weight:600}.hd .big{font-size:96px;font-weight:200;line-height:1.05;margin-top:2px}.hd .cond{font-size:20px;opacity:.95}.hd .hl{opacity:.9;margin-top:2px}',
     '.pan{border-radius:20px;background:rgba(255,255,255,.2);border:.5px solid rgba(255,255,255,.3);margin-top:14px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}',
     '.cap{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;opacity:.75;padding:12px 14px 0}',
