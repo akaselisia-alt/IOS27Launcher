@@ -44,6 +44,11 @@ import android.provider.Settings
 import android.util.Base64
 import android.view.KeyEvent
 import android.webkit.JavascriptInterface
+import android.webkit.JsPromptResult
+import android.webkit.JsResult
+import android.webkit.WebChromeClient
+import android.widget.EditText
+import androidx.appcompat.app.AlertDialog
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -61,6 +66,7 @@ import java.util.concurrent.ConcurrentHashMap
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
+    private var safari: SafariEngine? = null
 
     @Volatile
     private var apps: List<AppInfo> = emptyList()
@@ -180,6 +186,35 @@ class MainActivity : AppCompatActivity() {
                 return true
             }
         }
+        // alert()/confirm()/prompt() do nothing in a bare WebView, so show them as real dialogs
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onJsAlert(view: WebView, url: String?, message: String?, result: JsResult): Boolean {
+                if (isFinishing) { result.cancel(); return true }
+                AlertDialog.Builder(this@MainActivity).setMessage(message).setPositiveButton("OK") { _, _ -> result.confirm() }
+                    .setOnCancelListener { result.cancel() }.show()
+                return true
+            }
+
+            override fun onJsConfirm(view: WebView, url: String?, message: String?, result: JsResult): Boolean {
+                if (isFinishing) { result.cancel(); return true }
+                AlertDialog.Builder(this@MainActivity).setMessage(message)
+                    .setPositiveButton("OK") { _, _ -> result.confirm() }.setNegativeButton("Cancel") { _, _ -> result.cancel() }
+                    .setOnCancelListener { result.cancel() }.show()
+                return true
+            }
+
+            override fun onJsPrompt(view: WebView, url: String?, message: String?, defaultValue: String?, result: JsPromptResult): Boolean {
+                if (isFinishing) { result.cancel(); return true }
+                val input = EditText(this@MainActivity)
+                input.setText(defaultValue ?: "")
+                AlertDialog.Builder(this@MainActivity).setMessage(message).setView(input)
+                    .setPositiveButton("OK") { _, _ -> result.confirm(input.text.toString()) }
+                    .setNegativeButton("Cancel") { _, _ -> result.cancel() }
+                    .setOnCancelListener { result.cancel() }.show()
+                return true
+            }
+        }
+        safari = SafariEngine(this, findViewById(R.id.root)) { js -> evalJs(js) }
         webView.addJavascriptInterface(Bridge(), "Android")
         webView.loadUrl("file:///android_asset/index.html")
 
@@ -203,6 +238,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        try {
+            safari?.destroy()
+        } catch (_: Exception) {
+        }
         try {
             unregisterReceiver(screenReceiver)
             unregisterReceiver(powerReceiver)
@@ -1059,6 +1098,19 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun openUrl(url: String) = storeSupport.openUrl(url)
+
+        /** Safari engine (real web pages in a native WebView between the launcher's iOS bars). */
+        @JavascriptInterface
+        fun safari(cmd: String, a: String, b: String) {
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed) {
+                    try {
+                        safari?.cmd(cmd, a, b)
+                    } catch (_: Exception) {
+                    }
+                }
+            }
+        }
 
         @JavascriptInterface
         fun acctSignOut() {

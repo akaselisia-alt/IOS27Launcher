@@ -250,5 +250,5 @@ APPS.wallet=function(w){
     $ = $sh;
     return true;
   }
-  window.BuiltinUI = { open: open, names: NAMES, close: function () { if (cur && cur._cleanup) { try { cur._cleanup(); } catch (e) {} } cur = null; } };
+  window.BuiltinUI = { open: open, names: NAMES, reg: function (id, fn, name) { APPS[id] = fn; NAMES[id] = name; }, hold: function (on) { if (cur && cur._hold) { try { cur._hold(on); } catch (e) {} } }, onBack: function () { return !!(cur && cur._back && cur._back()); }, close: function () { if (cur && cur._cleanup) { try { cur._cleanup(); } catch (e) {} } cur = null; } };
 })();

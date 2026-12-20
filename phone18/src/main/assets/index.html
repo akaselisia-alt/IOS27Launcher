@@ -519,6 +519,7 @@
 <script src="music-ui.js"></script>
 <script src="phone-ui.js"></script>
 <script src="builtin-ui.js"></script>
+<script src="safari-ui.js"></script>
 <script src="kb-dict.js"></script>
 <script src="ios-keyboard.js"></script>
 <script>
@@ -679,7 +680,8 @@
     if (ICONFILE[app.pkg]) return ICONFILE[app.pkg];
     if (/^__/.test(app.pkg || '')) return '';
     var f = ruleFile(app);
-    return f && ICOWN[f] === app.pkg ? f : '';
+    if (f && ICOWN[f] === app.pkg) return (f === 'icon_browser.png' && exactOn()) ? 'ic_safari.png' : f;
+    return '';
   }
   function iconInto(ico, app) {
     var ifile = iconFile(app);
@@ -697,9 +699,10 @@
     var el = document.createElement('div'); el.className = 'app';
     var ico = document.createElement('div'); ico.className = 'ico';
     var lbl = document.createElement('div'); lbl.className = 'lbl'; lbl.textContent = app.name;
+    if (exactOn() && ICOWN['icon_browser.png'] === app.pkg) lbl.textContent = 'Safari';
     el.appendChild(ico); el.appendChild(lbl);
     iconInto(ico, app);
-    el.setAttribute('role', 'button'); el.setAttribute('aria-label', app.name); el.tabIndex = 0;
+    el.setAttribute('role', 'button'); el.setAttribute('aria-label', lbl.textContent); el.tabIndex = 0;
     el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); launchApp(app); } });
     el.addEventListener('click', function () { try { var r0 = ico.getBoundingClientRect(); lastTap = { x: r0.left + r0.width / 2, y: r0.top + r0.height / 2, t: Date.now() }; } catch (e) {} launchApp(app); });
     return el;
@@ -707,6 +710,7 @@
   function launchApp(app) {
     if (/(^|\.)settings$/.test(app.pkg.toLowerCase()) && app.pkg !== '__settings__') { openSt(); return; }
     if (app.pkg === '__phone__' || (A && /dialer|incallui|\.phone$|\.phone\./.test(app.pkg.toLowerCase()) && !/contacts|messag/.test(app.pkg.toLowerCase())) || (!A && /^demo\.phone$/.test(app.pkg))) { openPhone(); return; }
+    if (exactOn() && A && window.BuiltinUI && ICOWN['icon_browser.png'] === app.pkg) { openBuiltin('safari'); return; }
     if (app.pkg === '__apps__') openLib();
     else if (app.pkg === '__custom__') openCz();
     else if (app.pkg === '__ai__') openAI();
@@ -1067,7 +1071,7 @@
     if (exactOn() && lastTap && Date.now() - lastTap.t < 900 && el !== cc && el !== rc) { el.style.transformOrigin = lastTap.x + 'px ' + lastTap.y + 'px'; el.classList.add('zoom'); } else el.classList.remove('zoom');
     document.body.classList.toggle('zoomopen', el.classList.contains('zoom'));
     document.body.classList.toggle('ccopen', el === cc);
-    el.classList.add('show'); void el.offsetWidth; el.classList.add('in'); document.body.classList.add('sheetOpen'); wallVideo(false); setTimeout(updateBar, 120); setTimeout(updateBar, 520); }
+    el.classList.add('show'); void el.offsetWidth; el.classList.add('in'); document.body.classList.add('sheetOpen'); wallVideo(false); setTimeout(updateBar, 120); setTimeout(updateBar, 520); holdPage(); }
   function hide(el) {
     if (!el.classList.contains('show')) return;
     if (el === bis && window.BuiltinUI) BuiltinUI.close();
@@ -1078,6 +1082,7 @@
       el.classList.remove('show');
       if (!anyShown()) { document.body.classList.remove('sheetOpen'); wallVideo(true); }
       updateBar();
+      holdPage();
       if (el === stg) { stShadow.innerHTML = ''; stack = []; }
     }, 300);
   }
@@ -1098,6 +1103,13 @@
   }
   document.addEventListener('click', function () { setTimeout(updateBar, 80); setTimeout(updateBar, 450); }, true);
   window.updateBar = updateBar;
+  /* the native Safari page sits above the launcher view, so hide it whenever another sheet opens over it */
+  var heldPage = false;
+  function holdPage() {
+    if (!window.BuiltinUI || !BuiltinUI.hold) return;
+    var over = [lib, cz, cc, rc, ai, stg, stor, wxs, mus, phs].some(isOpen);
+    if (over !== heldPage) { heldPage = over; BuiltinUI.hold(over); }
+  }
   function anyShown() { return [lib, cz, cc, rc, ai, stg, stor, wxs, mus, bis, phs].some(function (e) { return e.classList.contains('show'); }); }
   function anyOpen() { return isOpen(lib) || isOpen(cz) || isOpen(cc) || isOpen(rc) || isOpen(ai) || isOpen(stg) || isOpen(stor) || isOpen(wxs) || isOpen(mus) || isOpen(bis) || isOpen(phs); }
   function closeAll() { [lib, cz, cc, rc, ai, stg, stor, wxs, mus, bis, phs].forEach(hide); }
@@ -2883,6 +2895,7 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
       bar.classList.remove('press');
       if (!drag) return;
       var s = drag.el; s.style.transition = ''; s.style.transform = ''; s.style.borderRadius = '';
+      if (s === bis && window.BuiltinUI) BuiltinUI.hold(heldPage);
       ['pages', 'dock', 'dots'].forEach(function (id) { var n = $(id); if (n) { n.style.transition = ''; n.style.opacity = ''; n.style.transform = ''; } });
       drag = null;
     }
@@ -2896,7 +2909,7 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
       if (now > lt) { vy = (t.clientY - ly) / (now - lt) * .6 + vy * .4; ly = t.clientY; lt = now; }
       if (exactOn()) {
         var H = innerHeight, p = Math.min(1, -dy / (H * .6)), op = (!drag && -dy > 6) ? dragSheet() : (drag && drag.el);
-        if (op && op !== cc && !drag) { drag = { el: op, zoom: op.classList.contains('zoom') }; op.style.transition = 'none'; }
+        if (op && op !== cc && !drag) { drag = { el: op, zoom: op.classList.contains('zoom') }; op.style.transition = 'none'; if (op === bis && window.BuiltinUI) BuiltinUI.hold(true); }
         if (drag) {
           var s = 1 - p * (drag.zoom ? .62 : .3);
           drag.el.style.transform = 'translate3d(' + (dx * .6) + 'px,' + (dy * (drag.zoom ? .3 : .5)) + 'px,0) scale(' + s + ')';
@@ -2975,6 +2988,7 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
     if (isOpen(wxs) && wxCtl && wxCtl.back()) return true;
     if (isOpen(mus) && musCtl && musCtl.depth() > 1) { musCtl.back(); return true; }
     if (isOpen(phs) && phCtl && phCtl.back()) return true;
+    if (isOpen(bis) && window.BuiltinUI && BuiltinUI.onBack()) return true;
     if (anyOpen()) { closeAll(); return true; }
     return false;
   };
