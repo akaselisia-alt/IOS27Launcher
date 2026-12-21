@@ -383,6 +383,12 @@
   body.exact #sbar { height: 54px; padding: 18px 34px 0; font-weight: 600; font-size: 17px; letter-spacing: -.2px; }
   body.exact #lsBtns { bottom: calc(46 * var(--u)); padding: 0 calc(46 * var(--u)); }
   body.exact #lsBtns .gl { width: calc(50 * var(--u)); height: calc(50 * var(--u)); background: rgba(255,255,255,.18); border: 0; }
+  /* Lock screen on the iOS 26 glass material */
+  body.exact #lsBtns .gl { background: linear-gradient(155deg, rgba(255,255,255,.34), rgba(255,255,255,.08) 50%, rgba(255,255,255,.2)); -webkit-backdrop-filter: blur(18px) saturate(1.9) brightness(1.1); backdrop-filter: blur(18px) saturate(1.9) brightness(1.1);
+    box-shadow: inset 0 1.2px 0 rgba(255,255,255,.75), inset 1px 0 0 rgba(255,255,255,.26), inset -1px 0 0 rgba(255,255,255,.12), inset 0 -1.2px 0 rgba(255,255,255,.3), 0 8px 24px rgba(0,0,0,.2); }
+  body.exact #lsW { background: linear-gradient(155deg, rgba(255,255,255,.3), rgba(255,255,255,.08) 50%, rgba(255,255,255,.18)) !important; -webkit-backdrop-filter: blur(18px) saturate(1.9) brightness(1.08); backdrop-filter: blur(18px) saturate(1.9) brightness(1.08);
+    box-shadow: inset 0 1.2px 0 rgba(255,255,255,.7), inset 0 0 0 .75px rgba(255,255,255,.2), 0 8px 26px rgba(0,0,0,.18); border-radius: 30px; }
+  body.exact #lsTop { text-shadow: 0 1px 12px rgba(0,0,0,.18); }
   body.exact .sheet { transition-timing-function: var(--ease); }
   body.exact .sheet.zoom { transform: scale(.13); border-radius: 38px; overflow: hidden; transition: transform .46s var(--ease), border-radius .46s var(--ease), opacity .16s linear; will-change: transform; }
   body.exact .sheet.zoom.in { transform: none; border-radius: 0; opacity: 1; }
@@ -580,6 +586,7 @@
 <script src="weather-ui.js"></script>
 <script src="music-ui.js"></script>
 <script src="phone-ui.js"></script>
+<script src="ios-alert.js"></script>
 <script src="builtin-ui.js"></script>
 <script src="safari-ui.js"></script>
 <script src="messages-ui.js"></script>
@@ -2738,9 +2745,10 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
       });
       var g2 = grp(p.body, null, 'Restores the launcher to its default layout and settings. Your account stays signed in.');
       sAct(g2, 'Reset Launcher Settings', function () {
-        if (!confirm('Reset launcher settings?')) return;
-        try { localStorage.removeItem('ios27cfg'); localStorage.removeItem('ios27st'); } catch (e) {}
-        location.reload();
+        iosAlert({ title: 'Reset Launcher Settings?', message: 'This restores the default layout and settings.', ok: 'Reset', destructive: true }, function () {
+          try { localStorage.removeItem('ios27cfg'); localStorage.removeItem('ios27st'); } catch (e) {}
+          location.reload();
+        });
       }, 'red');
       return p;
     });
@@ -2908,10 +2916,11 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
     var g2 = grp(p.body);
     sAct(g2, 'Delete Account', function () {
       if (!pwI.value) { sNote(p, 'Type your password first.'); return; }
-      if (!confirm('Delete your account for good?')) return;
-      api('POST', '/api/account/delete', { password: pwI.value }, function (s, j) {
-        if (s === 200) { if (A) A.acctSignOut(); acctRefresh(); stPop(); if (stack[0] && stack[0].refresh) stack[0].refresh(); if (done) done(); }
-        else sNote(p, errText(s, j));
+      iosAlert({ title: 'Delete Account?', message: 'This permanently deletes your account.', ok: 'Delete', destructive: true }, function () {
+        api('POST', '/api/account/delete', { password: pwI.value }, function (s, j) {
+          if (s === 200) { if (A) A.acctSignOut(); acctRefresh(); stPop(); if (stack[0] && stack[0].refresh) stack[0].refresh(); if (done) done(); }
+          else sNote(p, errText(s, j));
+        });
       });
     }, 'red');
   }

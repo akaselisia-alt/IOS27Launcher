@@ -50,7 +50,7 @@
 
   function mount(host, env) {
     var sh = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
-    sh.innerHTML = '<style>' + CSS + '</style><div class="root" id="root"></div>';
+    sh.innerHTML = '<style>' + CSS + (window.iosGlassCss ? iosGlassCss() : '') + '</style><div class="root" id="root"></div>';
     var root = sh.getElementById('root'), A = env.A, api = env.api;
     var tab = 'listen', stack = [], queue = [], qi = -1, genre = 'All', cfg = { genres: ['All'] }, audio = new Audio(), tt, reqN = 1000000, upCb = {}, pickInfo = {}, playerEl = null, sheetEl = null, lib = null;
     audio.preload = 'none';

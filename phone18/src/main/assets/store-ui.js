@@ -53,7 +53,7 @@
 
   function mount(host, env) {
     var A = env.A, shadow = host.shadowRoot || host.attachShadow({ mode: 'open' });
-    shadow.innerHTML = '<style>' + CSS + '</style><div class="root" id="root"></div><div class="toast" id="toast"></div>';
+    shadow.innerHTML = '<style>' + CSS + (window.iosGlassCss ? iosGlassCss() : '') + '</style><div class="root" id="root"></div><div class="toast" id="toast"></div>';
     var root = shadow.getElementById('root'), toastEl = shadow.getElementById('toast');
     var stack = [], cfg = { categories: [], currency: '', payments: false }, tab = 'today', toastT;
     var st = { cat: '', sort: 'top', q: '' };
