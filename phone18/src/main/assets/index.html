@@ -357,7 +357,23 @@
   body.exact #cc.in { transform: none; }
   body.exact.ccopen #pages, body.exact.ccopen #dock, body.exact.ccopen #dots { transform: scale(.94); transition: transform .5s var(--ease); }
   body.exact .lbt { border-radius: calc(26 * var(--u)); }
-  body.exact .lbsearch { border-radius: 14px; height: 40px; }
+  /* App Library, iOS 26 Liquid Glass material (CSS reproduction): clear lens, bright top rim, soft inner glow */
+  body.exact { --lg-fill: linear-gradient(155deg, rgba(255,255,255,.26), rgba(255,255,255,.07) 45%, rgba(255,255,255,.14)); --lg-rim: inset 0 1.2px 0 rgba(255,255,255,.7), inset 1px 0 0 rgba(255,255,255,.28), inset -1px 0 0 rgba(255,255,255,.14), inset 0 -1.2px 0 rgba(255,255,255,.3), inset 0 0 22px rgba(255,255,255,.07); }
+  body.exact .lbsearch { height: 44px; border-radius: 22px; margin: 6px 0 20px; font-size: 17px; color: rgba(255,255,255,.78); justify-content: flex-start; padding: 0 16px; background: var(--lg-fill); border: 0;
+    -webkit-backdrop-filter: blur(14px) saturate(1.9) brightness(1.08); backdrop-filter: blur(14px) saturate(1.9) brightness(1.08); box-shadow: var(--lg-rim), 0 6px 22px rgba(0,0,0,.16); }
+  body.exact .lbgrid { gap: 22px 18px; }
+  body.exact .lbt { border-radius: 36px; padding: 13px; gap: 13px; background: var(--lg-fill); border: 0;
+    -webkit-backdrop-filter: blur(18px) saturate(1.9) brightness(1.1); backdrop-filter: blur(18px) saturate(1.9) brightness(1.1); box-shadow: var(--lg-rim), 0 8px 26px rgba(0,0,0,.14); }
+  body.exact .lbt .m .ico { box-shadow: none; }
+  body.exact .lbn { font-size: 12.5px; font-weight: 500; letter-spacing: -.1px; margin-top: 8px; opacity: 1; text-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  body.exact #libCat { background: rgba(0,0,0,.18); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  body.exact #libCat .bx { border-radius: 44px; border: 0; padding: 22px 16px 18px; background: var(--lg-fill);
+    -webkit-backdrop-filter: blur(28px) saturate(1.9) brightness(1.1); backdrop-filter: blur(28px) saturate(1.9) brightness(1.1); box-shadow: var(--lg-rim), 0 24px 70px rgba(0,0,0,.35); }
+  body.exact #libSrch { background: rgba(10,10,18,.4); -webkit-backdrop-filter: blur(40px) saturate(1.8); backdrop-filter: blur(40px) saturate(1.8); }
+  body.exact #libSrch input { height: 44px; border-radius: 22px; font-size: 17px; background: var(--lg-fill); box-shadow: var(--lg-rim); -webkit-backdrop-filter: blur(14px) saturate(1.8); backdrop-filter: blur(14px) saturate(1.8); }
+  body.exact #libSrch .lst { border-radius: 32px; background: var(--lg-fill); box-shadow: var(--lg-rim); }
+  body.exact #libSrch .lt { background: transparent; }
+  body.exact .lbsearch { }
   body.exact #dots { gap: 9px; }
   body.exact #dots i { width: 7px; height: 7px; background: rgba(255,255,255,.38); transform: none; }
   body.exact #dots i.on { background: #fff; transform: none; }
