@@ -76,6 +76,41 @@
   #storeHost { position: absolute; inset: 0; display: block; }
   #stHost { position: absolute; inset: 0; display: block; }
   .sheet.in { opacity: 1; transform: none; }
+  /* Notification Center: drops down from the top, iOS 26 glass cards */
+  #nc { background: transparent; padding: 0; overflow: hidden; transform: translate3d(0,-100%,0); opacity: 1; transition: transform .55s cubic-bezier(.32,.72,0,1); }
+  #nc.in { transform: none; }
+  #nc.drag { transition: none; }
+  #nc .nbg { position: absolute; inset: 0; background: rgba(12,10,24,.38); -webkit-backdrop-filter: blur(34px) saturate(1.6); backdrop-filter: blur(34px) saturate(1.6); }
+  #nc .nwrap { position: absolute; inset: 0; overflow-y: auto; padding: calc(env(safe-area-inset-top, 0px) + 18px) 14px 70px; scrollbar-width: none; overscroll-behavior: contain; color: #fff; }
+  #nc .nwrap::-webkit-scrollbar { display: none; }
+  #nc .nhd { text-align: center; padding: 14px 0 6px; }
+  #nc .nhd .d { font-size: 17px; font-weight: 600; opacity: .85; }
+  #nc .nhd .t { font-size: 76px; font-weight: 700; letter-spacing: -2px; line-height: 1.02; }
+  #nc .nbar { display: flex; align-items: center; justify-content: space-between; margin: 18px 6px 10px; }
+  #nc .nbar b { font-size: 22px; font-weight: 700; letter-spacing: .2px; }
+  #nc .nx { height: 34px; min-width: 34px; padding: 0 12px; border-radius: 17px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; background: var(--lg-fill, rgba(255,255,255,.18)); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 0 0 .75px rgba(255,255,255,.2), 0 4px 14px rgba(0,0,0,.18); -webkit-backdrop-filter: blur(14px) saturate(1.9); backdrop-filter: blur(14px) saturate(1.9); }
+  #nc .ng { margin-bottom: 12px; position: relative; }
+  #nc .nc1 { position: relative; display: flex; gap: 11px; padding: 13px 14px; border-radius: 26px; margin-bottom: 8px; touch-action: pan-y; will-change: transform;
+    background: linear-gradient(155deg, rgba(255,255,255,.3), rgba(255,255,255,.1) 48%, rgba(255,255,255,.18));
+    -webkit-backdrop-filter: blur(18px) saturate(1.9) brightness(1.08); backdrop-filter: blur(18px) saturate(1.9) brightness(1.08);
+    box-shadow: inset 0 1.2px 0 rgba(255,255,255,.7), inset 1px 0 0 rgba(255,255,255,.26), inset -1px 0 0 rgba(255,255,255,.12), inset 0 -1.2px 0 rgba(255,255,255,.28), 0 8px 24px rgba(0,0,0,.16); animation: ncin .5s cubic-bezier(.32,.72,0,1) both; }
+  @keyframes ncin { from { opacity: 0; transform: translate3d(0,-14px,0) scale(.97); } }
+  #nc .nc1 .ico { width: 38px; height: 38px; flex: none; border-radius: 22.4%; font-size: 16px; }
+  #nc .nc1 .bd { flex: 1; min-width: 0; }
+  #nc .nc1 .tp { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; font-weight: 600; letter-spacing: -.2px; }
+  #nc .nc1 .tp span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #nc .nc1 .tp .ag { font-size: 13px; font-weight: 400; opacity: .7; flex: none; }
+  #nc .nc1 .tx { font-size: 15px; letter-spacing: -.2px; line-height: 1.25; opacity: .92; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+  #nc .nc1 .ap { font-size: 12px; opacity: .6; margin-bottom: 1px; text-transform: uppercase; letter-spacing: .3px; }
+  #nc .nmore { text-align: center; font-size: 13px; font-weight: 600; opacity: .85; margin: -2px 0 6px; }
+  #nc .nstack .nc1:not(:first-child) { display: none; }
+  #nc .nstack .nc1:first-child { margin-bottom: 4px; }
+  #nc .nempty { text-align: center; font-size: 17px; font-weight: 600; opacity: .75; padding: 60px 20px; }
+  #nc .nperm { text-align: center; padding: 22px 18px; }
+  #nc .nperm p { margin: 0 0 14px; font-size: 15px; opacity: .85; line-height: 1.35; }
+  #nc .nperm .nx { display: inline-flex; height: 44px; padding: 0 22px; border-radius: 22px; font-size: 16px; }
+  #nc .ngrab { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px; touch-action: none; z-index: 2; }
+  #nc .ngrab i { width: 134px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.85); }
   .sheet h2 { margin: 4px 0 14px; font-size: 17px; font-weight: 600; text-align: center; }
   .done { display: none !important; position: absolute; right: 16px; top: 16px; font-size: 14px; color: #7cc4ff; padding: 6px; }
   .agrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 4px; }
@@ -509,6 +544,9 @@
 
   <!-- Control Center -->
   <div id="cc" class="sheet"><div id="ccHost"></div></div>
+
+  <!-- Notification Center -->
+  <div id="nc" class="sheet"><div class="nbg"></div><div class="nwrap" id="ncW"></div><div class="ngrab" id="ncG"><i></i></div></div>
 
   <!-- iOS-style lock screen -->
   <div id="ls">
@@ -1079,7 +1117,7 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { tick(); sbar(); } });
 
   /* ---------- Sheets (spring in/out) ---------- */
-  var lib = $('lib'), cz = $('cz'), cc = $('cc'), rc = $('rc'), ai = $('ai'), stg = $('st'), stor = $('store'), wxs = $('weather'), mus = $('music'), bis = $('bi'), phs = $('ph'), ls = $('ls');
+  var lib = $('lib'), cz = $('cz'), cc = $('cc'), rc = $('rc'), ai = $('ai'), stg = $('st'), stor = $('store'), wxs = $('weather'), mus = $('music'), bis = $('bi'), phs = $('ph'), ls = $('ls'), nc = $('nc');
   function isOpen(el) { return el.classList.contains('in'); }
   var lastTap = null;
   /* Exact iOS: an app opens by zooming out of its icon and closes back into it */
@@ -1123,12 +1161,12 @@
   var heldPage = false;
   function holdPage() {
     if (!window.BuiltinUI || !BuiltinUI.hold) return;
-    var over = [lib, cz, cc, rc, ai, stg, stor, wxs, mus, phs].some(isOpen);
+    var over = [lib, cz, cc, rc, ai, stg, stor, wxs, mus, phs, nc].some(isOpen);
     if (over !== heldPage) { heldPage = over; BuiltinUI.hold(over); }
   }
-  function anyShown() { return [lib, cz, cc, rc, ai, stg, stor, wxs, mus, bis, phs].some(function (e) { return e.classList.contains('show'); }); }
-  function anyOpen() { return isOpen(lib) || isOpen(cz) || isOpen(cc) || isOpen(rc) || isOpen(ai) || isOpen(stg) || isOpen(stor) || isOpen(wxs) || isOpen(mus) || isOpen(bis) || isOpen(phs); }
-  function closeAll() { [lib, cz, cc, rc, ai, stg, stor, wxs, mus, bis, phs].forEach(hide); }
+  function anyShown() { return [lib, cz, cc, rc, ai, stg, stor, wxs, mus, bis, phs, nc].some(function (e) { return e.classList.contains('show'); }); }
+  function anyOpen() { return isOpen(lib) || isOpen(cz) || isOpen(cc) || isOpen(rc) || isOpen(ai) || isOpen(stg) || isOpen(stor) || isOpen(wxs) || isOpen(mus) || isOpen(bis) || isOpen(phs) || isOpen(nc); }
+  function closeAll() { [lib, cz, cc, rc, ai, stg, stor, wxs, mus, bis, phs, nc].forEach(hide); }
   ['libDone', 'czDone', 'rcDone', 'aiDone'].forEach(function (id) { $(id).addEventListener('click', closeAll); });
 
   function openLib() {
@@ -1456,7 +1494,7 @@
         var k = t.getAttribute('data-n');
         if (k === 'assistant') { openAI(); return; }
         if (!A) { msg('Works inside the launcher app'); return; }
-        hide(cc); setTimeout(function () { if (k === 'quick') A.openQuickSettings(); else A.openNotifications(); }, 200);
+        hide(cc); setTimeout(function () { if (k === 'quick') A.openQuickSettings(); else if (exactOn()) openNC(); else A.openNotifications(); }, 200);
       }
     });
   }
@@ -1499,6 +1537,78 @@
     if (A) { try { var b = A.getBattery(); if (b >= 0) ccLast.battery = b; } catch (e) {} }
     ccPaint();
   }
+
+  /* ===== Notification Center (reads real notifications through NotifService) ===== */
+  var ncOpen = false, ncKeep = {}, ncExp = {};
+  function ncAgo(t) { var m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? 'now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.floor(m / 60) + 'h ago' : Math.floor(m / 1440) + 'd ago'; }
+  function ncRender() {
+    var W = $('ncW'); if (!W) return; var top = W.scrollTop; W.innerHTML = '';
+    var d = new Date(), hh = d.getHours(), mm = d.getMinutes();
+    var hd = document.createElement('div'); hd.className = 'nhd';
+    hd.innerHTML = '<div class="d">' + d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }) + '</div><div class="t">' + (hh % 12 || 12) + ':' + (mm < 10 ? '0' : '') + mm + '</div>';
+    W.appendChild(hd);
+    var list = [], ok = !A || A.notifAccess();
+    if (A && ok) { try { list = JSON.parse(A.notifs()); } catch (e) {} }
+    var bar = document.createElement('div'); bar.className = 'nbar'; bar.innerHTML = '<b>Notification Centre</b>';
+    if (list.length) { var x = document.createElement('div'); x.className = 'nx'; x.textContent = 'Clear'; x.onclick = function () { A.notifClearAll(); ncRender(); }; bar.appendChild(x); }
+    W.appendChild(bar);
+    if (A && !ok) {
+      var pm = document.createElement('div'); pm.className = 'nc1 nperm'; pm.style.display = 'block';
+      pm.innerHTML = '<p>Allow notification access so your notifications can appear here, grouped by app like on iPhone.</p>';
+      var b = document.createElement('div'); b.className = 'nx'; b.textContent = 'Allow Access'; b.onclick = function () { A.notifSettings(); }; pm.appendChild(b); W.appendChild(pm); return;
+    }
+    if (!list.length) { var e = document.createElement('div'); e.className = 'nempty'; e.textContent = 'No Notifications'; W.appendChild(e); return; }
+    var apps = getApps(), by = {}, order = [];
+    list.forEach(function (n) { if (!by[n.pkg]) { by[n.pkg] = []; order.push(n.pkg); } by[n.pkg].push(n); });
+    order.forEach(function (pkg) {
+      var items = by[pkg], g = document.createElement('div'); g.className = 'ng'; var ex = !!ncExp[pkg] || items.length === 1;
+      var inner = document.createElement('div'); inner.className = ex ? '' : 'nstack'; g.appendChild(inner);
+      var app = apps.filter(function (a) { return a.pkg === pkg; })[0] || { name: items[0].app, pkg: pkg };
+      items.forEach(function (n) {
+        var c = document.createElement('div'); c.className = 'nc1'; var ic = document.createElement('div'); ic.className = 'ico'; iconInto(ic, app); c.appendChild(ic);
+        var bd = document.createElement('div'); bd.className = 'bd';
+        bd.innerHTML = '<div class="tp"><span>' + esc(n.title || n.app) + '</span><span class="ag">' + ncAgo(n.time) + '</span></div>' + (n.title ? '<div class="tx">' + esc(n.text) + '</div>' : '');
+        c.appendChild(bd); inner.appendChild(c); ncSwipe(c, n);
+        c.addEventListener('click', function () {
+          if (c.dataset.moved) return;
+          if (items.length > 1 && !ex) { ncExp[pkg] = true; ncRender(); return; }
+          if (n.open && A.notifOpen(n.key)) { closeAll(); }
+        });
+      });
+      if (items.length > 1) {
+        var mo = document.createElement('div'); mo.className = 'nmore'; mo.textContent = ex ? 'Show Less' : items.length - 1 + ' more notification' + (items.length > 2 ? 's' : '');
+        mo.onclick = function () { ncExp[pkg] = !ex; ncRender(); }; g.appendChild(mo);
+      }
+      W.appendChild(g);
+    });
+    W.scrollTop = top;
+  }
+  function ncSwipe(c, n) {
+    var x0 = 0, y0 = 0, dx = 0, on = false, lock = 0;
+    c.addEventListener('touchstart', function (e) { var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; on = true; lock = 0; c.dataset.moved = ''; c.style.transition = 'none'; }, { passive: true });
+    c.addEventListener('touchmove', function (e) {
+      if (!on) return; var t = e.touches[0]; var ddx = t.clientX - x0, ddy = t.clientY - y0;
+      if (!lock && (Math.abs(ddx) > 8 || Math.abs(ddy) > 8)) lock = Math.abs(ddx) > Math.abs(ddy) ? 1 : 2;
+      if (lock !== 1) return; dx = Math.min(0, ddx); c.dataset.moved = '1'; c.style.transform = 'translate3d(' + dx + 'px,0,0)'; c.style.opacity = String(1 + dx / 360);
+    }, { passive: true });
+    c.addEventListener('touchend', function () {
+      if (!on) return; on = false; c.style.transition = 'transform .32s cubic-bezier(.32,.72,0,1), opacity .32s';
+      if (lock === 1 && dx < -90) { c.style.transform = 'translate3d(-110%,0,0)'; c.style.opacity = '0'; if (A) A.notifClear(n.key); setTimeout(ncRender, 240); }
+      else { c.style.transform = ''; c.style.opacity = ''; }
+      setTimeout(function () { c.dataset.moved = ''; }, 60);
+    });
+  }
+  function openNC() { closeAll(); ncExp = {}; ncRender(); show(nc); ncOpen = true; }
+  window.onNotifs = function () { if (isOpen(nc)) ncRender(); };
+  (function () {
+    var g = $('ncG'), y0 = 0, h = 0, on = false;
+    g.addEventListener('touchstart', function (e) { y0 = e.touches[0].clientY; h = nc.offsetHeight; on = true; nc.classList.add('drag'); }, { passive: true });
+    g.addEventListener('touchmove', function (e) { if (!on) return; var dy = Math.min(0, e.touches[0].clientY - y0); nc.style.transform = 'translate3d(0,' + dy + 'px,0)'; }, { passive: true });
+    g.addEventListener('touchend', function (e) { if (!on) return; on = false; nc.classList.remove('drag'); var dy = e.changedTouches[0].clientY - y0; nc.style.transform = ''; if (dy < -70) hide(nc); });
+    var W = $('ncW'), sy = 0, st0 = 0;
+    W.addEventListener('touchstart', function (e) { sy = e.touches[0].clientY; st0 = W.scrollTop; }, { passive: true });
+    W.addEventListener('touchend', function (e) { var dy = e.changedTouches[0].clientY - sy; if (dy < -90 && W.scrollTop + W.clientHeight >= W.scrollHeight - 4 && st0 + W.clientHeight >= W.scrollHeight - 4) hide(nc); }, { passive: true });
+  })();
   function openCC() { closeAll(); buildCC(); ccLayout(); show(cc); refresh(); ccGo(); ccHaptic(12); }
 
   function ccTap(id) {
@@ -2561,7 +2671,7 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
       var g = grp(p.body, null, 'Do Not Disturb needs permission the first time. Android may ask you to allow it for this launcher.');
       sSwitch(g, 'Do Not Disturb', function () { return !!s.dnd; }, function () { if (A) A.toggle('dnd'); else stToast('Only works inside the launcher app'); });
       var g2 = grp(p.body);
-      sAct(g2, 'Show notification shade', function () { if (A) A.openNotifications(); });
+      sAct(g2, 'Show notification shade', function () { if (exactOn()) { hide(stg); setTimeout(openNC, 220); } else if (A) A.openNotifications(); });
       sAct(g2, 'Phone notification settings', function () { sys('settings'); });
       return p;
     });
@@ -2876,7 +2986,7 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
     var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
     if (fromGrab && dy > 40) {                          // pull down from the top
       if (sx > window.innerWidth * 0.55) openCC();
-      else if (A) A.openNotifications(); else openCC();
+      else if (exactOn() || !A) openNC(); else A.openNotifications();
       return;
     }
     if (isOpen(cc)) { var wr = ccBuilt ? ccQ('#wrap') : null; if (dy < -60 && !ccNoClose && !(wr && wr.scrollHeight > wr.clientHeight + 4)) hide(cc); return; }   // a scrollable sheet scrolls instead of closing

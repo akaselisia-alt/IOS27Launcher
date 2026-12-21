@@ -228,6 +228,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        NotifService.onChange = { evalJs("window.onNotifs && window.onNotifs()") }
         loadApps()
         applyRefreshRate()
         evalJs("window.onResumed && window.onResumed()")
@@ -584,6 +585,28 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun pickWallpaper() {
             runOnUiThread { pickImage.launch("image/*") }
+        }
+
+        @JavascriptInterface
+        fun notifAccess(): Boolean = NotifService.inst != null
+
+        @JavascriptInterface
+        fun notifs(): String = NotifService.json()
+
+        @JavascriptInterface
+        fun notifClear(key: String) { NotifService.clear(key) }
+
+        @JavascriptInterface
+        fun notifClearAll() { NotifService.clearAll() }
+
+        @JavascriptInterface
+        fun notifOpen(key: String): Boolean = NotifService.open(key)
+
+        @JavascriptInterface
+        fun notifSettings() {
+            runOnUiThread {
+                try { startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+            }
         }
 
         @JavascriptInterface
