@@ -75,7 +75,19 @@
     s1: ['[', ']', '{', '}', '#', '%', '^', '*', '+', '='], s2: ['_', '\\', '|', '~', '<', '>', '€', '£', '¥', '•'], s3: ['.', ',', '?', '!', "'"]
   };
   var ACCENT = { a: 'àáâäæãåā', e: 'èéêëēėę', i: 'îïíīįì', o: 'ôöòóœøōõ', u: 'ûüùúū', c: 'çćč', n: 'ñń', s: 'ßśš', y: 'ÿ', z: 'žźż', l: 'ł', '0': '°', '-': '–—•', '$': '€£¥₩₹', '&': '§', '"': '“”„»«', "'": '‘’`', '.': '…', '?': '¿', '!': '¡', '/': '\\' };
-  var EMOJI = '😀 😃 😄 😁 😆 😅 😂 🤣 🥲 ☺️ 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😙 😚 😋 😛 😝 😜 🤪 🤨 🧐 🤓 😎 🥸 🤩 🥳 😏 😒 😞 😔 😟 😕 🙁 ☹️ 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤬 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🫡 🤭 🫢 🤫 🤥 😶 😐 😑 😬 🙄 😯 😦 😧 😮 😲 🥱 😴 🤤 😪 😵 🤐 🥴 🤢 🤮 🤧 😷 🤒 🤕 🤑 🤠 😈 👿 👹 👺 🤡 💩 👻 💀 ☠️ 👽 🤖 🎃 👋 🤚 🖐 ✋ 🖖 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 🫶 👐 🤲 🤝 🙏 ✍️ 💅 💪 ❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❤️‍🔥 💕 💞 💓 💗 💖 💘 💝 ✨ ⭐ 🌟 💫 🔥 🎉 🎊 🎁 🏆 ⚽ 🏀 🎵 🎶 ☀️ 🌙 ⛅ 🌧 ⚡ ❄️ 🌈 🍕 🍔 🍟 🍎 🍌 🍓 🍰 ☕ 🍺 🚗 ✈️ 🏠 📱 💻 📷 🔔 ✅ ❌ ❓ ❗ 💯'.split(' ');
+  var EMO = [
+    ['Smileys & People', '😀 😃 😄 😁 😆 😅 😂 🤣 🥲 ☺️ 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😙 😚 😋 😛 😝 😜 🤪 🤨 🧐 🤓 😎 🥸 🤩 🥳 😏 😒 😞 😔 😟 😕 🙁 ☹️ 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤬 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🫣 🤗 🫡 🤔 🫢 🤭 🤫 🤥 😶 🫥 😐 🫤 😑 😬 🙄 😯 😦 😧 😮 😲 🥱 😴 🤤 😪 😵 🫨 🤐 🥴 🤢 🤮 🤧 😷 🤒 🤕 🤑 🤠 😈 👿 👹 👺 🤡 💩 👻 💀 ☠️ 👽 👾 🤖 🎃 😺 😸 😹 😻 😼 😽 🙀 😿 😾 🙈 🙉 🙊 💋 💌 💘 💝 💖 💗 💓 💞 💕 💟 ❣️ 💔 ❤️‍🔥 ❤️‍🩹 ❤️ 🧡 💛 💚 💙 💜 🤎 🖤 🤍 💯 💢 💥 💫 💦 💨 🕳️ 💬 💭 💤 👋 🤚 🖐️ ✋ 🖖 🫱 🫲 🫳 🫴 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 🖕 👇 ☝️ 🫵 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 🫶 👐 🤲 🤝 🙏 ✍️ 💅 🤳 💪 🦾 🦵 🦶 👂 👃 🧠 🫀 🫁 🦷 👀 👁️ 👅 👄 👶 🧒 👦 👧 🧑 👱 👨 🧔 👩 🧓 👴 👵 🙍 🙎 🙅 🙆 💁 🙋 🧏 🙇 🤦 🤷 👮 🕵️ 💂 🥷 👷 🤴 👸 👳 👲 🧕 🤵 👰 🤰 🤱 👼 🎅 🤶 🦸 🦹 🧙 🧚 🧛 🧜 🧝 🧞 🧟 💆 💇 🚶 🏃 💃 🕺 👯 🧖 🧘'],
+    ['Animals & Nature', '🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐻‍❄️ 🐨 🐯 🦁 🐮 🐷 🐽 🐸 🐵 🐒 🐔 🐧 🐦 🐤 🐣 🐥 🦆 🦅 🦉 🦇 🐺 🐗 🐴 🦄 🐝 🪱 🐛 🦋 🐌 🐞 🐜 🪰 🪲 🪳 🦟 🦗 🕷️ 🕸️ 🦂 🐢 🐍 🦎 🦖 🦕 🐙 🦑 🦐 🦞 🦀 🐡 🐠 🐟 🐬 🐳 🐋 🦈 🐊 🐅 🐆 🦓 🦍 🦧 🐘 🦛 🦏 🐪 🐫 🦒 🦘 🐃 🐂 🐄 🐎 🐖 🐏 🐑 🦙 🐐 🦌 🐕 🐩 🦮 🐈 🐈‍⬛ 🪶 🐓 🦃 🦚 🦜 🦢 🦩 🕊️ 🐇 🦝 🦨 🦡 🦫 🦦 🦥 🐁 🐀 🐿️ 🦔 🐾 🐉 🐲 🌵 🎄 🌲 🌳 🌴 🪵 🌱 🌿 ☘️ 🍀 🎍 🪴 🎋 🍃 🍂 🍁 🍄 🐚 🪸 🪨 🌾 💐 🌷 🌹 🥀 🪻 🌺 🌸 🌼 🌻 🌞 🌝 🌛 🌜 🌚 🌕 🌖 🌗 🌘 🌑 🌒 🌓 🌔 🌙 🌎 🌍 🌏 🪐 💫 ⭐ 🌟 ✨ ⚡ ☄️ 💥 🔥 🌪️ 🌈 ☀️ 🌤️ ⛅ 🌥️ ☁️ 🌦️ 🌧️ ⛈️ 🌩️ 🌨️ ❄️ ☃️ ⛄ 🌬️ 💨 💧 💦 ☔ ☂️ 🌊 🌫️'],
+    ['Food & Drink', '🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍈 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🍆 🥑 🥦 🥬 🥒 🌶️ 🫑 🌽 🥕 🫒 🧄 🧅 🥔 🍠 🥐 🥯 🍞 🥖 🥨 🧀 🥚 🍳 🧈 🥞 🧇 🥓 🥩 🍗 🍖 🌭 🍔 🍟 🍕 🫓 🥪 🥙 🧆 🌮 🌯 🫔 🥗 🥘 🫕 🥫 🍝 🍜 🍲 🍛 🍣 🍱 🥟 🦪 🍤 🍙 🍚 🍘 🍥 🥠 🥮 🍢 🍡 🍧 🍨 🍦 🥧 🧁 🍰 🎂 🍮 🍭 🍬 🍫 🍿 🍩 🍪 🌰 🥜 🍯 🥛 🍼 🫖 ☕ 🍵 🧃 🥤 🧋 🍶 🍺 🍻 🥂 🍷 🥃 🍸 🍹 🧉 🍾 🧊 🥄 🍴 🍽️ 🥣 🥡 🥢 🧂'],
+    ['Activity', '⚽ 🏀 🏈 ⚾ 🥎 🎾 🏐 🏉 🥏 🎱 🪀 🏓 🏸 🏒 🏑 🥍 🏏 🪃 🥅 ⛳ 🪁 🏹 🎣 🤿 🥊 🥋 🎽 🛹 🛼 🛷 ⛸️ 🥌 🎿 ⛷️ 🏂 🪂 🏋️ 🤼 🤸 ⛹️ 🤺 🤾 🏌️ 🏇 🧘 🏄 🏊 🤽 🚣 🧗 🚵 🚴 🏆 🥇 🥈 🥉 🏅 🎖️ 🏵️ 🎗️ 🎫 🎟️ 🎪 🤹 🎭 🩰 🎨 🎬 🎤 🎧 🎼 🎹 🥁 🪘 🎷 🎺 🪗 🎸 🪕 🎻 🎲 ♟️ 🎯 🎳 🎮 🎰 🧩'],
+    ['Travel & Places', '🚗 🚕 🚙 🚌 🚎 🏎️ 🚓 🚑 🚒 🚐 🛻 🚚 🚛 🚜 🏍️ 🛵 🚲 🛴 🛺 🚨 🚔 🚍 🚘 🚖 🚡 🚠 🚟 🚃 🚋 🚞 🚝 🚄 🚅 🚈 🚂 🚆 🚇 🚊 🚉 ✈️ 🛫 🛬 🛩️ 💺 🛰️ 🚀 🛸 🚁 🛶 ⛵ 🚤 🛥️ 🛳️ ⛴️ 🚢 ⚓ ⛽ 🚧 🚦 🚥 🗺️ 🗿 🗽 🗼 🏰 🏯 🏟️ 🎡 🎢 🎠 ⛲ ⛱️ 🏖️ 🏝️ 🏜️ 🌋 ⛰️ 🏔️ 🗻 🏕️ ⛺ 🏠 🏡 🏘️ 🏚️ 🏗️ 🏭 🏢 🏬 🏣 🏤 🏥 🏦 🏨 🏪 🏫 🏩 💒 🏛️ ⛪ 🕌 🛕 🕍 ⛩️ 🕋 🌃 🏙️ 🌄 🌅 🌆 🌇 🌉 🎆 🎇'],
+    ['Objects', '⌚ 📱 📲 💻 ⌨️ 🖥️ 🖨️ 🖱️ 💽 💾 💿 📀 📷 📸 📹 🎥 📞 ☎️ 📟 📠 📺 📻 🎙️ ⏱️ ⏲️ ⏰ 🕰️ ⌛ ⏳ 📡 🔋 🪫 🔌 💡 🔦 🕯️ 🧯 🛢️ 💸 💵 💴 💶 💷 🪙 💰 💳 💎 ⚖️ 🪜 🧰 🔧 🔨 ⚒️ 🛠️ ⛏️ 🔩 ⚙️ 🧱 ⛓️ 🧲 🔫 💣 🧨 🪓 🔪 🗡️ ⚔️ 🛡️ 🚬 🔮 📿 🧿 💈 ⚗️ 🔭 🔬 🕳️ 🩹 🩺 💊 💉 🩸 🧬 🦠 🧫 🧪 🌡️ 🧹 🧺 🧻 🚽 🚰 🚿 🛁 🧼 🪥 🧽 🔑 🗝️ 🚪 🪑 🛋️ 🛏️ 🧸 🖼️ 🛍️ 🎁 🎈 🎏 🎀 🎊 🎉 ✉️ 📦 📫 📝 📁 📂 📅 📆 📈 📉 📊 📋 📌 📍 📎 📏 📐 ✂️ 🗑️ 🔒 🔓 🔏 🔐 🔔 🔕 📖 📚 🔖 🔗'],
+    ['Symbols', '❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 ☮️ ✝️ ☪️ 🕉️ ☸️ ✡️ 🔯 ☯️ ☦️ ♈ ♉ ♊ ♋ ♌ ♍ ♎ ♏ ♐ ♑ ♒ ♓ 🆔 ⚛️ 🉑 ☢️ ☣️ 📴 📳 🈶 🆚 💮 🉐 ㊙️ ㊗️ 🅰️ 🅱️ 🆎 🆑 🅾️ 🆘 ❌ ⭕ 🛑 ⛔ 📛 🚫 💯 💢 ♨️ 🚷 🚯 🚳 🚱 🔞 📵 ❗ ❕ ❓ ❔ ‼️ ⁉️ 🔅 🔆 ⚠️ 🚸 🔱 ⚜️ 🔰 ♻️ ✅ 🈯 💹 ❇️ ✳️ ❎ 🌐 💠 Ⓜ️ 🌀 💤 🏧 🚾 ♿ 🅿️ 🛗 🈳 🈂️ 🛂 🛃 🛄 🛅 🚹 🚺 🚼 ⚧ 🚻 🚮 🎦 📶 🈁 🔣 ℹ️ 🔤 🔡 🔠 🆖 🆗 🆙 🆒 🆕 🆓 0️⃣ 1️⃣ 2️⃣ 3️⃣ 4️⃣ 5️⃣ 6️⃣ 7️⃣ 8️⃣ 9️⃣ 🔟 🔢 #️⃣ *️⃣ ⏏️ ▶️ ⏸️ ⏯️ ⏹️ ⏺️ ⏭️ ⏮️ ⏩ ⏪ ⏫ ⏬ ◀️ 🔼 🔽 ➡️ ⬅️ ⬆️ ⬇️ ↗️ ↘️ ↙️ ↖️ ↕️ ↔️ ↪️ ↩️ ⤴️ ⤵️ 🔀 🔁 🔂 🔄 🔃 🎵 🎶 ➕ ➖ ➗ ✖️ ♾️ 💲 ™️ ©️ ®️ 〰️ ➰ ➿ 🔚 🔙 🔛 🔝 🔜 ✔️ ☑️ 🔘 🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪ 🟤 🔺 🔻 🔸 🔹 🔶 🔷 🔳 🔲 ▪️ ▫️ ◾ ◽ ◼️ ◻️ ⬛ ⬜ 🟥 🟧 🟨 🟩 🟦 🟪 🟫'],
+    ['Flags', '🏁 🚩 🎌 🏴 🏳️ 🏳️‍🌈 🏳️‍⚧️ 🏴‍☠️ 🇬🇭 🇺🇸 🇬🇧 🇨🇦 🇳🇬 🇿🇦 🇰🇪 🇪🇬 🇲🇦 🇸🇳 🇨🇮 🇨🇲 🇪🇹 🇹🇿 🇺🇬 🇫🇷 🇩🇪 🇮🇹 🇪🇸 🇵🇹 🇳🇱 🇧🇪 🇨🇭 🇸🇪 🇳🇴 🇩🇰 🇫🇮 🇮🇪 🇵🇱 🇺🇦 🇷🇺 🇹🇷 🇬🇷 🇸🇦 🇦🇪 🇮🇱 🇮🇳 🇵🇰 🇧🇩 🇨🇳 🇯🇵 🇰🇷 🇹🇭 🇻🇳 🇮🇩 🇵🇭 🇲🇾 🇸🇬 🇦🇺 🇳🇿 🇧🇷 🇦🇷 🇲🇽 🇨🇴 🇨🇱 🇵🇪 🇯🇲 🇹🇹 🇨🇺 🇭🇹']
+  ].map(function (c) { return [c[0], c[1].split(' ')]; });
+  var TONE = /^(👋|🤚|🖐|✋|🖖|🫱|🫲|🫳|🫴|👌|🤌|🤏|✌|🤞|🫰|🤟|🤘|🤙|👈|👉|👆|🖕|👇|☝|🫵|👍|👎|✊|👊|🤛|🤜|👏|🙌|🫶|👐|🤲|🙏|✍|💅|🤳|💪|🦵|🦶|👂|👃|👶|🧒|👦|👧|🧑|👱|👨|👩|🧓|👴|👵|🙍|🙎|🙅|🙆|💁|🙋|🧏|🙇|🤦|🤷|👮|💂|👷|🤴|👸|👳|👲|🧕|🤵|👰|🤰|🤱|👼|🎅|🤶|🦸|🦹|🧙|🧚|🧛|🧜|🧝|💆|💇|🚶|🏃|💃|🕺|🧖|🧘)\uFE0F?$/;
+  function tones(e) { var b = e.replace(/\uFE0F/g, ''); return [e, b + '\u{1F3FB}', b + '\u{1F3FC}', b + '\u{1F3FD}', b + '\u{1F3FE}', b + '\u{1F3FF}']; }
+  var EMOJI = EMO[0][1];
 
   /* ============================ styles ============================ */
   var CSS = [
@@ -109,7 +121,11 @@
     '#iokb .acc i.on{background:#007aff;color:#fff}',
     '#iokb .emo{position:absolute;left:0;right:0;top:calc(44*var(--u));bottom:calc(40*var(--u));overflow-y:auto;display:none;flex-wrap:wrap;padding:calc(6*var(--u)) calc(8*var(--u));touch-action:pan-y;align-content:flex-start}',
     '#iokb .emo b{font-weight:400;width:12.5%;text-align:center;font-size:calc(30*var(--u));line-height:calc(46*var(--u))}',
-    '#iokb.emoji .emo{display:flex}#iokb.emoji .rows{display:none}',
+    '#iokb .emo h6{width:100%;margin:calc(8*var(--u)) calc(4*var(--u)) calc(2*var(--u));font-size:calc(12.5*var(--u));font-weight:600;letter-spacing:.2px;color:var(--sub);text-transform:uppercase}',
+    '#iokb .emo .none{width:100%;text-align:center;color:var(--sub);font-size:calc(14*var(--u));padding:calc(16*var(--u)) 0}',
+    '#iokb .bot .cats{display:flex;flex:1;justify-content:space-around;align-items:center;margin:0 calc(4*var(--u))}',
+    '#iokb .bot .cats .ic{width:calc(26*var(--u));opacity:.45}#iokb .bot .cats .ic.on{opacity:1}#iokb .bot .cats .ic.on svg{stroke:#007aff}#iokb .bot .cats svg{width:calc(21*var(--u));height:calc(21*var(--u))}',
+    '#iokb.emoji .emo{display:flex}#iokb.emoji .rows{visibility:hidden}',
     '#iokb .pad{display:none;position:relative;padding:calc(8*var(--u)) calc(14*var(--u)) 0}',
     '#iokb.numpad .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(8*var(--u));padding-bottom:calc(6*var(--u))}',
     '#iokb.numpad .rows,#iokb.numpad .pred{display:none}',
@@ -193,10 +209,24 @@
       var d = document.createElement('div'); d.className = 'p sp'; d.setAttribute('data-k', 'del'); d.innerHTML = SVG.del; elPad.appendChild(d);
       elBot.innerHTML = '<div class="ic"></div><div class="ic"></div>';
     }
+    var CATI = ['<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', '<circle cx="12" cy="12" r="9"/><path d="M8.2 14.2c.9 1.5 2.200 2.300 3.800 2.300s2.900-.8 3.800-2.300M9 9.800v.4M15 9.800v.4"/>', '<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14M5 19c2-5 5-8 9-10"/>', '<path d="M6 3v7a3 3 0 006 0V3M9 3v18M17 3c-2 2-2.500 5-2.500 8H17v10"/>', '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>', '<path d="M3 15l2-6h14l2 6M3 15v4h3v-2h12v2h3v-4M7 13h.01M17 13h.01"/>', '<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.500 10.900c.6.5 1 1.200 1 2.100h5c0-.9.4-1.600 1-2.100A6 6 0 0012 3z"/>', '<path d="M8 4L4 8M5 5l5 5M13 13h6M16 10v6M5 15h5M5 19h6M14 18l4-3"/>', '<path d="M5 21V4M5 4h13l-2.500 4 2.500 4H5"/>'];
+    var emoRecent = [], emoSel = 0;
+    function loadRecent() { try { emoRecent = JSON.parse(localStorage.getItem('kb.emo.r') || '[]'); } catch (e) { emoRecent = []; } }
+    function useEmoji(e) { loadRecent(); emoRecent = [e].concat(emoRecent.filter(function (x) { return x !== e; })).slice(0, 24); try { localStorage.setItem('kb.emo.r', JSON.stringify(emoRecent)); } catch (x) {} }
     function buildEmoji() {
-      elEmo.innerHTML = EMOJI.map(function (e) { return '<b data-e="' + e + '">' + e + '</b>'; }).join('');
+      loadRecent(); var h = '', secs = EMO.slice();
+      if (emoRecent.length) secs.unshift(['Frequently Used', emoRecent]);
+      var off = emoRecent.length ? 0 : 1;
+      secs.forEach(function (c, n) { h += '<h6 data-s="' + n + '">' + c[0] + '</h6>' + c[1].map(function (e) { return '<b data-e="' + e + '">' + e + '</b>'; }).join(''); });
+      elEmo.innerHTML = h; elEmo.scrollTop = 0;
       root.classList.add('emoji');
-      elBot.innerHTML = '<div class="ic" data-k="abc" style="font-size:calc(17*var(--u));color:var(--tx);width:auto">ABC</div><div class="ic" data-k="del">' + SVG.del.replace('<svg', '<svg style="fill:var(--tx);width:22px;height:22px"') + '</div>';
+      var icons = (emoRecent.length ? [0] : []).concat([1, 2, 3, 4, 5, 6, 7, 8]);
+      var cats = icons.map(function (ci, n) { return '<div class="ic' + (n === 0 ? ' on' : '') + '" data-k="cat:' + n + '"><svg viewBox="0 0 24 24">' + CATI[ci] + '</svg></div>'; }).join('');
+      elBot.innerHTML = '<div class="ic" data-k="abc" style="font-size:calc(17*var(--u));color:var(--tx);width:auto">ABC</div><div class="cats">' + cats + '</div><div class="ic" data-k="del">' + SVG.del.replace('<svg', '<svg style="fill:var(--tx);width:22px;height:22px"') + '</div>';
+      elEmo.onscroll = function () {
+        var hs = elEmo.querySelectorAll('h6'), cur = 0, i; for (i = 0; i < hs.length; i++) if (hs[i].offsetTop - elEmo.offsetTop <= elEmo.scrollTop + 8) cur = i;
+        Array.prototype.forEach.call(elBot.querySelectorAll('.cats .ic'), function (c, n) { c.classList.toggle('on', n === cur); });
+      };
     }
 
     /* ---- predictions ---- */
@@ -302,7 +332,8 @@
     }
     function press(k) {
       var id = k.getAttribute('data-k'), e = k.getAttribute('data-e');
-      if (e) { io.insert(e); afterInsert(); return; }
+      if (e) { io.insert(e); useEmoji(e); afterInsert(); return; }
+      if (id && id.indexOf('cat:') === 0) { var hs = elEmo.querySelectorAll('h6'), h6 = hs[+id.slice(4)]; if (h6) elEmo.scrollTo({ top: h6.offsetTop - elEmo.offsetTop - 2, behavior: 'smooth' }); return; }
       if (id === 'del') { backspace(); return; }
       if (id === 'space') { space(); return; }
       if (id === 'ret') { ret(); return; }
@@ -324,9 +355,9 @@
     var cur = null, accShown = false, accIdx = -1, accList = [];
     function clearHold() { if (S.timer) { clearTimeout(S.timer); S.timer = null; } if (S.rep) { clearInterval(S.rep); S.rep = null; } }
     function hideAcc() { elAcc.style.display = 'none'; accShown = false; accIdx = -1; }
-    function showAcc(k) {
-      var base = k.getAttribute('data-k'); var lst = ACCENT[base.toLowerCase()]; if (!lst || S.layer === undefined) return false;
-      accList = Array.from(lst); if (S.layer === 'l' && S.shift) accList = accList.map(function (c) { return c.toUpperCase(); });
+    function showAcc(k, list) {
+      var base = k.getAttribute('data-k') || ''; var lst = list || ACCENT[base.toLowerCase()]; if (!lst || S.layer === undefined) return false;
+      accList = Array.from(lst); if (!list && S.layer === 'l' && S.shift) accList = accList.map(function (c) { return c.toUpperCase(); });
       elAcc.innerHTML = accList.map(function (c) { return '<i>' + c + '</i>'; }).join('');
       var r = k.getBoundingClientRect(), rr = root.getBoundingClientRect(), u = rr.width / 390, w = accList.length * 36 * u + 8 * u;
       elAcc.style.display = 'flex'; elAcc.style.left = Math.max(2, Math.min(rr.width - w - 2, r.left - rr.left - (r.left > rr.width / 2 ? w - r.width : 0))) + 'px'; elAcc.style.top = (r.top - rr.top - 58 * u) + 'px';
@@ -341,6 +372,7 @@
       cur = k; k.classList.add('dn'); bubble(k); clearHold();
       var id = k.getAttribute('data-k');
       if (id === 'del') { backspace(); S.timer = setTimeout(function () { S.rep = setInterval(backspace, 60); }, 420); cur = null; k.classList.remove('dn'); return; }
+      var em = k.getAttribute('data-e'); if (em && TONE.test(em)) S.timer = setTimeout(function () { showAcc(k, tones(em)); }, 430);
       if (k.classList.contains('k') && !k.classList.contains('sp') && ACCENT[(id || '').toLowerCase()]) S.timer = setTimeout(function () { showAcc(k); }, 430);
     }, { passive: false });
     root.addEventListener('pointermove', function (e) {
