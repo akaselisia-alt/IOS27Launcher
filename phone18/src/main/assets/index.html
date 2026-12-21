@@ -2162,6 +2162,35 @@ h1 { font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: .3px;
 :host(.ex) .who { width: 60px; height: 60px; font-size: 26px; }
 :host(.ex) .cap { padding: 0 20px 7px; letter-spacing: -.08px; }
 :host(.ex) .foot { padding: 0 20px; }
+/* iOS 26 material: tiles, glass back button, glass search, glass knob */
+:host(.ex) { --glass: rgba(255,255,255,.62); --rim: rgba(255,255,255,.9); --rim2: rgba(255,255,255,.18); --gsh: 0 4px 18px rgba(0,0,0,.10), 0 1px 3px rgba(0,0,0,.08); }
+:host(.ex[data-dark="1"]) { --glass: rgba(60,60,64,.55); --rim: rgba(255,255,255,.34); --rim2: rgba(255,255,255,.05); --gsh: 0 4px 18px rgba(0,0,0,.45); }
+:host(.ex) .grp { box-shadow: 0 0 0 .5px rgba(0,0,0,.03); }
+:host(.ex) .ico { width: 30px; height: 30px; border-radius: 8.4px; position: relative; overflow: hidden;
+  background-image: linear-gradient(180deg, rgba(255,255,255,.34) 0%, rgba(255,255,255,0) 52%, rgba(0,0,0,.08) 100%);
+  box-shadow: inset 0 .5px 0 rgba(255,255,255,.55), inset 0 0 0 .5px rgba(0,0,0,.10); }
+:host(.ex) .ico svg { width: 18px; height: 18px; fill: #fff; filter: drop-shadow(0 .5px .5px rgba(0,0,0,.18)); }
+:host(.ex) .row:has(> .ico)::before { left: 66px; }
+:host(.ex) .back { width: 44px; height: 44px; padding: 0; margin-left: 12px; margin-top: 0; justify-content: center; border-radius: 22px;
+  background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(1.9); backdrop-filter: blur(18px) saturate(1.9);
+  box-shadow: var(--gsh), inset 0 0 0 .75px var(--rim2), inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim2); transition: transform .25s cubic-bezier(.32,.72,0,1); }
+:host(.ex) .back:active { transform: scale(.92); }
+:host(.ex) .back span { display: none; }
+:host(.ex) .back svg { margin: 0 2px 0 0; width: 11px; height: 19px; }
+:host(.ex) .bar { background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+:host(.ex) .bar::before { content: ''; position: absolute; inset: 0 0 -14px 0; z-index: -1; pointer-events: none; opacity: var(--bp, 0);
+  background: linear-gradient(var(--bg) 40%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+:host(.ex) .bar .t { font-size: 17px; }
+:host(.ex) .page:not(.root) h1 { padding-top: 14px; }
+:host(.ex) .fld.srch, :host(.ex) .scroll > input.fld { background-color: var(--glass) !important; -webkit-backdrop-filter: blur(18px) saturate(1.8); backdrop-filter: blur(18px) saturate(1.8);
+  box-shadow: var(--gsh), inset 0 .75px 0 var(--rim), inset 0 0 0 .75px var(--rim2); height: 44px; border-radius: 22px !important; }
+:host(.ex) .sw { background: var(--off); box-shadow: inset 0 0 0 .5px rgba(0,0,0,.06); transition: background .3s; }
+:host(.ex) .sw.on { background: var(--green); }
+:host(.ex) .sw::after { background: rgba(255,255,255,.96); box-shadow: 0 2px 6px rgba(0,0,0,.25), inset 0 0 0 .5px rgba(0,0,0,.05), inset 0 1px 1px #fff; }
+:host(.ex) .row.tap:active { background: var(--press); }
+:host(.ex) .row.big .who { background: linear-gradient(160deg,#5AC8FA,#007AFF); box-shadow: inset 0 1px 0 rgba(255,255,255,.5); }
+:host(.ex) .grp .row.tint { justify-content: center; }
 .cap { font-size: 13px; color: var(--sub); text-transform: uppercase; padding: 0 16px 6px; margin-top: -10px; letter-spacing: -.1px; }
 .foot { font-size: 13px; color: var(--sub); padding: 0 16px; margin: -14px 0 22px; line-height: 1.35; }
 .row { min-height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 12px; position: relative; }
