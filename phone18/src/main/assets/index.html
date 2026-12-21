@@ -2315,6 +2315,9 @@ h1 { font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: .3px;
 /* iOS 26 material: tiles, glass back button, glass search, glass knob */
 :host(.ex) { --glass: rgba(255,255,255,.62); --rim: rgba(255,255,255,.9); --rim2: rgba(255,255,255,.18); --gsh: 0 4px 18px rgba(0,0,0,.10), 0 1px 3px rgba(0,0,0,.08); }
 :host(.ex[data-dark="1"]) { --glass: rgba(60,60,64,.55); --rim: rgba(255,255,255,.34); --rim2: rgba(255,255,255,.05); --gsh: 0 4px 18px rgba(0,0,0,.45); }
+.ico.im img { width: 100%; height: 100%; display: block; border-radius: inherit; }
+.ico.im.g img { width: 74%; height: 74%; margin: 13%; }
+:host(.ex) .ico.im { background-image: none; }
 :host(.ex) .grp { box-shadow: 0 0 0 .5px rgba(0,0,0,.03); }
 :host(.ex) .ico { width: 30px; height: 30px; border-radius: 8.4px; position: relative; overflow: hidden;
   background-image: linear-gradient(180deg, rgba(255,255,255,.34) 0%, rgba(255,255,255,0) 52%, rgba(0,0,0,.08) 100%);
@@ -2389,7 +2392,25 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var CHEV = '<svg class="chev" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var BACKI = '<svg viewBox="0 0 13 22"><path d="M11 2L2 11l9 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  function sico(color, path) { return '<div class="ico" style="background:' + color + '"><svg viewBox="0 0 24 24"><path d="' + path + '"/></svg></div>'; }
+  /* Icons taken from the user's own iOS Settings app (seticons/*.png). Full icons replace the tile; glyph icons sit on a coloured tile. */
+  function sico(color, path) {
+    var im = null;
+    try {
+      if (path === SP2.acc) im = ['accessibility', 1, '#007AFF'];
+      else if (path === SP2.cc) im = ['ios_control_center'];
+      else if (path === SP2.wall) im = ['wallpaper'];
+      else if (path === SP2.sos) im = ['sos'];
+      else if (path === SP2.wallet) im = ['wallet'];
+      else if (path === SP2.home) im = ['home'];
+      else if (path === SP2.phone) im = ['phone'];
+      else if (path === SP.lock && color === '#34C759') im = ['face_id', 1, '#34C759'];
+      else if (path === SP.ai) im = ['siri'];
+      else if (path === SP.app && color === '#007AFF') im = ['appstore'];
+      else if (path === SP.app && color === '#AF52DE') im = ['launcher'];
+    } catch (e) {}
+    if (im) return '<div class="ico im' + (im[1] ? ' g' : '') + '" style="background:' + (im[2] || 'none') + '"><img src="seticons/' + im[0] + '.png" alt=""></div>';
+    return '<div class="ico" style="background:' + color + '"><svg viewBox="0 0 24 24"><path d="' + path + '"/></svg></div>';
+  }
   var SP = {
     wifi: 'M12 18.5a1.8 1.8 0 100 3.6 1.8 1.8 0 000-3.6zM12 4C7.9 4 4.2 5.6 1.5 8.3l1.9 1.9C5.6 8 8.6 6.7 12 6.7s6.4 1.3 8.6 3.5l1.9-1.9C19.8 5.6 16.1 4 12 4zm0 5.7c-2.6 0-5 1-6.7 2.8l1.9 1.9c1.2-1.3 3-2 4.8-2s3.6.7 4.8 2l1.9-1.9C17 10.7 14.6 9.7 12 9.7z',
     bt: 'M13 2v7.6L8.4 5 7 6.4 11.6 11 7 15.6 8.4 17l4.6-4.6V22l6-6-4.2-5L19 6l-6-4zm2 4.8l1.2 1.2L15 9.2V6.8zm0 8l1.2 1.2L15 17.2v-2.4z',
