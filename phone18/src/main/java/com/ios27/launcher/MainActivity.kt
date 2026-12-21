@@ -117,6 +117,11 @@ class MainActivity : AppCompatActivity() {
             evalJs("window.onPhonePerms && window.onPhonePerms()")
         }
 
+    private val smsPermReq =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { _ ->
+            evalJs("window.onSmsPerms && window.onSmsPerms()")
+        }
+
     private val pickImage =
         registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
             if (uri != null) Thread { loadWallpaper(uri) }.start()
@@ -804,6 +809,65 @@ class MainActivity : AppCompatActivity() {
                 } catch (_: Exception) {
                     toast("No messaging app found")
                 }
+            }
+        }
+
+        @JavascriptInterface
+        fun smsPerms(): Boolean = permOk(android.Manifest.permission.READ_SMS) && permOk(android.Manifest.permission.SEND_SMS)
+
+        @JavascriptInterface
+        fun requestSmsPerms() {
+            runOnUiThread {
+                smsPermReq.launch(
+                    arrayOf(
+                        android.Manifest.permission.READ_SMS,
+                        android.Manifest.permission.SEND_SMS,
+                        android.Manifest.permission.READ_CONTACTS
+                    )
+                )
+            }
+        }
+
+        /** Newest-first list of messages (inbox + sent) for the whole phone; the page groups them into conversations. */
+        @JavascriptInterface
+        fun smsAll(): String {
+            val out = JSONArray()
+            if (!permOk(android.Manifest.permission.READ_SMS)) return out.toString()
+            try {
+                val cur = contentResolver.query(
+                    Uri.parse("content://sms"),
+                    arrayOf("_id", "thread_id", "address", "body", "date", "type", "read"),
+                    null, null, "date DESC"
+                )
+                if (cur != null) {
+                    var n = 0
+                    while (cur.moveToNext() && n < 4000) {
+                        val type = cur.getInt(5)
+                        if (type == 3) continue // drafts
+                        out.put(
+                            JSONObject().put("id", cur.getLong(0)).put("t", cur.getLong(1)).put("a", cur.getString(2) ?: "")
+                                .put("b", cur.getString(3) ?: "").put("d", cur.getLong(4)).put("o", type != 1).put("r", cur.getInt(6) == 1)
+                        )
+                        n++
+                    }
+                    cur.close()
+                }
+            } catch (_: Exception) {
+            }
+            return out.toString()
+        }
+
+        /** "ok", "need:perm" or "fail". Another app can only store sent texts if it is the default SMS app, so the page also remembers what it sent. */
+        @JavascriptInterface
+        fun smsSend(to: String, body: String): String {
+            if (!permOk(android.Manifest.permission.SEND_SMS)) return "need:perm"
+            return try {
+                val sm = if (Build.VERSION.SDK_INT >= 31) getSystemService(android.telephony.SmsManager::class.java) else android.telephony.SmsManager.getDefault()
+                val parts = sm.divideMessage(body)
+                val num = to.filter { it.isDigit() || it == '+' }
+                if (num.isEmpty()) "fail" else { sm.sendMultipartTextMessage(num, null, parts, null, null); "ok" }
+            } catch (_: Exception) {
+                "fail"
             }
         }
 

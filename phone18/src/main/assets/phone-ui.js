@@ -10,6 +10,21 @@
     ':host{font:400 17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}',
     '*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}',
     '.root{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}',
+    /* iOS 26 Liquid Glass (Exact mode): floating glass tab capsule, glass keys, glass search and nav buttons */
+    ':host(.ex){--gl:linear-gradient(155deg,rgba(255,255,255,.55),rgba(255,255,255,.16) 50%,rgba(255,255,255,.32));--glb:rgba(255,255,255,.55);--rim:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 .75px rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.3),0 6px 20px rgba(0,0,0,.12)}',
+    '@media (prefers-color-scheme:dark){:host(.ex){--gl:linear-gradient(155deg,rgba(120,120,128,.5),rgba(70,70,76,.22) 50%,rgba(110,110,118,.34));--rim:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 .75px rgba(255,255,255,.12),0 6px 20px rgba(0,0,0,.4)}}',
+    ':host(.ex) .tabs{position:absolute;left:14px;right:14px;bottom:calc(10px + var(--hb,0px));border:0;border-radius:35px;padding:6px 6px 6px;background:var(--gl);-webkit-backdrop-filter:blur(22px) saturate(1.9);backdrop-filter:blur(22px) saturate(1.9);box-shadow:var(--rim)}',
+    ':host(.ex) .tab{padding:6px 0 4px;border-radius:29px;font-size:10px;font-weight:500}:host(.ex) .tab svg{width:25px;height:25px;margin-bottom:2px}',
+    ':host(.ex) .tab.on{background:rgba(120,120,128,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 .5px rgba(255,255,255,.2)}',
+    ':host(.ex) .sc{padding-bottom:110px}',
+    ':host(.ex) .hd .x,:host(.ex) .hd .r{min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:22px;padding:0 14px;background:var(--gl);-webkit-backdrop-filter:blur(18px) saturate(1.9);backdrop-filter:blur(18px) saturate(1.9);box-shadow:var(--rim);font-weight:500}',
+    ':host(.ex) .hd .x[data-x="close"],:host(.ex) .hd .r:empty,:host(.ex) .hd .x:empty{display:none}',
+    ':host(.ex) .srch{height:44px;border-radius:22px;padding:0 14px;background:var(--gl);-webkit-backdrop-filter:blur(18px) saturate(1.9);backdrop-filter:blur(18px) saturate(1.9);box-shadow:var(--rim)}',
+    ':host(.ex) .seg{border-radius:22px;padding:3px;background:var(--gl);box-shadow:var(--rim);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}:host(.ex) .seg div{border-radius:19px}:host(.ex) .seg div.on{background:rgba(255,255,255,.9);box-shadow:0 2px 8px rgba(0,0,0,.15),inset 0 1px 0 #fff}',
+    ':host(.ex) .k{background:var(--gl);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);box-shadow:var(--rim)}:host(.ex) .k:active{background:rgba(120,120,128,.4)}',
+    ':host(.ex) .call{background:linear-gradient(155deg,#5fe07f,#2fb24f);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),inset 0 0 0 .75px rgba(255,255,255,.3),0 8px 22px rgba(52,199,89,.4)}',
+    ':host(.ex) .acts div{border-radius:22px;background:var(--gl);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);box-shadow:var(--rim)}',
+    ':host(.ex) .kp{padding-bottom:112px}',
     '.hd{flex:none;position:relative;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 16px 0;min-height:54px;z-index:2}',
     '.hd .x[data-x="close"]{display:none}.hd .r{margin-left:auto}',
     '.hd .x,.hd .r{color:var(--tint);font-size:17px;cursor:pointer;min-width:44px;padding:8px 0}.hd .r{text-align:right}.hd .r svg{width:22px;height:22px;vertical-align:middle}',
@@ -183,6 +198,7 @@
 
     function render() {
       if (S.card) { root.innerHTML = '<style>' + CSS + '</style><div class="root">' + viewCard() + '</div>'; bind(); return; }
+      try { host.classList.toggle('ex', localStorage.getItem('p18.exact') === '1'); } catch (e) {}
       var t = S.tab, hd = '', body;
       if (t === 'keypad') body = viewKeypad();
       else if (t === 'recents') { hd = head(null, '<div class="seg" style="position:absolute;left:50%;margin-left:-82px;top:calc(12px + env(safe-area-inset-top))"><div data-rec="all" class="' + (S.rec === 'all' ? 'on' : '') + '">All</div><div data-rec="miss" class="' + (S.rec === 'miss' ? 'on' : '') + '">Missed</div></div>', null); body = viewRecents(); }
