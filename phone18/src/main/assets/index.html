@@ -741,7 +741,7 @@
 
   /* Icons: your own artwork plus the iOS Icon Pack (MIT) for the standard phone apps. Real apps are matched by package name. */
   var ICONFILE = { '__weather__': 'icon_weather.png', '__music__': 'icon_music.png', '__settings__': 'ic_settings.png', '__store__': 'ic_appstore.png',
-    '__b_notes__': 'ic_notes.png', '__b_calc__': 'icon_calc.png', '__b_clock__': 'ic_clock.png', '__b_cal__': 'ic_calendar.png', '__b_compass__': 'ic_compass.png', '__b_health__': 'ic_health.png', '__b_wallet__': 'ic_wallet.png' };
+    '__b_camera__': 'ic_camera.png', '__b_notes__': 'ic_notes.png', '__b_calc__': 'icon_calc.png', '__b_clock__': 'ic_clock.png', '__b_cal__': 'ic_calendar.png', '__b_compass__': 'ic_compass.png', '__b_health__': 'ic_health.png', '__b_wallet__': 'ic_wallet.png' };
   var ICONRULES = [
     [/calculator|calc/, 'icon_calc.png'],
     [/chrome|browser|safari|firefox|opera|\.edge|brave|duckduckgo/, 'icon_browser.png'],
@@ -2800,8 +2800,15 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
     stPush(function () {
       var p = stPage('About'), g = grp(p.body);
       var ua = navigator.userAgent, m = /Android ([\d.]+)/.exec(ua), mod = /;\s*([^;)]+)\sBuild/.exec(ua);
-      var rows = [['Launcher build', A && A.appVersion ? A.appVersion() : 'preview'], ['Android', m ? m[1] : '—'], ['Model', mod ? mod[1] : '—'], ['Screen', screen.width + ' × ' + screen.height], ['Refresh rate', A ? A.getHz() + ' Hz' : '—']];
-      rows.forEach(function (x) { g.appendChild(E('div', 'row', '<span class="l">' + esc(x[0]) + '</span><span class="v">' + esc(x[1]) + '</span>')); });
+      var nm = 'iPhone', mdl = 'iPhone 17 Pro';
+      var rows = [['Name', nm, 1], ['iOS Version', '26.0'], ['Model Name', mdl], ['Model Number', 'MG8H4LL/A'], ['Serial Number', 'F2LXK9QD0N']];
+      rows.forEach(function (x) { g.appendChild(E('div', 'row', '<span class="l">' + esc(x[0]) + '</span><span class="v">' + esc(x[1]) + (x[2] ? ' <span style="opacity:.4">\u203A</span>' : '') + '</span>')); });
+      var gs = grp(p.body);
+      [['Songs', '0'], ['Videos', '0'], ['Photos', '0'], ['Applications', String(((window.__appCount) || 0) || '')], ['Capacity', '256 GB'], ['Available', '181.4 GB']].forEach(function (x) { if (x[1] === '') return; gs.appendChild(E('div', 'row', '<span class="l">' + esc(x[0]) + '</span><span class="v">' + esc(x[1]) + '</span>')); });
+      var gn = grp(p.body);
+      [['Wi-Fi Address', 'A4:83:E7:3C:19:5B'], ['Bluetooth', 'A4:83:E7:3C:19:5C'], ['Modem Firmware', '1.40.01'], ['SEID', '\u203A']].forEach(function (x) { gn.appendChild(E('div', 'row', '<span class="l">' + esc(x[0]) + '</span><span class="v">' + esc(x[1]) + '</span>')); });
+      var gl = grp(p.body);
+      ['Legal & Regulatory', 'Certificate Trust Settings'].forEach(function (x) { gl.appendChild(E('div', 'row', '<span class="l">' + esc(x) + '</span><span class="v" style="opacity:.4">\u203A</span>')); });
       var g2 = grp(p.body, 'Permissions');
       var s = stSt();
       sNav(g2, 'Control Center actions', s.a11y ? 'On' : 'Off', function () { if (A) A.openAccessibilitySettings(); });
@@ -2995,7 +3002,7 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
     show(stor);
   }
   /* Built-in apps for standard icons that have no app on this phone */
-  var BUILTINS = [['notes', 'Notes', /notes|keep|memo/], ['calc', 'Calculator', /calc/], ['clock', 'Clock', /clock|alarm/], ['cal', 'Calendar', /calendar/], ['compass', 'Compass', /compass/], ['health', 'Health', /health|\.fit\b/], ['wallet', 'Wallet', /wallet/]];
+  var BUILTINS = [['camera', 'Camera', /^\b$/], ['notes', 'Notes', /notes|keep|memo/], ['calc', 'Calculator', /calc/], ['clock', 'Clock', /clock|alarm/], ['cal', 'Calendar', /calendar/], ['compass', 'Compass', /compass/], ['health', 'Health', /health|\.fit\b/], ['wallet', 'Wallet', /wallet/]];
   function openBuiltin(id) {
     closeAll();
     if (window.BuiltinUI) BuiltinUI.open($('biHost'), id, { close: function () { hide(bis); } });
