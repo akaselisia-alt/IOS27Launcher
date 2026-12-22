@@ -67,6 +67,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private var safari: SafariEngine? = null
+    private var camera: CameraEngine? = null
 
     @Volatile
     private var apps: List<AppInfo> = emptyList()
@@ -115,6 +116,11 @@ class MainActivity : AppCompatActivity() {
     private val phonePermReq =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { _ ->
             evalJs("window.onPhonePerms && window.onPhonePerms()")
+        }
+
+    private val camPermReq =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { _ ->
+            evalJs("window.onCamPerms && window.onCamPerms()")
         }
 
     private val smsPermReq =
@@ -220,6 +226,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
         safari = SafariEngine(this, findViewById(R.id.root)) { js -> evalJs(js) }
+        camera = CameraEngine(this, findViewById(R.id.root)) { js -> evalJs(js) }
         webView.addJavascriptInterface(Bridge(), "Android")
         webView.loadUrl("file:///android_asset/index.html")
 
@@ -246,6 +253,7 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         try {
             safari?.destroy()
+            camera?.destroy()
         } catch (_: Exception) {
         }
         try {
@@ -1185,6 +1193,45 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun openUrl(url: String) = storeSupport.openUrl(url)
+
+        @JavascriptInterface
+        fun camPerms(): Boolean = camera?.hasPerms() ?: false
+
+        @JavascriptInterface
+        fun requestCamPerms() {
+            runOnUiThread {
+                val l = ArrayList<String>()
+                l.add(android.Manifest.permission.CAMERA)
+                l.add(android.Manifest.permission.RECORD_AUDIO)
+                if (Build.VERSION.SDK_INT < 29) l.add(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                camPermReq.launch(l.toTypedArray())
+            }
+        }
+
+        /** Camera engine: start(top,height) stop flip mode(photo|video) flash(off|on|auto) zoom shoot record gallery hold(1|0). */
+        @JavascriptInterface
+        fun camera(cmd: String, a: String, b: String) {
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed) {
+                    try {
+                        val c = camera ?: return@runOnUiThread
+                        when (cmd) {
+                            "start" -> c.start(a.toIntOrNull() ?: 0, b.toIntOrNull() ?: 400)
+                            "stop" -> c.stop()
+                            "flip" -> c.flip()
+                            "mode" -> c.mode(a == "video")
+                            "flash" -> c.setFlash(a)
+                            "zoom" -> c.setZoom(a.toFloatOrNull() ?: 1f)
+                            "shoot" -> c.shoot()
+                            "record" -> c.record()
+                            "gallery" -> c.gallery()
+                            "hold" -> c.hold(a == "1")
+                        }
+                    } catch (_: Exception) {
+                    }
+                }
+            }
+        }
 
         /** Safari engine (real web pages in a native WebView between the launcher's iOS bars). */
         @JavascriptInterface

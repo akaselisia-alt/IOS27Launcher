@@ -608,6 +608,7 @@
 <script src="builtin-ui.js"></script>
 <script src="safari-ui.js"></script>
 <script src="messages-ui.js"></script>
+<script src="camera-ui.js"></script>
 <script src="kb-dict.js"></script>
 <script src="ios-keyboard.js"></script>
 <script>
@@ -799,6 +800,7 @@
     if (/(^|\.)settings$/.test(app.pkg.toLowerCase()) && app.pkg !== '__settings__') { openSt(); return; }
     if (app.pkg === '__phone__' || (A && /dialer|incallui|\.phone$|\.phone\./.test(app.pkg.toLowerCase()) && !/contacts|messag/.test(app.pkg.toLowerCase())) || (!A && /^demo\.phone$/.test(app.pkg))) { openPhone(); return; }
     if (exactOn() && A && window.BuiltinUI && ICOWN['icon_browser.png'] === app.pkg) { openBuiltin('safari'); return; }
+    if (exactOn() && window.BuiltinUI && /camera/.test(app.pkg.toLowerCase())) { openBuiltin('camera'); return; }
     if (exactOn() && window.BuiltinUI && /messag|\.mms|\.sms|^demo\.messages$/.test(app.pkg.toLowerCase()) && !/contacts|dialer/.test(app.pkg.toLowerCase())) { openBuiltin('messages'); return; }
     if (app.pkg === '__apps__') openLib();
     else if (app.pkg === '__custom__') openCz();

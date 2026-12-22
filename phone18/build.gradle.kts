@@ -38,4 +38,10 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.6.1")
     implementation("com.google.android.material:material:1.11.0")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
+    val camx = "1.3.1"
+    implementation("androidx.camera:camera-core:$camx")
+    implementation("androidx.camera:camera-camera2:$camx")
+    implementation("androidx.camera:camera-lifecycle:$camx")
+    implementation("androidx.camera:camera-video:$camx")
+    implementation("androidx.camera:camera-view:$camx")
 }
