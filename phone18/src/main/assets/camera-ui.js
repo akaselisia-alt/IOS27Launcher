@@ -5,7 +5,7 @@
   var GL = 'background:linear-gradient(155deg,rgba(255,255,255,.34),rgba(255,255,255,.08) 50%,rgba(255,255,255,.2));-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);box-shadow:inset 0 1.2px 0 rgba(255,255,255,.75),inset 0 0 0 .75px rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.2),0 6px 20px rgba(0,0,0,.35);';
   var CSS = '.cm{position:absolute;inset:0;background:#000;color:#fff;font:400 15px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",Roboto,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}' +
     '.cm *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}.cm svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}' +
-    '.cm .bar{position:absolute;left:0;right:0;top:0;height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 16px 0;display:flex;align-items:center;justify-content:space-between}' +
+    '.cm .xr{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 6px);display:none;justify-content:space-between}.cm.ex .xr{display:flex}.cm.ex #fb,.cm.ex #lv{display:none}.cm.ex #cv{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 62px);transform:translateX(-50%) rotate(180deg);width:36px;height:24px;border-radius:12px;display:none}.cm .bar{position:absolute;left:0;right:0;top:0;height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 16px 0;display:flex;align-items:center;justify-content:space-between}' +
     '.cm .gb{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;' + GL + '}.cm .gb svg{width:22px;height:22px}.cm .gb:active{transform:scale(.92)}.cm .gb.y{color:#ffd60a}' +
     '.cm .vf{position:absolute;left:0;right:0;background:#111 radial-gradient(120% 80% at 50% 30%,#2a2f3a,#0a0b10)}' +
     '.cm .msg{position:absolute;left:30px;right:30px;text-align:center;color:#bbb;font-size:15px}.cm .msg .gb{width:auto;padding:0 24px;margin:16px auto 0;display:inline-grid;color:#fff;font-weight:600;font-size:17px}' +
@@ -19,17 +19,25 @@
     '.cm .fl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.cm .fl.on{animation:cmf .3s ease-out}@keyframes cmf{0%{opacity:.85}100%{opacity:0}}' +
     '.cm .fm{position:absolute;top:calc(56px + env(safe-area-inset-top));left:16px;z-index:5;display:none;padding:5px;border-radius:24px;' + GL + '}.cm .fm.on{display:flex}.cm .fm div{padding:11px 16px;border-radius:19px;font-size:15px;font-weight:600}.cm .fm div.on{color:#ffd60a;background:rgba(255,255,255,.14)}';
   var IC = {
-    bolt: '<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>', flip: '<svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 012-2h3M20 16v2a2 2 0 01-2 2h-3M17 3l3 3-3 3M7 21l-3-3 3-3"/><path d="M8 12a4 4 0 018 0 4 4 0 01-8 0z"/></svg>',
-    chev: '<svg viewBox="0 0 24 24"><path d="M6 10l6 6 6-6"/></svg>'
+    bolt: '<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+    boltOff: '<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/><path d="M3 3l18 18" stroke-width="2.2"/></svg>',
+    boltAuto: '<svg viewBox="0 0 24 24"><path d="M12 2L3 14h7l-1 8 9-12h-7z"/><text x="16.500" y="21" font-size="9" font-weight="700" fill="currentColor" stroke="none">A</text></svg>',
+    flip: '<svg viewBox="0 0 24 24"><path d="M4 9V7a2 2 0 012-2h3M20 15v2a2 2 0 01-2 2h-3M17 2.500l3 2.500-3 2.500M7 21.500L4 19l3-2.500"/><circle cx="12" cy="12" r="3.600"/></svg>',
+    chev: '<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>',
+    live: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.600"/><circle cx="12" cy="12" r="6" stroke-dasharray="1.600 2.200"/><circle cx="12" cy="12" r="9"/></svg>',
+    timer: '<svg viewBox="0 0 24 24"><circle cx="12" cy="13.500" r="7.500"/><path d="M12 13.500V9M9.500 2.500h5"/></svg>',
+    aspect: '<svg viewBox="0 0 24 24"><rect x="4" y="3.500" width="16" height="17" rx="2.500"/><text x="7" y="15.500" font-size="7.500" font-weight="700" fill="currentColor" stroke="none">4:3</text></svg>',
+    expo: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8M7 16.500h2"/></svg>',
+    filt: '<svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="5.500"/><circle cx="15.500" cy="9" r="5.500"/><circle cx="12.200" cy="15.500" r="5.500"/></svg>'
   };
   function build(w) {
     var A = window.Android, st = document.createElement('style'); st.textContent = CSS; w.appendChild(st);
     var topSp = w.querySelector('.top'); if (topSp) topSp.style.display = 'none';
     var el = document.createElement('div'); el.className = 'cm'; w.appendChild(el);
-    el.innerHTML = '<div class="bar"><div class="gb" id="fb">' + IC.bolt + '</div><div class="lv" id="lv"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6"/><circle cx="12" cy="12" r="6" stroke-dasharray="1.6 2.2"/><circle cx="12" cy="12" r="9"/></svg></div><div class="tm" id="tm">0:00</div><div class="gb" id="cv">' + IC.chev + '</div></div><div class="vf" id="vf"></div>' +
+    el.innerHTML = '<div class="bar" id="bar"><div class="gb" id="fb"></div><div class="gb" id="cv">' + IC.chev + '</div><div class="gb lv" id="lv">' + IC.live + '</div><div class="tm" id="tm">0:00</div><div class="xr" id="xr"><div class="gb" data-x="fl"></div><div class="gb" data-x="lv">' + IC.live + '</div><div class="gb" data-x="tm">' + IC.timer + '</div><div class="gb" data-x="as">' + IC.aspect + '</div><div class="gb" data-x="ex">' + IC.expo + '</div><div class="gb" data-x="ft">' + IC.filt + '</div></div></div><div class="vf" id="vf"></div>' +
       '<div class="zm" id="zm"></div><div class="md" id="md"><div class="mt" id="mt"><span data-m="cine">CINEMATIC</span><span data-m="video">VIDEO</span><span data-m="photo" class="on">PHOTO</span><span data-m="port">PORTRAIT</span><span data-m="pano">PANO</span></div></div><div class="chp" id="chp"></div>' +
       '<div class="row" id="rw"><div class="th" id="th"></div><div class="sh" id="sh"><i></i></div><div class="gb" id="fp" style="width:52px;height:52px;border-radius:26px">' + IC.flip + '</div></div>' +
-      '<div class="fm" id="fm"><div data-f="auto">Auto</div><div data-f="on">On</div><div data-f="off" class="on">Off</div></div><div class="fl" id="fl"></div>';
+      '<div class="fl" id="fl"></div>';
     function $(s) { return el.querySelector(s); }
     var S = { mode: 'photo', flash: 'off', zoom: 1, min: 1, max: 1, perm: !A || A.camPerms(), ready: !A, rec: false, t0: 0, tick: 0, front: false };
     function layout() {
@@ -94,10 +102,16 @@
     $('#sh').onclick = function () { if (!A) { window.onCamera({ e: 'shutter' }); return; } if (isVid()) A.camera('record', '', ''); else A.camera('shoot', '', ''); };
     $('#fp').onclick = function () { if (S.rec) return; A && A.camera('flip', '', ''); };
     $('#th').onclick = function () { A && A.camera('gallery', '', ''); };
-    $('#fb').onclick = function () { $('#fm').classList.toggle('on'); };
-    Array.prototype.forEach.call(el.querySelectorAll('#fm div'), function (d) { d.onclick = function () { S.flash = d.dataset.f; Array.prototype.forEach.call(el.querySelectorAll('#fm div'), function (x) { x.classList.toggle('on', x === d); }); $('#fb').classList.toggle('y', S.flash !== 'off'); $('#fm').classList.remove('on'); A && A.camera('flash', S.flash, ''); }; });
-    $('#cv').onclick = function () { if (window.BuiltinUI && BuiltinUI.close) { /* closing is handled by the launcher home bar */ } };
-    $('#cv').style.visibility = 'hidden';
+    function flashIcon() { var ic = S.flash === 'off' ? IC.boltOff : S.flash === 'auto' ? IC.boltAuto : IC.bolt; $('#fb').innerHTML = ic; $('#xr [data-x=fl]').innerHTML = ic; Array.prototype.forEach.call([$('#fb'), $('#xr [data-x=fl]')], function (n) { n.classList.toggle('y', S.flash === 'on'); }); }
+    function cycleFlash() { S.flash = S.flash === 'off' ? 'auto' : S.flash === 'auto' ? 'on' : 'off'; flashIcon(); A && A.camera('flash', S.flash, ''); }
+    flashIcon();
+    $('#fb').onclick = cycleFlash; $('#xr [data-x=fl]').onclick = cycleFlash;
+    $('#cv').onclick = function () { el.classList.toggle('ex'); };
+    $('#xr [data-x=lv]').onclick = function () { this.classList.toggle('y'); };
+    $('#xr [data-x=tm]').onclick = function () { this.classList.toggle('y'); };
+    $('#xr [data-x=ft]').onclick = function () { this.classList.toggle('y'); };
+    $('#xr [data-x=as]').onclick = function () { this.classList.toggle('y'); };
+    $('#xr [data-x=ex]').onclick = function () { this.classList.toggle('y'); };
     $('#lv').onclick = function () { this.classList.toggle('on'); };
     setTimeout(function () { setMode('photo'); start(); }, 60);
     w._hold = function (on) { if (A) A.camera('hold', on ? '1' : '0', ''); };
