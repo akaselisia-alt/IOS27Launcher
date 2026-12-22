@@ -48,6 +48,24 @@
   .app:active .ico { transform: scale(.88); opacity: .85; transition-duration: .1s; }
   .lbl { font-size: 10.5px; max-width: 100%; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
   body.nolabels .lbl { display: none; }
+  /* iOS 26 icon appearance (Default / Dark / Clear / Tinted) */
+  body.ia-dark #pages .ico, body.ia-dark #dock .ico { filter: brightness(.5) saturate(.85) contrast(1.05); }
+  body.ia-clear #pages .ico, body.ia-clear #dock .ico { filter: saturate(.1) brightness(1.45) contrast(.8); opacity: .92; }
+  body.ia-tint #pages .ico, body.ia-tint #dock .ico { filter: grayscale(1) brightness(.9) sepia(1) hue-rotate(var(--iah, 200deg)) saturate(2.4) brightness(.95); }
+  #iaSheet { position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 9000; padding: 14px 14px 18px; border-radius: 38px; color: #fff; font-family: inherit; transform: translateY(120%); transition: transform .45s cubic-bezier(.2,.9,.25,1); background: linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,.07)); -webkit-backdrop-filter: blur(30px) saturate(1.8) brightness(.8); backdrop-filter: blur(30px) saturate(1.8) brightness(.8); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 0 0 .8px rgba(255,255,255,.2), 0 18px 50px rgba(0,0,0,.45); }
+  #iaSheet.on { transform: none; }
+  #iaSheet .t { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 600; margin: 2px 6px 12px; }
+  #iaSheet .t i { font-style: normal; width: 30px; height: 30px; border-radius: 15px; display: grid; place-items: center; background: rgba(255,255,255,.18); font-size: 14px; }
+  #iaSheet .o { display: flex; gap: 8px; }
+  #iaSheet .o div { flex: 1; text-align: center; font-size: 12px; padding: 10px 0 8px; border-radius: 22px; background: rgba(255,255,255,.08); transition: background .2s, transform .2s; }
+  #iaSheet .o div.on { background: rgba(255,255,255,.26); box-shadow: inset 0 0 0 1.2px rgba(255,255,255,.6); }
+  #iaSheet .o div:active { transform: scale(.94); }
+  #iaSheet .o b { display: block; width: 46px; height: 46px; margin: 0 auto 7px; border-radius: 11px; background: linear-gradient(160deg,#5ac8fa,#0a84ff); }
+  #iaSheet .o div:nth-child(2) b { filter: brightness(.5); } #iaSheet .o div:nth-child(3) b { filter: saturate(.1) brightness(1.45); } #iaSheet .o div:nth-child(4) b { filter: grayscale(1) sepia(1) hue-rotate(var(--iah, 200deg)) saturate(2.4); }
+  #iaSheet .hue { display: none; margin: 14px 8px 2px; height: 26px; border-radius: 13px; background: linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00); position: relative; }
+  #iaSheet.tint .hue { display: block; }
+  #iaSheet .hue input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; }
+  #iaSheet .hue u { position: absolute; top: 2px; width: 22px; height: 22px; border-radius: 11px; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); margin-left: -11px; pointer-events: none; }
   .ico.raw { background: transparent !important; box-shadow: 0 6px 14px rgba(0,0,0,.26) !important; border-radius: 22.4% !important; overflow: hidden; }
   .ico.raw::before, .ico.raw::after { display: none; }
   .ico.raw img { object-fit: cover; }
@@ -955,6 +973,33 @@
     st.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     return st;
   }
+  /* ----- icon appearance sheet (long-press empty home screen) ----- */
+  (function () {
+    var ia; try { ia = JSON.parse(localStorage.getItem('p18.ia') || '{}'); } catch (e) { ia = {}; }
+    ia.m = ia.m || 'def'; if (ia.h == null) ia.h = 200;
+    function apply() { var b = document.body; ['dark', 'clear', 'tint'].forEach(function (k) { b.classList.toggle('ia-' + k, ia.m === k); }); b.style.setProperty('--iah', ia.h + 'deg'); try { localStorage.setItem('p18.ia', JSON.stringify(ia)); } catch (e) {} }
+    apply();
+    var sh = document.createElement('div'); sh.id = 'iaSheet';
+    sh.innerHTML = '<div class="t"><span>Customize</span><i id="iaX">\u2715</i></div><div class="o"><div data-m="def"><b></b>Default</div><div data-m="dark"><b></b>Dark</div><div data-m="clear"><b></b>Clear</div><div data-m="tint"><b></b>Tinted</div></div><div class="hue"><u></u><input type="range" min="0" max="360" step="1"></div>';
+    document.body.appendChild(sh);
+    var rg = sh.querySelector('input'), kn = sh.querySelector('u');
+    function ui() { [].forEach.call(sh.querySelectorAll('.o div'), function (d) { d.classList.toggle('on', d.dataset.m === ia.m); }); sh.classList.toggle('tint', ia.m === 'tint'); rg.value = ia.h; kn.style.left = (ia.h / 360 * 100) + '%'; }
+    sh.querySelector('.o').addEventListener('click', function (e) { var d = e.target.closest('div[data-m]'); if (!d) return; ia.m = d.dataset.m; apply(); ui(); if (navigator.vibrate) try { navigator.vibrate(8); } catch (x) {} });
+    rg.addEventListener('input', function () { ia.h = +rg.value; apply(); ui(); });
+    function close() { sh.classList.remove('on'); }
+    function open() { ui(); sh.classList.add('on'); }
+    sh.querySelector('#iaX').addEventListener('click', close);
+    document.addEventListener('touchstart', function (e) { if (sh.classList.contains('on') && !sh.contains(e.target)) close(); }, { passive: true });
+    var pg = $('pages'), lp = null, sx = 0, sy = 0;
+    pg.addEventListener('touchstart', function (e) {
+      if (locked || e.touches.length > 1 || e.target.closest('.app,.wrow,.wstack,#dock')) return;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+      lp = setTimeout(function () { lp = null; open(); if (navigator.vibrate) try { navigator.vibrate(15); } catch (x) {} }, 550);
+    }, { passive: true });
+    pg.addEventListener('touchmove', function (e) { if (lp && (Math.abs(e.touches[0].clientX - sx) > 8 || Math.abs(e.touches[0].clientY - sy) > 8)) { clearTimeout(lp); lp = null; } }, { passive: true });
+    ['touchend', 'touchcancel'].forEach(function (ev) { pg.addEventListener(ev, function () { if (lp) { clearTimeout(lp); lp = null; } }, { passive: true }); });
+    window.openIconAppearance = open;
+  })();
   function widgets() {
     var c = wcfg(), row = document.createElement('div'); row.className = 'wrow' + (c.top.length ? ' hasTop' : '');
     if (c.top.length) { var ts = wstack(c.top, false); ts.classList.add('top'); row.appendChild(ts); }
