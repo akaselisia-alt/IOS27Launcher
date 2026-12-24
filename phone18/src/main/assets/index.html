@@ -627,6 +627,7 @@
 <script src="safari-ui.js"></script>
 <script src="messages-ui.js"></script>
 <script src="camera-ui.js"></script>
+<script src="glass-ui.js"></script>
 <script src="kb-dict.js"></script>
 <script src="ios-keyboard.js"></script>
 <script>
@@ -759,7 +760,7 @@
 
   /* Icons: your own artwork plus the iOS Icon Pack (MIT) for the standard phone apps. Real apps are matched by package name. */
   var ICONFILE = { '__weather__': 'icon_weather.png', '__music__': 'icon_music.png', '__settings__': 'ic_settings.png', '__store__': 'ic_appstore.png',
-    '__b_camera__': 'ic_camera.png', '__b_notes__': 'ic_notes.png', '__b_calc__': 'icon_calc.png', '__b_clock__': 'ic_clock.png', '__b_cal__': 'ic_calendar.png', '__b_compass__': 'ic_compass.png', '__b_health__': 'ic_health.png', '__b_wallet__': 'ic_wallet.png' };
+    '__b_camera__': 'ic_camera.png', '__b_glass__': 'ic_photos.png', '__b_notes__': 'ic_notes.png', '__b_calc__': 'icon_calc.png', '__b_clock__': 'ic_clock.png', '__b_cal__': 'ic_calendar.png', '__b_compass__': 'ic_compass.png', '__b_health__': 'ic_health.png', '__b_wallet__': 'ic_wallet.png' };
   var ICONRULES = [
     [/calculator|calc/, 'icon_calc.png'],
     [/chrome|browser|safari|firefox|opera|\.edge|brave|duckduckgo/, 'icon_browser.png'],
@@ -3064,7 +3065,7 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
     show(stor);
   }
   /* Built-in apps for standard icons that have no app on this phone */
-  var BUILTINS = [['camera', 'Camera', /^\b$/], ['notes', 'Notes', /notes|keep|memo/], ['calc', 'Calculator', /calc/], ['clock', 'Clock', /clock|alarm/], ['cal', 'Calendar', /calendar/], ['compass', 'Compass', /compass/], ['health', 'Health', /health|\.fit\b/], ['wallet', 'Wallet', /wallet/]];
+  var BUILTINS = [['camera', 'Camera', /^\b$/], ['glass', 'Glass', /^\b$/], ['notes', 'Notes', /notes|keep|memo/], ['calc', 'Calculator', /calc/], ['clock', 'Clock', /clock|alarm/], ['cal', 'Calendar', /calendar/], ['compass', 'Compass', /compass/], ['health', 'Health', /health|\.fit\b/], ['wallet', 'Wallet', /wallet/]];
   function openBuiltin(id) {
     closeAll();
     if (window.BuiltinUI) BuiltinUI.open($('biHost'), id, { close: function () { hide(bis); } });
