@@ -367,6 +367,9 @@
   #lsPanel .ch { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
   #lsPanel .ch span { padding: 8px 13px; border-radius: 15px; font-size: 14px; background: rgba(255,255,255,.14); border: .5px solid rgba(255,255,255,.25); }
   #lsPanel .ch span.on { background: rgba(255,255,255,.88); color: #111; font-weight: 600; }
+  #ls.edit #lsTime { pointer-events: auto; touch-action: none; outline: 1.5px dashed rgba(255,255,255,.75); outline-offset: 8px; border-radius: 6px; }
+  #ls.edit #lsTop { pointer-events: none; } #ls.edit.grid #lsWall::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(255,255,255,.16) 1px, transparent 1px) 0 0/16px 16px, linear-gradient(90deg, rgba(255,255,255,.16) 1px, transparent 1px) 0 0/16px 16px; }
+  #lsPanel.min > :not(.gh):not(.tabs) { display: none; }
   #lsPanel .sw3 { display: inline-block; width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); margin-right: 9px; }
   #lsPanel .sw3.on { border-color: #fff; transform: scale(1.12); }
   #lsPanel input[type=range] { width: 100%; margin: 4px 0 12px; accent-color: #fff; }
@@ -1169,12 +1172,17 @@
   window.addEventListener('resize', function () { if (layout() !== lastPer) render(); });
   [150, 600, 1500].forEach(function (t) { setTimeout(function () { if (layout() !== lastPer) render(); }, t); });
 
+  function lsFmt(d, t) {
+    if (typeof lsCfg === 'undefined' || (!lsCfg.h24 && !lsCfg.lzp)) return t;
+    var m = ('0' + d.getMinutes()).slice(-2), h = lsCfg.h24 ? d.getHours() : (d.getHours() % 12 || 12);
+    return (lsCfg.lzp && h < 10 ? '0' + h : '' + h) + ':' + m;
+  }
   function tick() {
     var d = new Date();
     var t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/ ?[AP]M/i, '');
     var dt = d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
     $('time').textContent = t; $('date').textContent = dt;
-    lsPaintTime(t); $('lsDate').textContent = d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }).replace(',', ''); if (typeof lsCfg !== 'undefined') $('lsDate').style.display = lsCfg.date === false ? 'none' : '';
+    lsPaintTime(lsFmt(d, t)); $('lsDate').textContent = d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }).replace(',', ''); if (typeof lsCfg !== 'undefined') $('lsDate').style.display = lsCfg.date === false ? 'none' : '';
     var gt = $('wgTime'); if (gt) { gt.textContent = t; $('wgDate').textContent = d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' }); }
   }
   var charging = false;
@@ -1491,7 +1499,7 @@
 
 /* ---- liquid glass (reference: new Control Centre recordings): clear tiles, bright double rim, inner glow, tall white sliders ---- */
 .dim { background: rgba(0,0,0,.10) !important; -webkit-backdrop-filter: blur(26px) saturate(1.7) brightness(.86) !important; backdrop-filter: blur(26px) saturate(1.7) brightness(.86) !important; }
-.lg { background: linear-gradient(160deg, rgba(255,255,255,.20), rgba(255,255,255,.07) 45%, rgba(255,255,255,.14)) !important; -webkit-backdrop-filter: blur(18px) saturate(1.9) brightness(1.1) !important; backdrop-filter: blur(18px) saturate(1.9) brightness(1.1) !important;
+.lg { background: linear-gradient(160deg, rgba(255,255,255,.20), rgba(255,255,255,.07) 45%, rgba(255,255,255,.14)) !important; -webkit-backdrop-filter: blur(var(--gt-blur, 18px)) saturate(1.9) brightness(1.1) !important; backdrop-filter: blur(var(--gt-blur, 18px)) saturate(1.9) brightness(1.1) !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.18), inset 0 0 22px rgba(255,255,255,.10), 0 12px 30px rgba(0,0,0,.16) !important; }
 .lg::before { opacity: .5 !important; }
 .lg::after { padding: 1.3px !important; opacity: .95 !important; }
@@ -1844,7 +1852,7 @@
   window.onWake = function () { if (cfg.lockscreen) showLock(); };
 
   /* ---------- iOS 26 lock screen: customisable clock + bottom widgets ---------- */
-  var LS_DEF = { style: 'tall', color: 'glass', size: 100, date: true, w: ['battery', 'weather', 'date'], sub: 'hello', subOn: false, rw: 'battery' };
+  var LS_DEF = { x: 0, y: 0, op: 100, h24: false, lzp: false, style: 'tall', color: 'glass', size: 100, date: true, w: ['battery', 'weather', 'date'], sub: 'hello', subOn: false, rw: 'battery' };
   var LS_COL = { glass: ['rgba(255,236,250,.66)', 'rgba(255,212,240,.30)', 'rgba(255,255,255,.72)'], pink: ['#ffd0ea', 'rgba(255,111,177,.35)', '#ff8cc6'], cyan: ['#c9f6ff', 'rgba(90,200,250,.35)', '#7fdcff'], amber: ['#ffe2a8', 'rgba(255,170,40,.35)', '#ffc15a'], mint: ['#d4ffe6', 'rgba(70,220,150,.3)', '#8ff0bd'], lav: ['#e6dcff', 'rgba(150,120,255,.35)', '#b8a2ff'], solid: ['#ffffff', '#ffffff', '#ffffff'] };
   var LS_STYLES = [['tall', 'Tall'], ['wide', 'Glass wide'], ['bold', 'Bold'], ['stack', 'Stacked'], ['round', 'Round'], ['serif', 'Serif']];
   var LS_PRESETS = [['iOS 26 fluted', { style: 'tall', color: 'glass', subOn: false, w: [], wall: 'ifmag' }], ['iOS 27 glass', { style: 'wide', color: 'amber', subOn: false, wall: 'isilk' }], ['iOS 27.3 bold + hello', { style: 'bold', color: 'solid', subOn: true, sub: 'hello', rw: 'battery', wall: 'iglow' }], ['Tall glass', { style: 'tall', color: 'glass', subOn: false, wall: 'iflpink' }]];
@@ -1860,6 +1868,7 @@
     var cs = LS_COL[lsCfg.color] || LS_COL.glass, st = lsCfg.style;
     el.style.setProperty('--c1', cs[0]); el.style.setProperty('--c2', cs[1]); el.style.setProperty('--c3', cs[2]);
     el.className = st === 'stack' ? 'stack' : st === 'bold' ? 'bold' : '';
+    el.style.translate = (lsCfg.x || 0) + 'px ' + (lsCfg.y || 0) + 'px'; el.style.opacity = (lsCfg.op == null ? 100 : lsCfg.op) / 100;
     lsSubPaint();
     var H = window.innerHeight, W = window.innerWidth, k = (lsCfg.size || 100) / 100;
     var parts = t.split(':');
@@ -1916,6 +1925,53 @@
     function ico(p) { return '<svg class="i" viewBox="0 0 24 24"><path d="' + p + '"/></svg>'; }
     (lsCfg.w || []).slice(0, 4).forEach(function (k) { var w = lsBuildW(k); if (w) box.appendChild(w); });
   }
+  /* ---------- live glass tuning (applies to dock, widgets, library tiles, lock widgets/buttons and the Control Centre) ---------- */
+  var GT_DEF = { theme: 'liquid', blur: 18, fill: 14, rim: 1, rimA: 55, shadow: 30, black: false };
+  var GT_THEMES = { liquid: { blur: 18, fill: 14, rim: 1, rimA: 55, shadow: 30 }, frosted: { blur: 34, fill: 30, rim: .6, rimA: 30, shadow: 20 }, material: { blur: 0, fill: 62, rim: 0, rimA: 0, shadow: 45 } };
+  var gtUsed = false, gtCfg = Object.assign({}, GT_DEF);
+  try { var gt0 = JSON.parse(localStorage.getItem('p18.gt')); if (gt0) { gtCfg = Object.assign({}, GT_DEF, gt0); gtUsed = true; } } catch (e) {}
+  function gtSave() { gtUsed = true; try { localStorage.setItem('p18.gt', JSON.stringify(gtCfg)); } catch (e) {} }
+  function gtApply() {
+    var st = document.getElementById('gtstyle');
+    if (!gtUsed) { if (st) st.remove(); return; }
+    if (!st) { st = document.createElement('style'); st.id = 'gtstyle'; document.head.appendChild(st); }
+    var f = gtCfg.fill / 100, mat = gtCfg.theme === 'material', base = mat ? '84,72,124' : '255,255,255';
+    var rim = gtCfg.black ? 'rgba(0,0,0,.7)' : 'rgba(255,255,255,' + (gtCfg.rimA / 100) + ')';
+    var bf = gtCfg.blur > 0 ? 'blur(' + gtCfg.blur + 'px) saturate(' + (mat ? 1 : 1.8) + ')' : 'none';
+    var SEL = '#dock, .wg, .lbt, body.exact #lsW, body.exact #lsBtns .gl, body.exact .lw';
+    st.textContent = ':root{--gt-blur:' + gtCfg.blur + 'px;--gt-rim:' + gtCfg.rim + 'px;--gt-rimc:' + rim + ';--gt-sh:' + (gtCfg.shadow / 100 * .5).toFixed(2) + ';--gt-fill:' + f + '}' +
+      SEL + '{background:linear-gradient(155deg,rgba(' + base + ',' + Math.min(1, f + .1) + '),rgba(' + base + ',' + Math.max(0, f - .04) + ') 50%,rgba(' + base + ',' + Math.min(1, f + .03) + ')) !important;-webkit-backdrop-filter:' + bf + ' !important;backdrop-filter:' + bf + ' !important;box-shadow:inset 0 0 0 ' + gtCfg.rim + 'px ' + rim + ',0 10px 30px rgba(0,0,0,' + (gtCfg.shadow / 100 * .5).toFixed(2) + ') !important;border-color:transparent !important}';
+  }
+  gtApply();
+  /* ---------- lock clock: move / resize / undo ---------- */
+  var lsHist = [], lsRedo = [], lsSnapOn = false;
+  function lsCur() { return { x: lsCfg.x || 0, y: lsCfg.y || 0, size: lsCfg.size || 100 }; }
+  function lsPush() { lsHist.push(lsCur()); if (lsHist.length > 40) lsHist.shift(); lsRedo = []; }
+  function lsApplyState(st) { lsCfg.x = st.x; lsCfg.y = st.y; lsCfg.size = st.size; lsPaintTime(); }
+  (function () {
+    var el = $('lsTime'), pts = {}, base = null;
+    function dist() { var k = Object.keys(pts); if (k.length < 2) return 0; var a = pts[k[0]], b = pts[k[1]]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; }
+    el.addEventListener('pointerdown', function (e) {
+      if (!lsEditing) return; e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) {}
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (Object.keys(pts).length === 1) lsPush();
+      base = { x: lsCfg.x || 0, y: lsCfg.y || 0, size: lsCfg.size || 100, d: dist(), p: { x: e.clientX, y: e.clientY } };
+      if (Object.keys(pts).length === 2) base.d = dist();
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (!lsEditing || !pts[e.pointerId]) return; pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var n = Object.keys(pts).length, W = window.innerWidth, H = window.innerHeight;
+      if (n >= 2) { lsCfg.size = Math.max(50, Math.min(160, Math.round(base.size * dist() / (base.d || 1)))); }
+      else {
+        var nx = base.x + e.clientX - base.p.x, ny = base.y + e.clientY - base.p.y;
+        if (lsSnapOn) { nx = Math.round(nx / 16) * 16; ny = Math.round(ny / 16) * 16; }
+        lsCfg.x = Math.max(-W / 2, Math.min(W / 2, nx)); lsCfg.y = Math.max(-H * .3, Math.min(H * .6, ny));
+      }
+      lsPaintTime();
+    });
+    function up(e) { delete pts[e.pointerId]; base = { x: lsCfg.x || 0, y: lsCfg.y || 0, size: lsCfg.size || 100, d: dist(), p: { x: e.clientX, y: e.clientY } }; }
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  })();
   var lsEditing = false, lsSnap = null, lsPanelKind = 'clock';
   function lsEdit(on) {
     lsEditing = on; ls.classList.toggle('edit', on);
@@ -1925,12 +1981,14 @@
   }
   function lsOpenPanel(kind) {
     lsPanelKind = kind;
-    var pn = $('lsPanel'), h = '<div class="tabs">' + [['clock', 'Clock'], ['widgets', 'Widgets'], ['wall', 'Wallpaper']].map(function (t) { return '<span data-tab="' + t[0] + '" class="' + (t[0] === kind ? 'on' : '') + '">' + t[1] + '</span>'; }).join('') + '</div>';
+    var pn = $('lsPanel'), h = '<div class="gh" style="width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.45);margin:-6px auto 12px;padding:10px 40px;background-clip:content-box"></div><div class="tabs">' + [['clock', 'Clock'], ['widgets', 'Widgets'], ['wall', 'Wallpaper'], ['glass', 'Glass']].map(function (t) { return '<span data-tab="' + t[0] + '" class="' + (t[0] === kind ? 'on' : '') + '">' + t[1] + '</span>'; }).join('') + '</div>';
     if (kind === 'clock') {
       h += '<h4>Presets (from iOS 27 / 27.3)</h4><div class="ch">' + LS_PRESETS.map(function (s, i) { return '<span data-ps="' + i + '">' + s[0] + '</span>'; }).join('') + '</div>';
       h += '<h4>Style</h4><div class="ch">' + LS_STYLES.map(function (s) { return '<span data-st="' + s[0] + '" class="' + (lsCfg.style === s[0] ? 'on' : '') + '">' + s[1] + '</span>'; }).join('') + '</div>';
       h += '<h4>Colour</h4><div>' + Object.keys(LS_COL).map(function (c) { var cs = LS_COL[c]; return '<span class="sw3' + (lsCfg.color === c ? ' on' : '') + '" data-col="' + c + '" style="background:' + (c === 'glass' ? 'linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.2))' : cs[2]) + '"></span>'; }).join('') + '</div>';
-      h += '<h4 style="margin-top:12px">Size</h4><input type="range" id="lsSz" min="60" max="125" value="' + (lsCfg.size || 100) + '">';
+      h += '<h4 style="margin-top:12px">Size</h4><input type="range" id="lsSz" min="50" max="160" value="' + (lsCfg.size || 100) + '"><h4>Opacity</h4><input type="range" id="lsOp" min="20" max="100" value="' + (lsCfg.op == null ? 100 : lsCfg.op) + '">';
+      h += '<h4>Move &amp; resize</h4><div class="ch"><span data-act="undo">Undo</span><span data-act="redo">Redo</span><span data-act="snap" class="' + (lsSnapOn ? 'on' : '') + '">Snap grid</span><span data-act="center">Reset position</span></div><div style="font-size:12px;opacity:.65;margin:-4px 0 10px">Drag the clock to move it. Pinch it with two fingers to resize.</div>';
+      h += '<div class="ch"><span data-h24="1" class="' + (lsCfg.h24 ? 'on' : '') + '">24-hour</span><span data-lzp="1" class="' + (lsCfg.lzp ? 'on' : '') + '">Leading zero</span></div>';
       h += '<div class="ch"><span data-date="1" class="' + (lsCfg.date !== false ? 'on' : '') + '">Show date</span><span data-subon="1" class="' + (lsCfg.subOn ? 'on' : '') + '">Message + ring</span></div>';
       if (lsCfg.subOn) {
         h += '<h4>Message under the clock</h4><input type="text" id="lsSubIn" maxlength="18" value="' + String(lsCfg.sub || '').replace(/[<>&"]/g, '') + '" style="width:100%;box-sizing:border-box;padding:10px 13px;border-radius:14px;border:.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.14);color:#fff;font-size:16px;outline:none;margin-bottom:10px">';
@@ -1938,10 +1996,15 @@
       }
     } else if (kind === 'widgets') {
       h += '<h4>Pick up to 4 widgets for the bottom row</h4><div class="ch">' + Object.keys(LS_WK).map(function (k) { return '<span data-wk="' + k + '" class="' + (lsCfg.w.indexOf(k) >= 0 ? 'on' : '') + '">' + LS_WK[k] + '</span>'; }).join('') + '</div>';
+    } else if (kind === 'glass') {
+      h += '<h4>Theme</h4><div class="ch">' + [['liquid', 'Liquid'], ['frosted', 'Frosted'], ['material', 'Material 3']].map(function (t) { return '<span data-gth="' + t[0] + '" class="' + (gtCfg.theme === t[0] ? 'on' : '') + '">' + t[1] + '</span>'; }).join('') + '</div>';
+      [['blur', 'Glass blur', 0, 44], ['fill', 'Panel opacity', 0, 80], ['rim', 'Rim width', 0, 4, .1], ['rimA', 'Rim brightness', 0, 100], ['shadow', 'Shadow strength', 0, 70]].forEach(function (r) { h += '<h4>' + r[1] + ' \u00B7 <span id="gtv_' + r[0] + '">' + gtCfg[r[0]] + '</span></h4><input type="range" data-gt="' + r[0] + '" min="' + r[2] + '" max="' + r[3] + '" step="' + (r[4] || 1) + '" value="' + gtCfg[r[0]] + '">'; });
+      h += '<div class="ch"><span data-gtb="1" class="' + (gtCfg.black ? 'on' : '') + '">Black border</span><span data-gtr="1">Reset glass</span></div>';
     } else {
       h += '<h4>Wallpaper</h4><div class="ch">' + ['ifmag', 'isilk', 'iglow', 'iflpink', 'iflamber', 'iflcyan', 'icoral', 'icrystal', 'liquid'].filter(function (k) { return WALLS[k]; }).map(function (k) { return '<span data-wp="' + k + '" class="' + (cfg.wall === k ? 'on' : '') + '">' + WALLS[k].name.replace(' ▶ Video', '') + '</span>'; }).join('') + '</div>';
     }
     pn.innerHTML = h; pn.classList.add('in');
+    var gh = pn.querySelector('.gh'); if (gh) gh.onclick = function () { pn.classList.toggle('min'); };
     [].forEach.call(pn.querySelectorAll('[data-tab]'), function (e) { e.onclick = function () { lsOpenPanel(e.dataset.tab); }; });
     [].forEach.call(pn.querySelectorAll('[data-st]'), function (e) { e.onclick = function () { lsCfg.style = e.dataset.st; lsPaintTime(); lsOpenPanel('clock'); }; });
     [].forEach.call(pn.querySelectorAll('[data-col]'), function (e) { e.onclick = function () { lsCfg.color = e.dataset.col; lsPaintTime(); lsOpenPanel('clock'); }; });
@@ -1949,7 +2012,21 @@
     [].forEach.call(pn.querySelectorAll('[data-subon]'), function (e) { e.onclick = function () { lsCfg.subOn = !lsCfg.subOn; lsPaintTime(); lsOpenPanel('clock'); }; });
     [].forEach.call(pn.querySelectorAll('[data-rw]'), function (e) { e.onclick = function () { lsCfg.rw = e.dataset.rw; lsSubPaint(); lsOpenPanel('clock'); }; });
     var si = $('lsSubIn'); if (si) si.oninput = function () { lsCfg.sub = si.value; lsSubPaint(); };
-    var sz = $('lsSz'); if (sz) sz.oninput = function () { lsCfg.size = +sz.value; lsPaintTime(); };
+    var sz = $('lsSz'); if (sz) { sz.onpointerdown = function () { lsPush(); }; sz.oninput = function () { lsCfg.size = +sz.value; lsPaintTime(); }; }
+    var op = $('lsOp'); if (op) op.oninput = function () { lsCfg.op = +op.value; lsPaintTime(); };
+    [].forEach.call(pn.querySelectorAll('[data-act]'), function (e) { e.onclick = function () {
+      var a = e.dataset.act;
+      if (a === 'undo' && lsHist.length) { lsRedo.push(lsCur()); lsApplyState(lsHist.pop()); lsOpenPanel('clock'); }
+      else if (a === 'redo' && lsRedo.length) { lsHist.push(lsCur()); lsApplyState(lsRedo.pop()); lsOpenPanel('clock'); }
+      else if (a === 'snap') { lsSnapOn = !lsSnapOn; ls.classList.toggle('grid', lsSnapOn); lsOpenPanel('clock'); }
+      else if (a === 'center') { lsPush(); lsApplyState({ x: 0, y: 0, size: 100 }); lsOpenPanel('clock'); }
+    }; });
+    [].forEach.call(pn.querySelectorAll('[data-h24]'), function (e) { e.onclick = function () { lsCfg.h24 = !lsCfg.h24; tick(); lsOpenPanel('clock'); }; });
+    [].forEach.call(pn.querySelectorAll('[data-lzp]'), function (e) { e.onclick = function () { lsCfg.lzp = !lsCfg.lzp; tick(); lsOpenPanel('clock'); }; });
+    [].forEach.call(pn.querySelectorAll('[data-gth]'), function (e) { e.onclick = function () { var t = GT_THEMES[e.dataset.gth]; gtCfg = Object.assign({}, gtCfg, t, { theme: e.dataset.gth }); gtSave(); gtApply(); lsOpenPanel('glass'); }; });
+    [].forEach.call(pn.querySelectorAll('[data-gt]'), function (e) { e.oninput = function () { gtCfg[e.dataset.gt] = +e.value; gtSave(); gtApply(); var v = $('gtv_' + e.dataset.gt); if (v) v.textContent = e.value; }; });
+    [].forEach.call(pn.querySelectorAll('[data-gtb]'), function (e) { e.onclick = function () { gtCfg.black = !gtCfg.black; gtSave(); gtApply(); lsOpenPanel('glass'); }; });
+    [].forEach.call(pn.querySelectorAll('[data-gtr]'), function (e) { e.onclick = function () { gtCfg = Object.assign({}, GT_DEF); try { localStorage.removeItem('p18.gt'); } catch (x) {} gtApply(); lsOpenPanel('glass'); }; });
     [].forEach.call(pn.querySelectorAll('[data-date]'), function (e) { e.onclick = function () { lsCfg.date = lsCfg.date === false; tick(); lsOpenPanel('clock'); }; });
     [].forEach.call(pn.querySelectorAll('[data-wk]'), function (e) { e.onclick = function () { var k = e.dataset.wk, i = lsCfg.w.indexOf(k); if (i >= 0) lsCfg.w.splice(i, 1); else if (lsCfg.w.length < 4) lsCfg.w.push(k); lsWidgets(); lsOpenPanel('widgets'); }; });
     [].forEach.call(pn.querySelectorAll('[data-wp]'), function (e) { e.onclick = function () { cfg.wall = e.dataset.wp; applyWall(); lsOpenPanel('wall'); }; });
