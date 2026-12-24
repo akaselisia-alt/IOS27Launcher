@@ -1472,6 +1472,21 @@
 @keyframes rise { from { opacity: 0; transform: translate3d(0,-16px,0) scale(.9); } }
 @keyframes grow { from { transform: scaleY(.02); } }
 @media (prefers-reduced-motion: reduce) { .go .lg, .go .sl .fill { animation: none; } }
+/* ---- frosted iOS Control Centre material (matched to a reference screen recording) ---- */
+.dim { background: rgba(0,0,0,.16) !important; -webkit-backdrop-filter: blur(30px) saturate(1.5) brightness(.8) !important; backdrop-filter: blur(30px) saturate(1.5) brightness(.8) !important; }
+.lg { background: rgba(118,118,128,.36) !important; -webkit-backdrop-filter: blur(22px) saturate(1.6) !important; backdrop-filter: blur(22px) saturate(1.6) !important; box-shadow: none !important; }
+.lg::before { opacity: .22 !important; }
+.lg::after { padding: .6px !important; opacity: .55; }
+.c2 { background: rgba(40,40,48,.5) !important; }
+.cb.rot.on .glow { background: #fff !important; }
+.cb.rot.on { color: #ff3b30; }
+.sl .fill { background: rgba(255,255,255,.96) !important; }
+.sl { background: rgba(118,118,128,.34) !important; }
+.topbar { flex: none; width: calc(var(--u) * 4 + var(--g) * 3); display: flex; align-items: center; justify-content: space-between; margin-bottom: -4px; font-size: 13px; font-weight: 600; }
+.topbar .cb { width: 34px; height: 34px; } .topbar .cb svg { width: 16px; height: 16px; }
+.topbar .bat { display: flex; align-items: center; gap: 6px; }
+.topbar .bat i { width: 24px; height: 12px; border-radius: 4px; background: rgba(255,255,255,.3); position: relative; overflow: hidden; display: block; }
+.topbar .bat i b { position: absolute; left: 0; top: 0; bottom: 0; background: #30d158; width: 100%; }
 `;
   function ccB(attr, svg, col, cls, label) { return '<div class="lg cb btn ' + (cls || '') + '" ' + attr + ' role="button" aria-label="' + label + '" style="--c:' + (col || 'var(--blue)') + '"><i class="glow"></i>' + svg + '</div>'; }
   function ccC2(attr, svg, col, label) { return '<div class="c2 btn" ' + attr + ' role="button" aria-label="' + label + '" style="--c:' + col + '"><i class="glow"></i>' + svg + '</div>'; }
@@ -1489,7 +1504,8 @@
     var r2 = '<div class="row4">' + ccB('data-s="lock"', sym(P.lock), '', '', 'Lock') + ccB('data-s="shot"', sym(P.shot), '', '', 'Screenshot') + ccB('data-t="silent"', sym('M18 16v-5a6 6 0 0 0-12 0v5l-2 2h16zM10 21h4M4 4l16 16'), 'var(--orange)', '', 'Silent Mode') + ccB('data-s="location"', sym(IC.loc), '#0a84ff', '', 'Location') + '</div>';
     var r3 = '<div class="row4">' + ccB('data-s="hotspot"', CC_SVG.hot, '#30d158', '', 'Hotspot') + ccB('data-s="nfc"', CC_SVG.nfc, '#5e5ce6', '', 'NFC') + ccB('data-n="assistant"', sym(P.ai), '', '', 'Assistant') + ccB('data-n="notifications"', sym(P.notif), '', '', 'Notifications') + '</div>';
     var r4 = '<div class="row4">' + ccB('data-n="quick"', sym(P.quick), '', '', 'Quick Settings') + ccB('data-s="settings"', sym(P.set), '', '', 'Settings') + ccB('data-s="clock"', sym(P.alarm), '', '', 'Alarm') + ccB('data-s="power"', sym(P.power), '', '', 'Power') + '</div>';
-    return '<div class="grid">' + conn + media + rot + mir + dnd + sB + sV + '</div>' + r1 + r2 + r3 + r4 +
+    var top = '<div class="topbar">' + ccB('data-s="power"', sym(P.power), '', '', 'Power') + '<span class="bat"><span id="ccBat"></span><i><b id="ccBatB"></b></i></span></div>';
+    return top + '<div class="grid">' + conn + media + rot + mir + dnd + sB + sV + '</div>' + r1 + r2 + r3 + r4 +
       '<div class="banner" id="banner"><b>Turn on Full Control</b>Needed for Lock, Screenshot and Power menu. It only performs actions; it never reads your screen.<br><button id="a11y">Open Accessibility settings</button></div><div class="hint">Swipe up or tap empty space to close</div>';
   }
 
@@ -1594,6 +1610,7 @@
   window.addEventListener('resize', ccLayout);
   function ccGo() {
     var w = ccQ('#wrap'); if (!w) return;
+    try { navigator.getBattery && navigator.getBattery().then(function (b) { var p = Math.round(b.level * 100); ccQ('#ccBat').textContent = p + '%'; ccQ('#ccBatB').style.width = p + '%'; ccQ('#ccBatB').style.background = b.charging ? '#30d158' : (p <= 20 ? '#ff453a' : '#fff'); }); } catch (e) {}
     ccQA('.lg').forEach(function (e, i) { e.style.setProperty('--i', i); });
     ccQ('#slB').style.setProperty('--i', 6); ccQ('#slV').style.setProperty('--i', 7);
     w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); w.scrollTop = 0;
