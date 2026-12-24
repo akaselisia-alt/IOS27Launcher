@@ -1488,6 +1488,37 @@
 .topbar .bat { display: flex; align-items: center; gap: 6px; }
 .topbar .bat i { width: 24px; height: 12px; border-radius: 4px; background: rgba(255,255,255,.3); position: relative; overflow: hidden; display: block; }
 .topbar .bat i b { position: absolute; left: 0; top: 0; bottom: 0; background: #30d158; width: 100%; }
+
+/* ---- liquid glass (reference: new Control Centre recordings): clear tiles, bright double rim, inner glow, tall white sliders ---- */
+.dim { background: rgba(0,0,0,.10) !important; -webkit-backdrop-filter: blur(26px) saturate(1.7) brightness(.86) !important; backdrop-filter: blur(26px) saturate(1.7) brightness(.86) !important; }
+.lg { background: linear-gradient(160deg, rgba(255,255,255,.20), rgba(255,255,255,.07) 45%, rgba(255,255,255,.14)) !important; -webkit-backdrop-filter: blur(18px) saturate(1.9) brightness(1.1) !important; backdrop-filter: blur(18px) saturate(1.9) brightness(1.1) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.18), inset 0 0 22px rgba(255,255,255,.10), 0 12px 30px rgba(0,0,0,.16) !important; }
+.lg::before { opacity: .5 !important; }
+.lg::after { padding: 1.3px !important; opacity: .95 !important; }
+.c2 { background: rgba(255,255,255,.12) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 0 12px rgba(255,255,255,.1); }
+.sl { background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,.08)) !important; }
+.sl .fill { background: linear-gradient(180deg, #fff, rgba(255,255,255,.88)) !important; box-shadow: 0 -2px 14px rgba(255,255,255,.55); }
+.btn.on { box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 0 22px color-mix(in srgb, var(--c, #0a84ff) 55%, transparent), 0 12px 30px rgba(0,0,0,.16) !important; }
+.px { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 60px 24px;
+  background: rgba(0,0,0,.22); -webkit-backdrop-filter: blur(34px) saturate(1.6) brightness(.8); backdrop-filter: blur(34px) saturate(1.6) brightness(.8); animation: pxin .28s ease-out; }
+.px.out { opacity: 0; transition: opacity .18s; }
+@keyframes pxin { from { opacity: 0; } }
+.px > * { animation: pxpop .42s var(--spring) backwards; }
+@keyframes pxpop { from { opacity: 0; transform: scale(.78); } }
+.px .pg { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 330px; }
+.px .tl { min-height: 104px; border-radius: 30px; padding: 16px; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; cursor: pointer; }
+.px .tl svg { position: absolute; left: 16px; top: 16px; width: 26px; height: 26px; fill: currentColor; z-index: 2; }
+.px .tl b, .px .tl em { position: relative; z-index: 2; display: block; font-style: normal; }
+.px .tl b { font-size: 15px; font-weight: 600; } .px .tl em { font-size: 12px; color: var(--sub); } .px .tl.on em { color: rgba(255,255,255,.9); }
+.px .rw { width: 100%; max-width: 330px; height: 58px; border-radius: 29px; display: flex; align-items: center; gap: 12px; padding: 0 18px; cursor: pointer; font-weight: 600; }
+.px .rw svg { width: 22px; height: 22px; fill: currentColor; position: relative; z-index: 2; } .px .rw span { position: relative; z-index: 2; }
+.px .big { width: 100%; max-width: 330px; border-radius: 36px; padding: 22px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.px .big > * { position: relative; z-index: 2; }
+.px .art { width: 190px; height: 190px; border-radius: 26px; display: grid; place-items: center; background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
+.px .art svg { width: 84px; height: 84px; fill: #fff; }
+.px .scr { width: 100%; height: 6px; border-radius: 3px; background: rgba(255,255,255,.3); } .px .scr i { display: block; width: 0%; height: 100%; border-radius: 3px; background: #fff; }
+.px .ctl2 { display: flex; gap: 34px; align-items: center; } .px .ctl2 .ctlb { width: 46px; height: 46px; }
+.px .ttl { font-weight: 600; font-size: 17px; } .px .sub2 { font-size: 13px; color: var(--sub); margin-top: -8px; }
 `;
   function ccB(attr, svg, col, cls, label) { return '<div class="lg cb btn ' + (cls || '') + '" ' + attr + ' role="button" aria-label="' + label + '" style="--c:' + (col || 'var(--blue)') + '"><i class="glow"></i>' + svg + '</div>'; }
   function ccC2(attr, svg, col, label) { return '<div class="c2 btn" ' + attr + ' role="button" aria-label="' + label + '" style="--c:' + col + '"><i class="glow"></i>' + svg + '</div>'; }
@@ -1561,6 +1592,37 @@
     ccQA('.btn, .ctlb, .c2').forEach(function (el) {
       el.addEventListener('pointerdown', function () { el.classList.add('p'); });
       ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { el.addEventListener(ev, function () { el.classList.remove('p'); }); });
+    });
+
+    /* long-press panels (reference: new Control Centre recordings): connectivity, now playing, focus */
+    function ccPanel(html) {
+      var old = ccQ('.px'); if (old) old.remove();
+      var px = document.createElement('div'); px.className = 'px'; px.innerHTML = html; ccShadow.appendChild(px);
+      px.addEventListener('click', function (e) { if (e.target === px) { px.classList.add('out'); setTimeout(function () { px.remove(); }, 180); } });
+      ccPaint(); return px;
+    }
+    var TL = function (attr, svg, col, t, sub) { return '<div class="lg btn tl" ' + attr + ' role="button" aria-label="' + t + '" style="--c:' + col + '"><i class="glow"></i>' + svg + '<b>' + t + '</b><em>' + sub + '</em></div>'; };
+    var RW = function (attr, svg, col, t) { return '<div class="lg btn rw" ' + attr + ' role="button" aria-label="' + t + '" style="--c:' + col + '"><i class="glow"></i>' + svg + '<span>' + t + '</span></div>'; };
+    function ccHold(el, fn) {
+      var t = 0, x = 0, y = 0, held = false;
+      el.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('.sl')) return; x = e.clientX; y = e.clientY; held = false; clearTimeout(t); t = setTimeout(function () { held = true; ccHaptic(18); fn(); }, 420); });
+      el.addEventListener('pointermove', function (e) { if (Math.abs(e.clientX - x) + Math.abs(e.clientY - y) > 10) clearTimeout(t); });
+      ['pointerup', 'pointercancel'].forEach(function (ev) { el.addEventListener(ev, function () { clearTimeout(t); }); });
+      el.addEventListener('click', function (e) { if (held) { e.stopPropagation(); e.preventDefault(); held = false; } }, true);
+    }
+    var CS = CC_SVG;
+    ccHold(ccQ('.conn'), function () {
+      ccPanel('<div class="pg">' + TL('data-c="wifi"', CS.wifi, '#0a84ff', 'Wi-Fi', 'Settings') + TL('data-c="data"', CS.data, '#30d158', 'Mobile Data', 'Settings') + TL('data-c="bt"', CS.bt, '#0a84ff', 'Bluetooth', 'Settings') + TL('data-c="air"', CS.air, '#ff9f0a', 'Airplane Mode', 'Settings') + '</div>' +
+        RW('data-s="hotspot"', CS.hot, '#30d158', 'Hotspot') + RW('data-s="nfc"', CS.nfc, '#5e5ce6', 'NFC') + RW('data-s="location"', '<svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg>', '#0a84ff', 'Location'));
+    });
+    ccHold(ccQ('.media'), function () {
+      var tt = (ccQ('#mTitle') || {}).textContent || 'Not Playing';
+      ccPanel('<div class="lg big"><div class="art"><svg viewBox="0 0 24 24"><path d="M12 3v10.600A4 4 0 1014 17V7h4V3z"/></svg></div><div class="ttl">' + tt + '</div><div class="sub2">Media</div><div class="scr"><i></i></div>' +
+        '<div class="ctl2"><div class="ctlb" data-m="prev" role="button" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.500 12L18 6v12z"/></svg></div><div class="ctlb" data-m="play" role="button" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div><div class="ctlb" data-m="next" role="button" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18V6l8.500 6z"/></svg></div></div></div>');
+    });
+    ccHold(ccQ('.dnd'), function () {
+      var moon = '<svg viewBox="0 0 24 24"><path d="M12.700 2.200A10 10 0 1021.800 14 8 8 0 0112.700 2.200z"/></svg>';
+      ccPanel(RW('data-t="dnd"', moon, '#bf5af2', 'Do Not Disturb') + '<div class="sub2" style="text-align:center">Tap to turn on or off</div>');
     });
     ccQA('.sl').forEach(function (sl) {
       var k = sl.getAttribute('data-k'), id = null, last = 0;
