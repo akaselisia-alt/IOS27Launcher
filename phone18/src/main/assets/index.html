@@ -631,6 +631,7 @@
 <script src="messages-ui.js"></script>
 <script src="camera-ui.js"></script>
 <script src="glass-ui.js"></script>
+<script src="lock-glass.js"></script>
 <script src="kb-dict.js"></script>
 <script src="ios-keyboard.js"></script>
 <script>
@@ -1876,11 +1877,13 @@
     el.style.fontFamily = fam;
     el.style.fontWeight = st === 'round' ? '800' : st === 'serif' ? '300' : st === 'bold' ? '700' : st === 'wide' ? '800' : '200';
     if (st === 'stack') {
+      el.dataset.col = lsCfg.color;
       el.innerHTML = '<span class="g">' + parts[0] + '</span><span class="g">' + (parts[1] || '') + '</span>';
       el.style.fontSize = Math.round(H * .15 * k) + 'px'; el.style.lineHeight = '.9'; el.style.transform = 'none';
       return;
     }
-    el.innerHTML = '<span class="g">' + t + '</span>';
+    el.dataset.col = lsCfg.color;
+    el.innerHTML = '<span class="g">' + (st === 'tall' ? t.replace(':', '<i class="cl"><b></b><b></b></i>') : t) + '</span>';
     var g = el.firstChild;
     el.style.lineHeight = '.82';
     var fs = Math.round(H * (st === 'tall' ? .52 : st === 'bold' ? .115 : st === 'wide' ? .2 : .2) * k);
