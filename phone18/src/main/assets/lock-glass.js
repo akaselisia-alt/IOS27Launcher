@@ -31,6 +31,15 @@
     '@keyframes lgBloom{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(2.6)}}' +
     'html body #ls #lsBar{display:block;position:absolute;z-index:3;left:50%;bottom:9px;width:136px;height:5px;margin-left:-68px;border-radius:3px;background:#fff;box-shadow:0 0 10px rgba(255,255,255,.65),0 0 24px rgba(255,255,255,.3);transition:width .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s,margin-left .3s}' +
     'body.dragging #ls #lsBar{width:170px;margin-left:-85px;box-shadow:0 0 16px rgba(255,255,255,.95),0 0 40px rgba(255,255,255,.5)}' +
+    '#lgNotes{position:absolute;z-index:3;left:14px;right:14px;bottom:118px}' +
+    '#lgNotes .nh{display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:600;margin:0 4px 8px;text-shadow:0 0 10px rgba(255,255,255,.3)}' +
+    '#lgNotes .nh i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}' +
+    '#lgNotes .nc{display:flex;gap:10px;padding:11px 12px;border-radius:22px;margin-bottom:6px;background:linear-gradient(155deg,rgba(255,255,255,.22),rgba(255,255,255,.06) 50%,rgba(255,255,255,.14));-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 .5px rgba(255,255,255,.25),0 8px 22px rgba(0,0,0,.25);animation:lgNin .55s cubic-bezier(.22,1,.36,1) both}' +
+    '@keyframes lgNin{from{opacity:0;transform:translateY(26px) scale(.96)}}' +
+    '#lgNotes .ic{width:34px;height:34px;flex:none;border-radius:8px;overflow:hidden;display:grid;place-items:center;background:rgba(255,255,255,.2);font-weight:700}#lgNotes .ic img{width:100%;height:100%;object-fit:cover}' +
+    '#lgNotes .bd{flex:1;min-width:0}#lgNotes .tp{display:flex;justify-content:space-between;gap:8px;font-size:14px}#lgNotes .tp b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lgNotes .tp span{font-size:11px;opacity:.65;flex:none}' +
+    '#lgNotes .tx{font-size:13px;line-height:1.25;opacity:.88;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}' +
+    '#lgDnd{position:absolute;z-index:3;left:50%;bottom:58px;transform:translateX(-50%);display:none;align-items:center;gap:5px;font-size:11px;font-weight:600;opacity:.85}#lgDnd svg{width:12px;height:12px;fill:#fff}' +
     '#ls.wake #lgFront{animation:lgRise 1s cubic-bezier(.2,.8,.25,1),lgDrift 46s ease-in-out 1s infinite alternate}' +
     '@keyframes lgRise{from{transform:translate3d(0,46px,0);opacity:.2}to{transform:none;opacity:1}}' +
     '#ls.wake #lsTop{animation:lgFade 1s ease-out}@keyframes lgFade{from{opacity:0;filter:blur(8px)}to{opacity:1}}';
@@ -82,6 +91,35 @@
   window.addEventListener('resize', function () { last = ''; build(); });
   new MutationObserver(function () { if (ls.classList.contains('show')) build(); }).observe(ls, { attributes: true, attributeFilter: ['class'] });
   build();
+
+  // notifications on the lock screen (reference recording): "Notification Center" header with a clear button, glass cards, DND label
+  var A = window.Android;
+  var notes = document.createElement('div'); notes.id = 'lgNotes'; ls.appendChild(notes);
+  var dnd = document.createElement('div'); dnd.id = 'lgDnd'; dnd.innerHTML = '<svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>Do Not Disturb'; ls.appendChild(dnd);
+  function ago(t) { var m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? 'now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.floor(m / 60) + 'h ago' : Math.floor(m / 1440) + 'd ago'; }
+  function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function paintNotes() {
+    var list = [], st = {};
+    if (A) { try { if (A.notifAccess()) list = JSON.parse(A.notifs()); } catch (e) {} try { st = JSON.parse(A.getStates()); } catch (e) {} }
+    dnd.style.display = st.dnd ? 'flex' : 'none';
+    notes.innerHTML = '';
+    if (!list.length) { notes.style.display = 'none'; return; }
+    notes.style.display = 'block';
+    var hd = document.createElement('div'); hd.className = 'nh'; hd.innerHTML = '<span>Notification Center</span><i title="Clear all">\u2715</i>';
+    hd.querySelector('i').onclick = function (e) { e.stopPropagation(); try { A.notifClearAll(); } catch (x) {} paintNotes(); };
+    notes.appendChild(hd);
+    list.slice(0, 3).forEach(function (n, i) {
+      var c = document.createElement('div'); c.className = 'nc'; c.style.animationDelay = (i * 70) + 'ms';
+      var ic = document.createElement('div'); ic.className = 'ic'; c.appendChild(ic);
+      try { var src = A.getIcon(n.pkg); if (src) { var im = new Image(); im.src = src; ic.appendChild(im); } else ic.textContent = String(n.app || '?').charAt(0); } catch (e) { ic.textContent = String(n.app || '?').charAt(0); }
+      var bd = document.createElement('div'); bd.className = 'bd'; bd.innerHTML = '<div class="tp"><b>' + esc(n.title || n.app) + '</b><span>' + ago(n.time) + '</span></div><div class="tx">' + esc(n.text || '') + '</div>';
+      c.appendChild(bd); notes.appendChild(c);
+    });
+  }
+  ['touchstart', 'touchmove', 'touchend'].forEach(function (ev) { notes.addEventListener(ev, function (e) { if (e.target.closest('i')) e.stopPropagation(); }, { passive: true }); });
+  setInterval(function () { if (ls.classList.contains('show')) paintNotes(); }, 4000);
+  new MutationObserver(function () { if (ls.classList.contains('show')) paintNotes(); }).observe(ls, { attributes: true, attributeFilter: ['class'] });
+  paintNotes();
 
   // button feedback: press glow, then a bloom burst on release (the torch keeps its glow while on)
   ['lsTorch', 'lsCam'].forEach(function (id) {

@@ -213,10 +213,10 @@
   #ls.leaving { transform: translate3d(0,-7%,0) scale(1.03); opacity: 0; }
   /* Home screen is blurred and slightly zoomed while locked, then sharpens as you unlock */
   #clock, #pages, #dots, #dock { transition: transform .42s cubic-bezier(.2,.8,.25,1), opacity .36s ease-out; }
-  body.locked #pages, body.locked #dots, body.locked #dock { transform: scale(calc(.94 + .06 * var(--p, 0))); opacity: calc(.0 + 1 * var(--p, 0)); }
-  body.locked #clock { transform: scale(calc(.94 + .06 * var(--p, 0))); opacity: calc(1 * var(--p, 0)); }
-  body.unlocking #pages, body.unlocking #dots, body.unlocking #dock { transform: none; opacity: 1; }
-  body.unlocking #clock { transform: none; opacity: 1; }
+  body.locked #pages, body.locked #dots, body.locked #dock { transform: scale(calc(1.9 - .9 * var(--p, 0))); opacity: calc(1 * var(--p, 0)); filter: blur(calc((1 - var(--p, 0)) * 9px)); }
+  body.locked #clock { transform: scale(calc(1.9 - .9 * var(--p, 0))); opacity: calc(1 * var(--p, 0)); filter: blur(calc((1 - var(--p, 0)) * 9px)); }
+  body.unlocking #pages, body.unlocking #dots, body.unlocking #dock { transform: none; opacity: 1; filter: none; transition: transform .62s cubic-bezier(.2,.85,.25,1), opacity .4s ease-out, filter .5s ease-out; }
+  body.unlocking #clock { transform: none; opacity: 1; filter: none; transition: transform .62s cubic-bezier(.2,.85,.25,1), opacity .4s ease-out, filter .5s ease-out; }
   body.dragging #clock, body.dragging #pages, body.dragging #dots, body.dragging #dock { transition: none; }
   #lsWall { position: absolute; inset: 0; background-size: cover; background-position: center; }
   #lsTop { position: absolute; top: 8%; left: 0; right: 0; text-align: center; filter: drop-shadow(0 2px 14px rgba(0,0,0,.25)); }
@@ -429,11 +429,12 @@
   body.exact #ls.wake #lsBtns .gl:first-child { animation: lgWake .8s .16s cubic-bezier(.32,.72,0,1) both; }
   body.exact #ls.wake #lsBtns .gl:last-child { animation: lgWake .8s .22s cubic-bezier(.32,.72,0,1) both; }
   body.exact .sheet { transition-timing-function: var(--ease); }
-  body.exact .sheet.zoom { transform: scale(.13); border-radius: 38px; overflow: hidden; transition: transform .46s var(--ease), border-radius .46s var(--ease), opacity .16s linear; will-change: transform; }
-  body.exact .sheet.zoom.in { transform: none; border-radius: 0; opacity: 1; }
-  body.exact .sheet.zoom:not(.in) { transition: transform .42s var(--ease), border-radius .42s var(--ease), opacity .14s linear .24s; }
+  /* iOS 26 app open/close (reference recording): the window grows out of its icon and shrinks back into it */
+  html body .sheet.zoom { transform: translate3d(var(--zx, 0px), var(--zy, 0px), 0) scale(var(--zs, .16)); transform-origin: 50% 50%; border-radius: 56px; overflow: hidden; transition: transform .6s cubic-bezier(.3,.75,.25,1), border-radius .6s cubic-bezier(.3,.75,.25,1), opacity .22s linear; will-change: transform, opacity; }
+  html body .sheet.zoom.in { transform: none; border-radius: 0; opacity: 1; }
+  html body .sheet.zoom:not(.in) { transition: transform .46s cubic-bezier(.32,.72,0,1), border-radius .46s cubic-bezier(.32,.72,0,1), opacity .18s linear .28s; }
   body.exact #pages, body.exact #dock, body.exact #dots, body.exact #clock { transition: transform .46s var(--ease), opacity .3s ease-out; }
-  body.exact.zoomopen #pages, body.exact.zoomopen #dock, body.exact.zoomopen #dots { transform: scale(1.1); opacity: 0; }
+  body.zoomopen #pages, body.zoomopen #dock, body.zoomopen #dots { transition: transform .5s cubic-bezier(.22,1,.36,1), opacity .3s ease-out; transform: scale(1.12); opacity: 0; }
   /* unlock: the lock screen slides straight up with your finger; the home screen settles from a zoomed-in state */
   body.exact #ls { transition: transform .52s var(--ease), opacity .3s linear; }
   body.exact #ls.leaving { transform: translate3d(0,-100%,0); opacity: 1; filter: none; }
@@ -816,7 +817,7 @@
     iconInto(ico, app);
     el.setAttribute('role', 'button'); el.setAttribute('aria-label', lbl.textContent); el.tabIndex = 0;
     el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); launchApp(app); } });
-    el.addEventListener('click', function () { try { var r0 = ico.getBoundingClientRect(); lastTap = { x: r0.left + r0.width / 2, y: r0.top + r0.height / 2, t: Date.now() }; } catch (e) {} launchApp(app); });
+    el.addEventListener('click', function () { try { var r0 = ico.getBoundingClientRect(); lastTap = { x: r0.left + r0.width / 2, y: r0.top + r0.height / 2, w: r0.width, t: Date.now() }; } catch (e) {} launchApp(app); });
     return el;
   }
   function launchApp(app) {
@@ -1214,7 +1215,12 @@
   var lastTap = null;
   /* Exact iOS: an app opens by zooming out of its icon and closes back into it */
   function show(el) {
-    if (exactOn() && lastTap && Date.now() - lastTap.t < 900 && el !== cc && el !== rc) { el.style.transformOrigin = lastTap.x + 'px ' + lastTap.y + 'px'; el.classList.add('zoom'); } else el.classList.remove('zoom');
+    if (lastTap && Date.now() - lastTap.t < 900 && el !== cc && el !== rc && el !== nc) {
+      var Wd = window.innerWidth, Hd = window.innerHeight;
+      el.style.setProperty('--zx', (lastTap.x - Wd / 2) + 'px'); el.style.setProperty('--zy', (lastTap.y - Hd / 2) + 'px');
+      el.style.setProperty('--zs', Math.max(.08, Math.min(.3, (lastTap.w || 60) / Wd)).toFixed(3));
+      el.classList.add('zoom');
+    } else el.classList.remove('zoom');
     document.body.classList.toggle('zoomopen', el.classList.contains('zoom'));
     document.body.classList.toggle('ccopen', el === cc);
     el.classList.add('show'); void el.offsetWidth; el.classList.add('in'); document.body.classList.add('sheetOpen'); wallVideo(false); setTimeout(updateBar, 120); setTimeout(updateBar, 520); holdPage(); }
