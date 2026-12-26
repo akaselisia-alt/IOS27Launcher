@@ -15,7 +15,7 @@
     'html body #ls #lsTop{z-index:1;top:5.5%}' +
     'html body #ls #lsDate{margin:0 0 6px;font-size:15px;font-weight:700;letter-spacing:.2px;text-shadow:0 0 12px rgba(255,255,255,.35)}' +
     'html body #ls #lsTime{margin-top:2px!important}' +
-    '#ls #lsTime[data-col=glass] .g{background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.04) 70%)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-stroke:1.5px rgba(255,255,255,.82)!important;filter:drop-shadow(0 0 9px rgba(255,255,255,.38)) drop-shadow(0 2px 1px rgba(255,255,255,.18))!important}' +
+    '#ls #lsTime[data-col=glass] .g{background:linear-gradient(180deg,rgba(255,255,255,var(--gf,.26)),rgba(255,255,255,calc(var(--gf,.26) * .15)) 70%)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-stroke:var(--gs,1.5px) rgba(255,255,255,.82)!important;filter:drop-shadow(0 0 9px rgba(255,255,255,var(--gg,.38))) drop-shadow(0 2px 1px rgba(255,255,255,calc(var(--gg,.38) * .5)))!important}' +
     '#ls #lsTime .cl{display:inline-flex;flex-direction:column;justify-content:center;gap:.2em;margin:0 .03em;vertical-align:middle;height:.82em}' +
     '#ls #lsTime .cl b{display:block;width:.14em;height:.075em;border-radius:50%;border:1.5px solid rgba(255,255,255,.82);background:rgba(255,255,255,.1);box-shadow:0 0 8px rgba(255,255,255,.4)}' +
     'html body #ls #lsW{z-index:3}' +

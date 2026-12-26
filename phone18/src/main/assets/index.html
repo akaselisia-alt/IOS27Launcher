@@ -369,6 +369,7 @@
   #lsPanel .ch span.on { background: rgba(255,255,255,.88); color: #111; font-weight: 600; }
   #ls.edit #lsTime { pointer-events: auto; touch-action: none; outline: 1.5px dashed rgba(255,255,255,.75); outline-offset: 8px; border-radius: 6px; }
   #ls.edit #lsTop { pointer-events: none; } #ls.edit.grid #lsWall::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(255,255,255,.16) 1px, transparent 1px) 0 0/16px 16px, linear-gradient(90deg, rgba(255,255,255,.16) 1px, transparent 1px) 0 0/16px 16px; }
+  #lsPanel .gcl { display: flex; justify-content: space-between; font-size: 12px; opacity: .8; margin-top: 6px; }
   #lsPanel.min > :not(.gh):not(.tabs) { display: none; }
   #lsPanel .sw3 { display: inline-block; width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); margin-right: 9px; }
   #lsPanel .sw3.on { border-color: #fff; transform: scale(1.12); }
@@ -1878,7 +1879,7 @@
   window.onWake = function () { if (cfg.lockscreen) showLock(); };
 
   /* ---------- iOS 26 lock screen: customisable clock + bottom widgets ---------- */
-  var LS_DEF = { x: 0, y: 0, op: 100, h24: false, lzp: false, style: 'tall', color: 'glass', size: 100, date: true, w: ['battery', 'weather', 'date'], sub: 'hello', subOn: false, rw: 'battery' };
+  var LS_DEF = { gh: 100, gw: 100, gs: 15, gf: 26, gg: 38, x: 0, y: 0, op: 100, h24: false, lzp: false, style: 'tall', color: 'glass', size: 100, date: true, w: ['battery', 'weather', 'date'], sub: 'hello', subOn: false, rw: 'battery' };
   var LS_COL = { glass: ['rgba(255,236,250,.66)', 'rgba(255,212,240,.30)', 'rgba(255,255,255,.72)'], pink: ['#ffd0ea', 'rgba(255,111,177,.35)', '#ff8cc6'], cyan: ['#c9f6ff', 'rgba(90,200,250,.35)', '#7fdcff'], amber: ['#ffe2a8', 'rgba(255,170,40,.35)', '#ffc15a'], mint: ['#d4ffe6', 'rgba(70,220,150,.3)', '#8ff0bd'], lav: ['#e6dcff', 'rgba(150,120,255,.35)', '#b8a2ff'], solid: ['#ffffff', '#ffffff', '#ffffff'] };
   var LS_STYLES = [['tall', 'Tall'], ['wide', 'Glass wide'], ['bold', 'Bold'], ['stack', 'Stacked'], ['round', 'Round'], ['serif', 'Serif']];
   var LS_PRESETS = [['iOS 26 fluted', { style: 'tall', color: 'glass', subOn: false, w: [], wall: 'ifmag' }], ['iOS 27 glass', { style: 'wide', color: 'amber', subOn: false, wall: 'isilk' }], ['iOS 27.3 bold + hello', { style: 'bold', color: 'solid', subOn: true, sub: 'hello', rw: 'battery', wall: 'iglow' }], ['Tall glass', { style: 'tall', color: 'glass', subOn: false, wall: 'iflpink' }]];
@@ -1913,10 +1914,12 @@
     el.style.lineHeight = '.82';
     var fs = Math.round(H * (st === 'tall' ? .52 : st === 'bold' ? .115 : st === 'wide' ? .2 : .2) * k);
     el.style.fontSize = fs + 'px'; el.style.transform = 'none'; g.style.transform = 'none';
+    el.style.setProperty('--gs', ((lsCfg.gs == null ? 15 : lsCfg.gs) / 10) + 'px'); el.style.setProperty('--gf', (lsCfg.gf == null ? 26 : lsCfg.gf) / 100); el.style.setProperty('--gg', (lsCfg.gg == null ? 38 : lsCfg.gg) / 100);
     var nat = g.offsetWidth || 1, maxW = W * .86, sx = st === 'tall' ? Math.min(.56, maxW / nat) : st === 'wide' ? Math.min(1, W * .94 / nat) : Math.min(1, maxW / nat);
     el.style.letterSpacing = st === 'bold' ? '-2px' : '0';
-    g.style.transformOrigin = '50% 0'; g.style.transform = 'scale(' + sx + ',1)';
-    el.style.height = Math.round(fs * .84) + 'px';
+    var gwk = st === 'tall' ? (lsCfg.gw == null ? 100 : lsCfg.gw) / 100 : 1, ghk = st === 'tall' ? (lsCfg.gh == null ? 100 : lsCfg.gh) / 100 : 1;
+    g.style.transformOrigin = '50% 0'; g.style.transform = 'scale(' + (sx * gwk) + ',' + ghk + ')';
+    el.style.height = Math.round(fs * .84 * ghk) + 'px';
   }
   function lsBuildW(k) {
     var d = new Date();
@@ -2015,6 +2018,11 @@
       h += '<h4>Style</h4><div class="ch">' + LS_STYLES.map(function (s) { return '<span data-st="' + s[0] + '" class="' + (lsCfg.style === s[0] ? 'on' : '') + '">' + s[1] + '</span>'; }).join('') + '</div>';
       h += '<h4>Colour</h4><div>' + Object.keys(LS_COL).map(function (c) { var cs = LS_COL[c]; return '<span class="sw3' + (lsCfg.color === c ? ' on' : '') + '" data-col="' + c + '" style="background:' + (c === 'glass' ? 'linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.2))' : cs[2]) + '"></span>'; }).join('') + '</div>';
       h += '<h4 style="margin-top:12px">Size</h4><input type="range" id="lsSz" min="50" max="160" value="' + (lsCfg.size || 100) + '"><h4>Opacity</h4><input type="range" id="lsOp" min="20" max="100" value="' + (lsCfg.op == null ? 100 : lsCfg.op) + '">';
+      if (lsCfg.style === 'tall') {
+        h += '<h4>Glass clock</h4>';
+        [['gh', 'Height', 60, 160], ['gw', 'Width', 60, 140], ['gs', 'Outline', 3, 40], ['gf', 'Glass fill', 0, 70], ['gg', 'Glow', 0, 100]].forEach(function (r) { h += '<div class="gcl"><span>' + r[1] + '</span><span id="gcv_' + r[0] + '">' + (lsCfg[r[0]] == null ? LS_DEF[r[0]] : lsCfg[r[0]]) + '</span></div><input type="range" data-gc="' + r[0] + '" min="' + r[2] + '" max="' + r[3] + '" value="' + (lsCfg[r[0]] == null ? LS_DEF[r[0]] : lsCfg[r[0]]) + '">'; });
+        h += '<div class="ch" style="margin-top:8px"><span data-gcr="1">Reset glass clock</span></div>';
+      }
       h += '<h4>Move &amp; resize</h4><div class="ch"><span data-act="undo">Undo</span><span data-act="redo">Redo</span><span data-act="snap" class="' + (lsSnapOn ? 'on' : '') + '">Snap grid</span><span data-act="center">Reset position</span></div><div style="font-size:12px;opacity:.65;margin:-4px 0 10px">Drag the clock to move it. Pinch it with two fingers to resize.</div>';
       h += '<div class="ch"><span data-h24="1" class="' + (lsCfg.h24 ? 'on' : '') + '">24-hour</span><span data-lzp="1" class="' + (lsCfg.lzp ? 'on' : '') + '">Leading zero</span></div>';
       h += '<div class="ch"><span data-date="1" class="' + (lsCfg.date !== false ? 'on' : '') + '">Show date</span><span data-subon="1" class="' + (lsCfg.subOn ? 'on' : '') + '">Message + ring</span></div>';
@@ -2041,6 +2049,8 @@
     [].forEach.call(pn.querySelectorAll('[data-rw]'), function (e) { e.onclick = function () { lsCfg.rw = e.dataset.rw; lsSubPaint(); lsOpenPanel('clock'); }; });
     var si = $('lsSubIn'); if (si) si.oninput = function () { lsCfg.sub = si.value; lsSubPaint(); };
     var sz = $('lsSz'); if (sz) { sz.onpointerdown = function () { lsPush(); }; sz.oninput = function () { lsCfg.size = +sz.value; lsPaintTime(); }; }
+    [].forEach.call(pn.querySelectorAll('[data-gc]'), function (e) { e.oninput = function () { lsCfg[e.dataset.gc] = +e.value; var v = $('gcv_' + e.dataset.gc); if (v) v.textContent = e.value; lsPaintTime(); }; });
+    [].forEach.call(pn.querySelectorAll('[data-gcr]'), function (e) { e.onclick = function () { ['gh', 'gw', 'gs', 'gf', 'gg'].forEach(function (k) { lsCfg[k] = LS_DEF[k]; }); lsPaintTime(); lsOpenPanel('clock'); }; });
     var op = $('lsOp'); if (op) op.oninput = function () { lsCfg.op = +op.value; lsPaintTime(); };
     [].forEach.call(pn.querySelectorAll('[data-act]'), function (e) { e.onclick = function () {
       var a = e.dataset.act;
