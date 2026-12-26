@@ -258,7 +258,7 @@
   /* ---- Phone 18 OS layer: gesture bar, widget stacks, glass picker ---- */
   #hbar { position: fixed; left: 50%; bottom: 6px; width: 38%; height: 5px; margin-left: -19%; border-radius: 3px; background: rgba(255,255,255,.85); z-index: 15; box-shadow: 0 1px 4px rgba(0,0,0,.3); transition: transform .25s var(--spring), opacity .3s; pointer-events: none; }
   #hzone { position: fixed; left: 0; right: 0; bottom: 0; height: 26px; z-index: 16; touch-action: none; }
-  body.locked #hbar, body.locked #hzone { display: none; }
+  body.locked #hbar, body.locked #hzone, body.curtain #hbar, body.curtain #hzone { display: none; }
   body.sheetOpen #hbar { opacity: .9; }
   body.exact #hbar { width: 34.4%; margin-left: -17.2%; height: 5px; bottom: 8px; background: #fff; box-shadow: none; opacity: 1; transition: background .3s linear, opacity .3s; }
   body.exact.lightbg #hbar { background: #000; }
@@ -1819,12 +1819,31 @@
     ls.style.transition = ''; ls.style.transform = ''; ls.style.filter = ''; ls.style.opacity = '';
     ls.classList.add('leaving');                       // lock screen blurs, zooms and fades away
     setTimeout(function () { B.style.setProperty('--p', 0); }, 30);
-    setTimeout(function () { ls.classList.remove('show', 'leaving'); B.classList.remove('unlocking'); locked = false; wallVideo(!B.classList.contains('sheetOpen')); }, exactOn() ? 560 : 440);
+    setTimeout(function () { ls.classList.remove('show', 'leaving'); B.classList.remove('unlocking', 'curtain'); locked = false; wallVideo(!B.classList.contains('sheetOpen')); }, exactOn() ? 560 : 440);
   }
   function doLock() {
     hide(cc);
     showLock();
     if (A) { var s = readStates(); if (s.a11y) setTimeout(function () { A.globalAction('lock'); }, 450); }
+  }
+  /* ---------- Notification Center pull-down (reference recording): the lock screen slides down over the home screen ---------- */
+  var curtainDrag = false;
+  function prepCurtain() {
+    if (locked) return;
+    closeAll(); tick(); try { lsWidgets(); lsPaintTime(); } catch (e) {}
+    ls.classList.remove('leaving', 'wake'); ls.style.opacity = '1'; ls.style.transition = 'none'; ls.style.transform = 'translate3d(0,-100%,0)';
+    B.classList.add('curtain'); ls.classList.add('show'); void ls.offsetWidth;
+    try { lsPaintTime(); } catch (e) {}
+  }
+  function openCurtain() {
+    if (locked) return; if (!ls.classList.contains('show') || !B.classList.contains('curtain')) prepCurtain();
+    ls.style.transition = 'transform .6s cubic-bezier(.2,.85,.25,1)'; ls.style.transform = 'translate3d(0,0,0)';
+    setTimeout(function () { if (B.classList.contains('curtain')) { ls.style.transition = ''; ls.style.transform = ''; } }, 650);
+    curtainDrag = false;
+  }
+  function cancelCurtain() {
+    curtainDrag = false; ls.style.transition = 'transform .4s cubic-bezier(.32,.72,0,1)'; ls.style.transform = 'translate3d(0,-100%,0)';
+    setTimeout(function () { if (!locked && B.classList.contains('curtain') && ls.style.transform.indexOf('-100%') > -1) { ls.classList.remove('show'); B.classList.remove('curtain'); ls.style.transition = ''; ls.style.transform = ''; } }, 430);
   }
   var ly = 0, lt = 0, lsDrag = false;
   ls.addEventListener('touchstart', function (e) { ly = e.touches[0].clientY; lt = Date.now(); lsDrag = true; ls.style.transition = 'none'; B.classList.add('dragging'); }, { passive: true });
@@ -3261,12 +3280,19 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
     fromGrab = e.target.id === 'grab';
     fromDock = !!(e.target.closest && e.target.closest('#dock'));
   }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (locked || !fromGrab || sx > window.innerWidth * 0.55 || !(exactOn() || !A)) return;
+    var dy = e.touches[0].clientY - sy; if (dy < 10 && !curtainDrag) return;
+    if (!curtainDrag) { curtainDrag = true; prepCurtain(); }
+    ls.style.transition = 'none'; ls.style.transform = 'translate3d(0,' + (-window.innerHeight + Math.max(0, Math.min(window.innerHeight, dy * 1.15))) + 'px,0)';
+  }, { passive: true });
   document.addEventListener('touchend', function (e) {
     if (locked) return;
     var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (fromGrab && curtainDrag) { if (dy > 90) openCurtain(); else cancelCurtain(); return; }
     if (fromGrab && dy > 40) {                          // pull down from the top
       if (sx > window.innerWidth * 0.55) openCC();
-      else if (exactOn() || !A) openNC(); else A.openNotifications();
+      else if (exactOn() || !A) openCurtain(); else A.openNotifications();
       return;
     }
     if (isOpen(cc)) { var wr = ccBuilt ? ccQ('#wrap') : null; if (dy < -60 && !ccNoClose && !(wr && wr.scrollHeight > wr.clientHeight + 4)) hide(cc); return; }   // a scrollable sheet scrolls instead of closing

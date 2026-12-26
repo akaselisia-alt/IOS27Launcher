@@ -38,6 +38,7 @@
     '@keyframes lgNin{from{opacity:0;transform:translateY(26px) scale(.96)}}' +
     '#lgNotes .ic{width:34px;height:34px;flex:none;border-radius:8px;overflow:hidden;display:grid;place-items:center;background:rgba(255,255,255,.2);font-weight:700}#lgNotes .ic img{width:100%;height:100%;object-fit:cover}' +
     '#lgNotes .bd{flex:1;min-width:0}#lgNotes .tp{display:flex;justify-content:space-between;gap:8px;font-size:14px}#lgNotes .tp b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lgNotes .tp span{font-size:11px;opacity:.65;flex:none}' +
+    '#lgNotes .em{text-align:center;opacity:.6;font-size:15px;padding:18px 0}' +
     '#lgNotes .tx{font-size:13px;line-height:1.25;opacity:.88;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}' +
     '#lgDnd{position:absolute;z-index:3;left:50%;bottom:58px;transform:translateX(-50%);display:none;align-items:center;gap:5px;font-size:11px;font-weight:600;opacity:.85}#lgDnd svg{width:12px;height:12px;fill:#fff}' +
     '#ls.wake #lgFront{animation:lgRise 1s cubic-bezier(.2,.8,.25,1),lgDrift 46s ease-in-out 1s infinite alternate}' +
@@ -103,11 +104,13 @@
     if (A) { try { if (A.notifAccess()) list = JSON.parse(A.notifs()); } catch (e) {} try { st = JSON.parse(A.getStates()); } catch (e) {} }
     dnd.style.display = st.dnd ? 'flex' : 'none';
     notes.innerHTML = '';
-    if (!list.length) { notes.style.display = 'none'; return; }
+    var cur = document.body.classList.contains('curtain');
+    if (!list.length && !cur) { notes.style.display = 'none'; return; }
     notes.style.display = 'block';
     var hd = document.createElement('div'); hd.className = 'nh'; hd.innerHTML = '<span>Notification Center</span><i title="Clear all">\u2715</i>';
     hd.querySelector('i').onclick = function (e) { e.stopPropagation(); try { A.notifClearAll(); } catch (x) {} paintNotes(); };
     notes.appendChild(hd);
+    if (!list.length) { var em = document.createElement('div'); em.className = 'em'; em.textContent = 'No Notifications'; notes.appendChild(em); }
     list.slice(0, 3).forEach(function (n, i) {
       var c = document.createElement('div'); c.className = 'nc'; c.style.animationDelay = (i * 70) + 'ms';
       var ic = document.createElement('div'); ic.className = 'ic'; c.appendChild(ic);
