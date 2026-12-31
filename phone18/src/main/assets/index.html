@@ -702,7 +702,17 @@
     if (v) { var q = v.play(); if (q && q.catch) q.catch(function () {}); }
   }
   document.addEventListener('visibilitychange', function () { wallVideo(!document.hidden && !document.body.classList.contains('sheetOpen')); });
-  function applyWall() {
+  function lwGet() { try { return localStorage.getItem('p18.lwall') || 'clouds'; } catch (e) { return 'clouds'; } }
+  function lwSet(v) { try { localStorage.setItem('p18.lwall', v); } catch (e) {} applyWall(); }
+  function applyLW() {
+    var lw = lwGet(), l = $('lsWall'), L = $('ls'); L.classList.toggle('lw', lw !== 'clouds');
+    if (lw === 'clouds' || lw === 'same') return;
+    l.innerHTML = '';
+    if (lw === 'photo') { var ph = null; try { ph = localStorage.getItem('p18.lwphoto'); } catch (e) {} if (ph) { l.style.background = SCRIM + ', url("' + ph + '") center/cover'; return; } L.classList.remove('lw'); return; }
+    var p = WALLS[lw]; if (p) l.style.background = SCRIM + ', ' + p.css; else L.classList.remove('lw');
+  }
+  function applyWall() { applyWall0(); try { applyLW(); } catch (e) {} }
+  function applyWall0() {
     var w = $('wall'), l = $('lsWall'), bg;
     w.innerHTML = ''; l.innerHTML = '';
     document.documentElement.style.background = cfg.wall === 'system' ? 'transparent' : '';
@@ -1236,7 +1246,7 @@
       if (!anyShown()) { document.body.classList.remove('sheetOpen'); wallVideo(true); }
       updateBar();
       holdPage();
-      if (el === stg) { stShadow.innerHTML = ''; stack = []; }
+      if (el === stg) { stHost.innerHTML = ''; stFrame = null; }
     }, 300);
   }
   function bgAt(x, y) {
@@ -1311,6 +1321,17 @@
     box.appendChild(p);
   }
   window.onWallpaper = function (data) {
+    if (window._lwPick) {
+      window._lwPick = false;
+      var im2 = new Image();
+      im2.onload = function () {
+        var k = Math.min(1, 900 / Math.max(im2.width, im2.height)), c2 = document.createElement('canvas'); c2.width = Math.round(im2.width * k); c2.height = Math.round(im2.height * k);
+        c2.getContext('2d').drawImage(im2, 0, 0, c2.width, c2.height);
+        try { localStorage.setItem('p18.lwphoto', c2.toDataURL('image/jpeg', .85)); } catch (e) { msg('Photo too large to save'); return; }
+        lwSet('photo'); try { lsOpenPanel('wall'); } catch (e) {}
+      };
+      im2.src = data; return;
+    }
     if (window._wgPick) {
       window._wgPick = false;
       var im = new Image();
@@ -1515,6 +1536,35 @@
 .sl { background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,.08)) !important; }
 .sl .fill { background: linear-gradient(180deg, #fff, rgba(255,255,255,.88)) !important; box-shadow: 0 -2px 14px rgba(255,255,255,.55); }
 .btn.on { box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 0 22px color-mix(in srgb, var(--c, #0a84ff) 55%, transparent), 0 12px 30px rgba(0,0,0,.16) !important; }
+/* ---- new layout + clear liquid glass (replaces the old Control Centre look) ---- */
+.dim { background: rgba(0,0,0,.14) !important; -webkit-backdrop-filter: blur(30px) saturate(1.8) brightness(.78) !important; backdrop-filter: blur(30px) saturate(1.8) brightness(.78) !important; }
+.lg, .c2, .mc { background: linear-gradient(150deg, rgba(255,255,255,.16), rgba(255,255,255,.04) 50%, rgba(255,255,255,.10)) !important; -webkit-backdrop-filter: blur(var(--gt-blur, 14px)) saturate(2) brightness(1.12) !important; backdrop-filter: blur(var(--gt-blur, 14px)) saturate(2) brightness(1.12) !important;
+  box-shadow: inset 0 0 0 1.4px rgba(255,255,255,.38), inset 0 2px 3px rgba(255,255,255,.5), inset 0 -2px 4px rgba(255,255,255,.22), inset 0 0 26px rgba(255,255,255,.08), 0 10px 28px rgba(0,0,0,.14) !important; }
+.lg::after { padding: 1.6px !important; opacity: 1 !important; }
+.conn { background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; overflow: visible; padding: 0 !important; gap: calc(var(--g)) !important; }
+.conn::before, .conn::after { display: none !important; }
+.conn .c2 { width: 100%; height: 100%; }
+.conn .c2:nth-child(3) { grid-column: 1; grid-row: 2; }
+.c2.on, .mc.on { color: #fff; } .c2.on { background: var(--c) !important; }
+.mini { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: calc(var(--u) * .07); padding: calc(var(--u) * .02); }
+.mc { position: relative; overflow: hidden; border-radius: 50%; display: grid; place-items: center; cursor: pointer; }
+.mc svg { width: 52%; height: 52%; position: relative; z-index: 2; fill: currentColor; stroke: none; }
+.mc.on .glow { opacity: 1; }
+.media { padding: calc(var(--u) * .18) !important; gap: 4px; }
+.media .mh { display: flex; justify-content: space-between; align-items: flex-start; }
+.media .art { width: calc(var(--u) * .62); height: calc(var(--u) * .62); border-radius: calc(var(--u) * .14); background: rgba(255,255,255,.14); display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
+.media .art svg { width: 50%; fill: rgba(255,255,255,.8); }
+.media .ap { width: calc(var(--u) * .5); height: calc(var(--u) * .5); border-radius: 50%; background: rgba(255,255,255,.2); display: grid; place-items: center; cursor: pointer; }
+.media .ap svg { width: 52%; height: 52%; }
+.media .t { text-align: center; }
+.cb.rot, .cb.sil { color: #fff; } .cb.rot.on, .cb.sil.on { background: #fff !important; color: #ff3b30; } .cb.sil.on .glow { background: #fff !important; }
+.dnd { gap: calc(var(--u) * .14) !important; }
+.dnd .mo { width: calc(var(--u) * .5); height: calc(var(--u) * .5); border-radius: 50%; background: rgba(255,255,255,.22); display: grid; place-items: center; position: relative; z-index: 2; flex: none; }
+.dnd .mo svg { width: 55%; height: 55%; }
+.dnd .chev { width: calc(var(--u) * .2) !important; height: calc(var(--u) * .2) !important; margin-left: auto; fill: none !important; opacity: .8; }
+.sl { background: rgba(20,20,26,.30) !important; }
+.sl .fill { background: #fff !important; box-shadow: none !important; }
+.topbar .car { opacity: .95; }
 .px { position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 60px 24px;
   background: rgba(0,0,0,.22); -webkit-backdrop-filter: blur(34px) saturate(1.6) brightness(.8); backdrop-filter: blur(34px) saturate(1.6) brightness(.8); animation: pxin .28s ease-out; }
 .px.out { opacity: 0; transition: opacity .18s; }
@@ -1541,19 +1591,21 @@
   function ccHtml() {
     var st = CC_SVG.st, P = CC_P;
     var sym = function (d) { return '<svg viewBox="0 0 24 24" class="stk"><path d="' + d + '"/></svg>'; };
-    var conn = '<div class="lg conn" id="conn">' + ccC2('data-c="air"', CC_SVG.air, '#ff9f0a', 'Airplane Mode') + ccC2('data-c="data"', CC_SVG.data, '#30d158', 'Cellular Data') + ccC2('data-c="wifi"', CC_SVG.wifi, '#0a84ff', 'Wi-Fi') + ccC2('data-c="bt"', CC_SVG.bt, '#0a84ff', 'Bluetooth') + '</div>';
-    var media = '<div class="lg media"><div><div class="t" id="mTitle">Not Playing</div><div class="s">Media</div></div><div class="ctl"><div class="ctlb" data-m="prev" role="button" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12L18 6v12z"/></svg></div><div class="ctlb big" data-m="play" role="button" aria-label="Play or pause"><svg viewBox="0 0 24 24" id="mIcon"><path d="M8 5v14l11-7z"/></svg></div><div class="ctlb" data-m="next" role="button" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18V6l8.5 6z"/></svg></div></div></div>';
+    var mini = function (attr, svg, col, label) { return '<div class="mc btn" ' + attr + ' role="button" aria-label="' + label + '" style="--c:' + col + '"><i class="glow"></i>' + svg + '</div>'; };
+    var conn = '<div class="lg conn" id="conn">' + ccC2('data-c="air"', CC_SVG.air, '#ff9f0a', 'Airplane Mode') + ccC2('data-c="hotspot"', CC_SVG.hot, '#0a84ff', 'Hotspot') + ccC2('data-c="wifi"', CC_SVG.wifi, '#0a84ff', 'Wi-Fi') +
+      '<div class="mini">' + mini('data-c="data"', CC_SVG.data, '#30d158', 'Cellular Data') + mini('data-c="bt"', CC_SVG.bt, '#0a84ff', 'Bluetooth') + mini('data-s="nfc"', CC_SVG.nfc, '#5e5ce6', 'NFC') + mini('data-s="location"', sym(IC.loc), '#0a84ff', 'Location') + '</div></div>';
+    var media = '<div class="lg media"><div class="mh"><div class="art"><svg viewBox="0 0 24 24"><path d="M12 3v10.600A4 4 0 1014 17V7h4V3z"/></svg></div><div class="ap" data-x="airplay" role="button" aria-label="AirPlay"><svg viewBox="0 0 24 24" class="stk"><path d="M6 17H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v9a2 2 0 01-2 2h-1M12 15l5 6H7z"/></svg></div></div><div><div class="t" id="mTitle">Not Playing</div></div><div class="ctl"><div class="ctlb" data-m="prev" role="button" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12L18 6v12z"/></svg></div><div class="ctlb big" data-m="play" role="button" aria-label="Play or pause"><svg viewBox="0 0 24 24" id="mIcon"><path d="M8 5v14l11-7z"/></svg></div><div class="ctlb" data-m="next" role="button" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18V6l8.5 6z"/></svg></div></div></div>';
     var rot = ccB('data-t="rotate"', sym(P.rot), 'var(--red)', 'rot', 'Orientation Lock');
-    var mir = ccB('data-s="recents"', sym(P.mirror), '#0a84ff', 'mir', 'Recent Apps');
-    var dnd = '<div class="lg dnd btn" data-t="dnd" role="button" aria-label="Focus" style="--c:var(--purple)"><i class="glow"></i><svg viewBox="0 0 24 24"><path d="M12.7 2.2A10 10 0 1021.8 14 8 8 0 0112.7 2.2z"/></svg><span class="ft"><b>Focus</b><em id="dndS"></em></span></div>';
+    var mir = ccB('data-s="recents"', sym(P.mirror), '#0a84ff', 'mir', 'Screen Mirroring');
+    var dnd = '<div class="lg dnd btn" data-t="dnd" role="button" aria-label="Focus" style="--c:var(--purple)"><i class="glow"></i><span class="mo"><svg viewBox="0 0 24 24"><path d="M12.7 2.2A10 10 0 1021.8 14 8 8 0 0112.7 2.2z"/></svg></span><span class="ft"><b>Focus</b><em id="dndS"></em></span><svg class="chev" viewBox="0 0 24 24"><path d="M8 10l4-4 4 4M8 14l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
     var sB = '<div class="lg sl slB" id="slB" data-k="brightness" role="slider" aria-label="Brightness"><div class="fill"></div><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 100 10 5 5 0 000-10zM11 1h2v3h-2zM11 20h2v3h-2zM1 11h3v2H1zM20 11h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zM16.3 17.7l1.4-1.4 2.1 2.1-1.4 1.4zM17.7 6.3l2.1-2.1 1.4 1.4-2.1 2.1zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1z"/></svg></div></div>';
     var sV = '<div class="lg sl slV" id="slV" data-k="volume" role="slider" aria-label="Volume"><div class="fill"></div><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0014 8v8a4.5 4.5 0 002.5-4zM14 3.2v2.1a7 7 0 010 13.4v2.1a9 9 0 000-17.6z"/></svg></div></div>';
-    var r1 = '<div class="row4">' + ccB('data-t="torch"', sym(P.torch), 'var(--yellow)', 'flash', 'Flashlight') + ccB('data-s="clock"', sym(P.timer), '', '', 'Timer') + ccB('data-s="calc"', sym(P.calc), '', '', 'Calculator') + ccB('data-s="camera"', sym(P.cam), '', '', 'Camera') + '</div>';
-    var r2 = '<div class="row4">' + ccB('data-s="lock"', sym(P.lock), '', '', 'Lock') + ccB('data-s="shot"', sym(P.shot), '', '', 'Screenshot') + ccB('data-t="silent"', sym('M18 16v-5a6 6 0 0 0-12 0v5l-2 2h16zM10 21h4M4 4l16 16'), 'var(--orange)', '', 'Silent Mode') + ccB('data-s="location"', sym(IC.loc), '#0a84ff', '', 'Location') + '</div>';
-    var r3 = '<div class="row4">' + ccB('data-s="hotspot"', CC_SVG.hot, '#30d158', '', 'Hotspot') + ccB('data-s="nfc"', CC_SVG.nfc, '#5e5ce6', '', 'NFC') + ccB('data-n="assistant"', sym(P.ai), '', '', 'Assistant') + ccB('data-n="notifications"', sym(P.notif), '', '', 'Notifications') + '</div>';
-    var r4 = '<div class="row4">' + ccB('data-n="quick"', sym(P.quick), '', '', 'Quick Settings') + ccB('data-s="settings"', sym(P.set), '', '', 'Settings') + ccB('data-s="clock"', sym(P.alarm), '', '', 'Alarm') + ccB('data-s="power"', sym(P.power), '', '', 'Power') + '</div>';
-    var top = '<div class="topbar">' + ccB('data-s="power"', sym(P.power), '', '', 'Power') + '<span class="bat"><span id="ccBat"></span><i><b id="ccBatB"></b></i></span></div>';
-    return top + '<div class="grid">' + conn + media + rot + mir + dnd + sB + sV + '</div>' + r1 + r2 + r3 + r4 +
+    var row = function () { return '<div class="row4">' + Array.prototype.join.call(arguments, '') + '</div>'; };
+    var r1 = row(ccB('data-t="torch"', sym(P.torch), 'var(--yellow)', 'flash', 'Flashlight'), ccB('data-s="saver"', sym('M5 8h12a2 2 0 012 2v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4a2 2 0 012-2zM21 11v2M8 12h4'), '#ffd60a', '', 'Low Power Mode'), ccB('data-t="silent"', sym('M18 16v-5a6 6 0 0 0-12 0v5l-2 2h16zM10 21h4M4 4l16 16'), 'var(--red)', 'sil', 'Silent Mode'), ccB('data-x="record"', '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2"/></svg>', '#30d158', '', 'Screen Recording'));
+    var r2 = row(ccB('data-s="calc"', sym(P.calc), '', '', 'Calculator'), ccB('data-s="clock"', sym(P.alarm), '', '', 'Alarm'), ccB('data-s="clock"', sym(P.timer), '', '', 'Timer'), ccB('data-s="clock"', sym('M12 14m-7 0a7 7 0 1 0 14 0 7 7 0 1 0-14 0M12 14V10M10 3h4M18.5 6l1.5-1.5'), '', '', 'Stopwatch'));
+    var r3 = row(ccB('data-x="sound"', sym('M4 12v0M8 8v8M12 4v16M16 8v8M20 11v2'), '', '', 'Sound Recognition'), ccB('data-s="camera"', sym(P.cam), '', '', 'Camera'), ccB('data-s="camera"', sym('M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2M8 8h3v3H8zM13 13h3v3h-3z'), '', '', 'Code Scanner'), ccB('data-s="camera"', sym('M11 11m-6 0a6 6 0 1 0 12 0 6 6 0 1 0-12 0M20 20l-4.2-4.2M11 8.500v5M8.500 11h5'), '', '', 'Magnifier'));
+    var top = '<div class="topbar"><span class="car"><span id="ccCar">Control Centre</span></span><span class="bat"><span id="ccBat"></span><i><b id="ccBatB"></b></i></span></div>';
+    return top + '<div class="grid">' + conn + media + rot + mir + dnd + sB + sV + '</div>' + r1 + r2 + r3 +
       '<div class="banner" id="banner"><b>Turn on Full Control</b>Needed for Lock, Screenshot and Power menu. It only performs actions; it never reads your screen.<br><button id="a11y">Open Accessibility settings</button></div><div class="hint">Swipe up or tap empty space to close</div>';
   }
 
@@ -1605,7 +1657,7 @@
     if (ccBuilt) return; ccBuilt = true;
     ccShadow.innerHTML = '<style>' + CC_CSS + '</style><svg id="lgsvg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="lgdefs"></defs></svg><div class="dim"></div><div class="wrap" id="wrap">' + ccHtml() + '</div>';
     ccLayout();
-    ccQA('.btn, .ctlb, .c2').forEach(function (el) {
+    ccQA('.btn, .ctlb, .c2, .mc').forEach(function (el) {
       el.addEventListener('pointerdown', function () { el.classList.add('p'); });
       ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { el.addEventListener(ev, function () { el.classList.remove('p'); }); });
     });
@@ -1656,7 +1708,7 @@
       sl.addEventListener('pointerup', end); sl.addEventListener('pointercancel', end);
     });
     ccShadow.addEventListener('click', function (e) {
-      var t = e.target.closest ? e.target.closest('[data-t],[data-c],[data-m],[data-s],[data-n],#a11y') : null;
+      var t = e.target.closest ? e.target.closest('[data-t],[data-c],[data-m],[data-s],[data-n],[data-x],#a11y') : null;
       if (!t) { if (e.target.id === 'wrap') hide(cc); return; }
       ccHaptic(10);
       if (t.id === 'a11y') { if (A) A.openAccessibilitySettings(); return; }
@@ -1666,6 +1718,7 @@
         var m = t.getAttribute('data-m'); if (A) A.media(m);
         if (m === 'play') { ccPlaying = !ccPlaying; ccPaint(); }
       }
+      else if (t.hasAttribute('data-x')) { ccPop(t); msg('Not available in this launcher yet'); }
       else if (t.hasAttribute('data-s')) { ccPop(t); ccTap(t.getAttribute('data-s')); }
       else if (t.hasAttribute('data-n')) {
         var k = t.getAttribute('data-n');
@@ -1679,7 +1732,7 @@
   function ccLayout() {
     if (!ccBuilt) return;
     var W = window.innerWidth, Hh = window.innerHeight, g = 14, m = 24;
-    var byW = (W - m * 2 - g * 3) / 4, byH = (Hh - 150 - g * 8) / 8;
+    var byW = (W - m * 2 - g * 3) / 4, byH = (Hh - 140 - g * 7) / 7;
     var u = Math.max(54, Math.min(byW, Math.max(byH, 66), 96));
     ccHost.style.setProperty('--g', g + 'px');
     ccHost.style.setProperty('--u', u + 'px');
@@ -1794,6 +1847,7 @@
     if (id === 'torch' || id === 'dnd' || id === 'rotate' || id === 'silent') { A.toggle(id); setTimeout(refresh, 450); return; }
     if (id === 'recents') { hide(cc); openRecents(); return; }
     if (id === 'lock') { doLock(); return; }
+    if (id === 'saver') { hide(cc); A.shortcut('saver'); return; }
     if (id === 'settings') { hide(cc); setTimeout(openSt, 220); return; }
     if (id === 'shot' || id === 'power') {
       if (!st.a11y) { msg('Turn on Full Control first (orange banner below)'); return; }
@@ -2037,7 +2091,9 @@
       [['blur', 'Glass blur', 0, 44], ['fill', 'Panel opacity', 0, 80], ['rim', 'Rim width', 0, 4, .1], ['rimA', 'Rim brightness', 0, 100], ['shadow', 'Shadow strength', 0, 70]].forEach(function (r) { h += '<h4>' + r[1] + ' \u00B7 <span id="gtv_' + r[0] + '">' + gtCfg[r[0]] + '</span></h4><input type="range" data-gt="' + r[0] + '" min="' + r[2] + '" max="' + r[3] + '" step="' + (r[4] || 1) + '" value="' + gtCfg[r[0]] + '">'; });
       h += '<div class="ch"><span data-gtb="1" class="' + (gtCfg.black ? 'on' : '') + '">Black border</span><span data-gtr="1">Reset glass</span></div>';
     } else {
-      h += '<h4>Wallpaper</h4><div class="ch">' + ['ifmag', 'isilk', 'iglow', 'iflpink', 'iflamber', 'iflcyan', 'icoral', 'icrystal', 'liquid'].filter(function (k) { return WALLS[k]; }).map(function (k) { return '<span data-wp="' + k + '" class="' + (cfg.wall === k ? 'on' : '') + '">' + WALLS[k].name.replace(' ▶ Video', '') + '</span>'; }).join('') + '</div>';
+      var lwc = lwGet(), lwl = [['clouds', 'Clouds'], ['same', 'Same as home']].concat(['ifmag', 'isilk', 'iglow', 'iflpink', 'iflamber', 'iflcyan', 'icoral', 'icrystal', 'liquid'].filter(function (k) { return WALLS[k]; }).map(function (k) { return [k, WALLS[k].name.replace(' \u25b6 Video', '')]; }));
+      h += '<h4>Lock wallpaper</h4><div class="ch">' + lwl.map(function (x) { return '<span data-lw="' + x[0] + '" class="' + (lwc === x[0] ? 'on' : '') + '">' + x[1] + '</span>'; }).join('') + '<span data-lw="pick" class="' + (lwc === 'photo' ? 'on' : '') + '">My photo\u2026</span></div>';
+      h += '<h4>Home wallpaper</h4><div class="ch">' + ['ifmag', 'isilk', 'iglow', 'iflpink', 'iflamber', 'iflcyan', 'icoral', 'icrystal', 'liquid'].filter(function (k) { return WALLS[k]; }).map(function (k) { return '<span data-wp="' + k + '" class="' + (cfg.wall === k ? 'on' : '') + '">' + WALLS[k].name.replace(' ▶ Video', '') + '</span>'; }).join('') + '</div>';
     }
     pn.innerHTML = h; pn.classList.add('in');
     var gh = pn.querySelector('.gh'); if (gh) gh.onclick = function () { pn.classList.toggle('min'); };
@@ -2067,6 +2123,10 @@
     [].forEach.call(pn.querySelectorAll('[data-gtr]'), function (e) { e.onclick = function () { gtCfg = Object.assign({}, GT_DEF); try { localStorage.removeItem('p18.gt'); } catch (x) {} gtApply(); lsOpenPanel('glass'); }; });
     [].forEach.call(pn.querySelectorAll('[data-date]'), function (e) { e.onclick = function () { lsCfg.date = lsCfg.date === false; tick(); lsOpenPanel('clock'); }; });
     [].forEach.call(pn.querySelectorAll('[data-wk]'), function (e) { e.onclick = function () { var k = e.dataset.wk, i = lsCfg.w.indexOf(k); if (i >= 0) lsCfg.w.splice(i, 1); else if (lsCfg.w.length < 4) lsCfg.w.push(k); lsWidgets(); lsOpenPanel('widgets'); }; });
+    [].forEach.call(pn.querySelectorAll('[data-lw]'), function (e) { e.onclick = function () {
+      var v = e.dataset.lw;
+      if (v === 'pick') { if (A && A.pickWallpaper) { window._lwPick = true; A.pickWallpaper(); } else { var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.onchange = function () { var r = new FileReader(); r.onload = function () { window._lwPick = true; window.onWallpaper(r.result); }; if (f.files[0]) r.readAsDataURL(f.files[0]); }; f.click(); } return; }
+      lwSet(v); lsOpenPanel('wall'); }; });
     [].forEach.call(pn.querySelectorAll('[data-wp]'), function (e) { e.onclick = function () { cfg.wall = e.dataset.wp; applyWall(); lsOpenPanel('wall'); }; });
   }
   $('lsDone').addEventListener('click', function () { lsSave(); save(); lsEdit(false); });
@@ -2494,742 +2554,10 @@
   }
 
 
-  /* ---------- Settings app (iOS-style, flat). Lives in a shadow root so its styles can't clash with the launcher ---------- */
-  var ST_CSS = `
-:host {
-  --bg: #F2F2F7; --card: #FFFFFF; --text: #000000; --sub: #6D6D72; --line: #C6C6C8; --tint: #007AFF;
-  --off: #E9E9EA; --knob: #FFFFFF; --green: #34C759; --press: #E5E5EA; --fs: 17px;
-}
-:host([data-dark="1"]) {
-  --bg: #000000; --card: #1C1C1E; --text: #FFFFFF; --sub: #8E8E93; --line: #38383A; --tint: #0A84FF;
-  --off: #39393D; --green: #30D158; --press: #2C2C2E;
-}
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
-:host { display: block; position: absolute; inset: 0; background: var(--bg); color: var(--text); font: 400 var(--fs)/1.3 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
-* { -webkit-tap-highlight-color: transparent; }
-#app { position: absolute; inset: 0; overflow: hidden; }
-.act { position: absolute; right: 0; top: env(safe-area-inset-top); height: 44px; padding: 0 16px; display: flex; align-items: center; color: var(--tint); font-weight: 600; cursor: pointer; z-index: 3; }
-.row.tint .l { color: var(--tint); }
-.row.red .l { color: #FF3B30; }
-.who { width: 56px; height: 56px; border-radius: 50%; background: #8E8E93; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 600; flex: none; margin-left: -4px; }
-.row.big { min-height: 76px; }
-.sub { color: var(--sub); font-size: 13px; }
-input.fld { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; text-align: right; user-select: text; -webkit-user-select: text; }
-.rc { font-size: 20px; font-weight: 600; letter-spacing: 1px; user-select: all; -webkit-user-select: all; word-break: break-all; }
-
-/* ---- pages (stack, simple slide, no spring) ---- */
-.page { position: absolute; inset: 0; background: var(--bg); display: flex; flex-direction: column;
-  transform: translateX(100%); transition: transform .3s cubic-bezier(.25,.1,.25,1); will-change: transform; }
-.page.on { transform: translateX(0); }
-.page.under { transform: translateX(-30%); }
-.page.root { transform: none; }
-.page.root.under { transform: translateX(-30%); }
-
-.bar { height: calc(44px + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); flex: none; position: relative;
-  display: flex; align-items: center; background: var(--bg); z-index: 2; }
-.bar::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: .5px; background: var(--line); opacity: 0; }
-.bar.line::after { opacity: 1; }
-.bar .t { position: absolute; left: 0; right: 0; text-align: center; font-weight: 600; opacity: 0; pointer-events: none; }
-.bar.line .t { opacity: 1; }
-.back { display: flex; align-items: center; color: var(--tint); padding: 0 8px; height: 44px; cursor: pointer; z-index: 1; }
-.back svg { width: 13px; height: 22px; margin-right: 6px; }
-.scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 16px calc(32px + env(safe-area-inset-bottom)); }
-h1 { font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: .3px; padding: 4px 0 18px; }
-
-/* ---- grouped lists ---- */
-.grp { background: var(--card); border-radius: 10px; margin: 0 0 22px; overflow: hidden; }
-:host(.ex) .grp { border-radius: 26px; margin-bottom: 26px; }
-:host(.ex) .row { min-height: 50px; padding: 0 20px; }
-:host(.ex) h1 { font-size: 34px; letter-spacing: .37px; }
-:host(.ex) .row { font-size: 17px; letter-spacing: -.4px; }
-:host(.ex) .ico { width: 29px; height: 29px; border-radius: 6.5px; margin-left: 0; margin-right: 2px; }
-:host(.ex) .ico svg { width: 17px; height: 17px; }
-:host(.ex) .row:has(> .ico)::before { left: 65px; }
-:host(.ex) .row + .row::before { left: 20px; background: var(--line); }
-:host(.ex) .chev { width: 7px; height: 13px; color: #C7C7CC; }
-:host(.ex) .sw { width: 64px; height: 30px; border-radius: 15px; }
-:host(.ex) .sw::after { width: 40px; height: 26px; border-radius: 13px; left: 2px; top: 2px; transition: transform .35s cubic-bezier(.32,.72,0,1); box-shadow: 0 2px 6px rgba(0,0,0,.28); }
-:host(.ex) .sw.on::after { transform: translateX(20px); }
-:host(.ex) .seg { border-radius: 20px; padding: 3px; }
-:host(.ex) .seg div { border-radius: 17px; padding: 7px 0; }
-:host(.ex) .bar { background: color-mix(in srgb, var(--bg) 72%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); }
-:host(.ex) .page { transition-duration: .5s; transition-timing-function: cubic-bezier(.32,.72,0,1); }
-:host(.ex) .page::after { content: ''; position: absolute; inset: 0; background: #000; opacity: var(--dim, 0); pointer-events: none; z-index: 6; transition: opacity .5s cubic-bezier(.32,.72,0,1); }
-:host(.ex) .page.under { --dim: .13; }
-:host(.ex) .page:not(.root).on { box-shadow: -1px 0 0 rgba(0,0,0,.06), -14px 0 32px rgba(0,0,0,.14); }
-:host(.ex) .bar { position: absolute; top: 0; left: 0; right: 0; background: color-mix(in srgb, var(--bg) calc(var(--bp, 0) * 80%), transparent); -webkit-backdrop-filter: blur(calc(var(--bp, 0) * 22px)) saturate(1.8); backdrop-filter: blur(calc(var(--bp, 0) * 22px)) saturate(1.8); }
-:host(.ex) .bar::after, :host(.ex) .bar.line::after { opacity: var(--bp, 0); }
-:host(.ex) .bar .t, :host(.ex) .bar.line .t { opacity: var(--bp, 0); transition: none; }
-:host(.ex) .scroll { padding-top: calc(44px + env(safe-area-inset-top)); }
-:host(.ex) .fld { height: 38px; border-radius: 19px !important; padding-left: 38px !important; font-size: 17px !important; background: rgba(118,118,128,.14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21'/%3E%3C/svg%3E") no-repeat 12px 50% / 17px !important; }
-:host(.ex) .fld { text-align: left !important; }
-:host(.ex) .row.big { min-height: 88px; padding: 14px 20px; }
-:host(.ex) .who { width: 60px; height: 60px; font-size: 26px; }
-:host(.ex) .cap { padding: 0 20px 7px; letter-spacing: -.08px; }
-:host(.ex) .foot { padding: 0 20px; }
-/* iOS 26 material: tiles, glass back button, glass search, glass knob */
-:host(.ex) { --glass: rgba(255,255,255,.62); --rim: rgba(255,255,255,.9); --rim2: rgba(255,255,255,.18); --gsh: 0 4px 18px rgba(0,0,0,.10), 0 1px 3px rgba(0,0,0,.08); }
-:host(.ex[data-dark="1"]) { --glass: rgba(60,60,64,.55); --rim: rgba(255,255,255,.34); --rim2: rgba(255,255,255,.05); --gsh: 0 4px 18px rgba(0,0,0,.45); }
-.ico.im img { width: 100%; height: 100%; display: block; border-radius: inherit; }
-.ico.im.g img { width: 74%; height: 74%; margin: 13%; }
-:host(.ex) .ico.im { background-image: none; }
-:host(.ex) .grp { box-shadow: 0 0 0 .5px rgba(0,0,0,.03); }
-:host(.ex) .ico { width: 30px; height: 30px; border-radius: 8.4px; position: relative; overflow: hidden;
-  background-image: linear-gradient(180deg, rgba(255,255,255,.34) 0%, rgba(255,255,255,0) 52%, rgba(0,0,0,.08) 100%);
-  box-shadow: inset 0 .5px 0 rgba(255,255,255,.55), inset 0 0 0 .5px rgba(0,0,0,.10); }
-:host(.ex) .ico svg { width: 18px; height: 18px; fill: #fff; filter: drop-shadow(0 .5px .5px rgba(0,0,0,.18)); }
-:host(.ex) .row:has(> .ico)::before { left: 66px; }
-:host(.ex) .back { width: 44px; height: 44px; padding: 0; margin-left: 12px; margin-top: 0; justify-content: center; border-radius: 22px;
-  background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(1.9); backdrop-filter: blur(18px) saturate(1.9);
-  box-shadow: var(--gsh), inset 0 0 0 .75px var(--rim2), inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim2); transition: transform .25s cubic-bezier(.32,.72,0,1); }
-:host(.ex) .back:active { transform: scale(.92); }
-:host(.ex) .back span { display: none; }
-:host(.ex) .back svg { margin: 0 2px 0 0; width: 11px; height: 19px; }
-:host(.ex) .bar { background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-:host(.ex) .bar::before { content: ''; position: absolute; inset: 0 0 -14px 0; z-index: -1; pointer-events: none; opacity: var(--bp, 0);
-  background: linear-gradient(var(--bg) 40%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
-:host(.ex) .bar .t { font-size: 17px; }
-:host(.ex) .page:not(.root) h1 { padding-top: 14px; }
-:host(.ex) .fld.srch, :host(.ex) .scroll > input.fld { background-color: var(--glass) !important; -webkit-backdrop-filter: blur(18px) saturate(1.8); backdrop-filter: blur(18px) saturate(1.8);
-  box-shadow: var(--gsh), inset 0 .75px 0 var(--rim), inset 0 0 0 .75px var(--rim2); height: 44px; border-radius: 22px !important; }
-:host(.ex) .sw { background: var(--off); box-shadow: inset 0 0 0 .5px rgba(0,0,0,.06); transition: background .3s; }
-:host(.ex) .sw.on { background: var(--green); }
-:host(.ex) .sw::after { background: rgba(255,255,255,.96); box-shadow: 0 2px 6px rgba(0,0,0,.25), inset 0 0 0 .5px rgba(0,0,0,.05), inset 0 1px 1px #fff; }
-:host(.ex) .row.tap:active { background: var(--press); }
-:host(.ex) .row.big .who { background: linear-gradient(160deg,#5AC8FA,#007AFF); box-shadow: inset 0 1px 0 rgba(255,255,255,.5); }
-:host(.ex) .grp .row.tint { justify-content: center; }
-.cap { font-size: 13px; color: var(--sub); text-transform: uppercase; padding: 0 16px 6px; margin-top: -10px; letter-spacing: -.1px; }
-.foot { font-size: 13px; color: var(--sub); padding: 0 16px; margin: -14px 0 22px; line-height: 1.35; }
-.row { min-height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 12px; position: relative; }
-.row + .row::before { content: ''; position: absolute; top: 0; left: 16px; right: 0; height: .5px; background: var(--line); }
-.row.tap { cursor: pointer; }
-.row.tap:active { background: var(--press); }
-.row .l { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.row .v { color: var(--sub); white-space: nowrap; max-width: 55%; overflow: hidden; text-overflow: ellipsis; }
-.chev { width: 8px; height: 14px; flex: none; color: #C4C4C7; }
-.ico { width: 30px; height: 30px; border-radius: 7px; flex: none; display: flex; align-items: center; justify-content: center; margin-left: -4px; }
-.ico svg { width: 18px; height: 18px; fill: #fff; }
-.check { color: var(--tint); font-weight: 600; font-size: 20px; }
-.row.col { flex-direction: column; align-items: stretch; justify-content: center; padding-top: 10px; padding-bottom: 10px; gap: 6px; }
-
-/* ---- controls ---- */
-.sw { width: 51px; height: 31px; border-radius: 16px; background: var(--off); position: relative; flex: none; cursor: pointer; transition: background .2s ease; }
-.sw::after { content: ''; position: absolute; left: 2px; top: 2px; width: 27px; height: 27px; border-radius: 50%; background: var(--knob); transition: transform .2s ease; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
-.sw.on { background: var(--green); }
-.sw.on::after { transform: translateX(20px); }
-input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; outline: none; }
-input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(var(--tint), var(--tint)) 0/var(--fill, 50%) 100% no-repeat, var(--off); }
-input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%; background: #fff; margin-top: -12px; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
-.seg { display: flex; background: var(--off); border-radius: 9px; padding: 2px; }
-.seg div { flex: 1; text-align: center; padding: 6px 0; border-radius: 7px; font-size: 14px; font-weight: 500; cursor: pointer; }
-.seg div.on { background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
-input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--sub); font: inherit; text-align: right; user-select: text; -webkit-user-select: text; }
-.bat { width: 24px; height: 12px; border: 1.5px solid var(--sub); border-radius: 4px; position: relative; flex: none; }
-.bat i { position: absolute; inset: 1px; background: var(--green); border-radius: 2px; }
-.meter { height: 8px; border-radius: 4px; background: var(--off); overflow: hidden; }
-.meter i { display: block; height: 100%; background: var(--tint); }
-.preview { font-size: var(--fs); padding: 12px 16px; line-height: 1.35; }
-`;
-  var stHost = $('stHost'), stShadow = stHost.attachShadow({ mode: 'open' }), stApp = null, stack = [];
-  var stPref = (function () { try { return Object.assign({ appearance: 'auto', textSize: 17, bold: false }, JSON.parse(localStorage.getItem('ios27st') || '{}')); } catch (e) { return { appearance: 'auto', textSize: 17, bold: false }; } })();
-  try { if (stPref.reduceMotion) document.body.classList.add('rm'); } catch (e) {}
-  function stPrefSave() { try { localStorage.setItem('ios27st', JSON.stringify(stPref)); } catch (e) {} }
-  var stMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-  function stTheme() {
-    var dark = stPref.appearance === 'dark' || (stPref.appearance === 'auto' && (!stMq || stMq.matches));
-    stHost.setAttribute('data-dark', dark ? '1' : '0');
-    stHost.style.setProperty('--fs', stPref.textSize + 'px');
-    stHost.style.fontWeight = stPref.bold ? '600' : '400';
-  }
-  if (stMq && stMq.addEventListener) stMq.addEventListener('change', stTheme);
-  function E(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  var CHEV = '<svg class="chev" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var BACKI = '<svg viewBox="0 0 13 22"><path d="M11 2L2 11l9 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  /* Icons taken from the user's own iOS Settings app (seticons/*.png). Full icons replace the tile; glyph icons sit on a coloured tile. */
-  function sico(color, path) {
-    var im = null;
-    try {
-      if (path === SP2.acc) im = ['accessibility', 1, '#007AFF'];
-      else if (path === SP2.cc) im = ['ios_control_center'];
-      else if (path === SP2.wall) im = ['wallpaper'];
-      else if (path === SP2.sos) im = ['sos'];
-      else if (path === SP2.wallet) im = ['wallet'];
-      else if (path === SP2.home) im = ['home'];
-      else if (path === SP2.phone) im = ['phone'];
-      else if (path === SP.lock && color === '#34C759') im = ['face_id', 1, '#34C759'];
-      else if (path === SP.ai) im = ['siri'];
-      else if (path === SP.app && color === '#007AFF') im = ['appstore'];
-      else if (path === SP.app && color === '#AF52DE') im = ['launcher'];
-    } catch (e) {}
-    if (im) return '<div class="ico im' + (im[1] ? ' g' : '') + '" style="background:' + (im[2] || 'none') + '"><img src="seticons/' + im[0] + '.png" alt=""></div>';
-    return '<div class="ico" style="background:' + color + '"><svg viewBox="0 0 24 24"><path d="' + path + '"/></svg></div>';
-  }
-  var SP = {
-    wifi: 'M12 18.5a1.8 1.8 0 100 3.6 1.8 1.8 0 000-3.6zM12 4C7.9 4 4.2 5.6 1.5 8.3l1.9 1.9C5.6 8 8.6 6.7 12 6.7s6.4 1.3 8.6 3.5l1.9-1.9C19.8 5.6 16.1 4 12 4zm0 5.7c-2.6 0-5 1-6.7 2.8l1.9 1.9c1.2-1.3 3-2 4.8-2s3.6.7 4.8 2l1.9-1.9C17 10.7 14.6 9.7 12 9.7z',
-    bt: 'M13 2v7.6L8.4 5 7 6.4 11.6 11 7 15.6 8.4 17l4.6-4.6V22l6-6-4.2-5L19 6l-6-4zm2 4.8l1.2 1.2L15 9.2V6.8zm0 8l1.2 1.2L15 17.2v-2.4z',
-    disp: 'M12 7a5 5 0 100 10 5 5 0 000-10zM11 1h2v3h-2zM11 20h2v3h-2zM1 11h3v2H1zM20 11h3v2h-3z',
-    snd: 'M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0014 8v8a4.5 4.5 0 002.5-4zM14 3.2v2.1a7 7 0 010 13.4v2.1a9 9 0 000-17.6z',
-    notif: 'M12 22a2.5 2.5 0 002.5-2.5h-5A2.5 2.5 0 0012 22zm7-6v-5c0-3.1-1.6-5.6-4.5-6.3V4a2.5 2.5 0 00-5 0v.7C6.6 5.4 5 7.9 5 11v5l-2 2v1h18v-1l-2-2z',
-    bat: 'M16 4h-2V2h-4v2H8a2 2 0 00-2 2v14a2 2 0 002 2h8a2 2 0 002-2V6a2 2 0 00-2-2zm-3 14v-4h2l-4 6v-4H9l4-6v4z',
-    stor: 'M4 6a2 2 0 012-2h12a2 2 0 012 2v4H4V6zm0 6h16v6a2 2 0 01-2 2H6a2 2 0 01-2-2v-6zm12 2.5a1.5 1.5 0 100 3 1.5 1.5 0 000-3z',
-    about: 'M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z',
-    plane: 'M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z',
-    app: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
-    ai: 'M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z',
-    lock: 'M18 8h-1V6a5 5 0 00-10 0v2H6a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V10a2 2 0 00-2-2zm-6 9a2 2 0 110-4 2 2 0 010 4zm3.1-9H8.9V6a3.1 3.1 0 016.2 0v2z',
-    key: 'M12.7 10a5 5 0 10-1.4 2H15v2h2v-2h2v-2h-6.3zM7 11a2 2 0 110-4 2 2 0 010 4z',
-    sig: 'M2 20h3v-4H2zm5 0h3V12H7zm5 0h3V8h-3zm5 0h3V3h-3z',
-    hz: 'M3 12h4l2-6 4 12 2-6h6'
-  };
-  function stSt() { return A ? readStates() : {}; }
-
-  function stPush(build) {
-    var page = build();
-    stApp.appendChild(page.el);
-    var below = stack[stack.length - 1];
-    void page.el.offsetWidth;
-    page.el.classList.add('on');
-    if (below) below.el.classList.add('under');
-    stack.push(page);
-    return page;
-  }
-  function stPop() {
-    if (stack.length < 2) return false;
-    var top = stack.pop(), below = stack[stack.length - 1];
-    top.el.classList.remove('on'); below.el.classList.remove('under');
-    setTimeout(function () { if (top.el.parentNode) top.el.parentNode.removeChild(top.el); }, 320);
-    return true;
-  }
-  function stPage(title, big, isRoot) {
-    var page = E('div', 'page' + (isRoot ? ' root' : ''));
-    var bar = E('div', 'bar');
-    if (isRoot) {
-      /* no Done button: iOS closes an app with the home bar */
-    } else {
-      var b = E('div', 'back', BACKI + '<span>' + esc(stack.length ? stack[stack.length - 1].title : 'Settings') + '</span>'); b.onclick = stPop; bar.appendChild(b);
-    }
-    bar.appendChild(E('div', 't', esc(title)));
-    var sc = E('div', 'scroll'); sc.appendChild(E('h1', '', esc(big || title)));
-    page.appendChild(bar); page.appendChild(sc);
-    var tk = false;
-    sc.addEventListener('scroll', function () { if (tk) return; tk = true; requestAnimationFrame(function () { tk = false; bar.classList.toggle('line', sc.scrollTop > 40); bar.style.setProperty('--bp', Math.max(0, Math.min(1, (sc.scrollTop - 26) / 18))); }); }, { passive: true });
-    return { el: page, body: sc, title: title };
-  }
-  function grp(parent, cap, foot) {
-    if (cap) parent.appendChild(E('div', 'cap', esc(cap)));
-    var g = E('div', 'grp'); parent.appendChild(g);
-    if (foot) parent.appendChild(E('div', 'foot', esc(foot)));
-    return g;
-  }
-  function sSwitch(g, label, get, change, ic) {
-    var r = E('div', 'row', (ic || '') + '<span class="l">' + esc(label) + '</span>');
-    var s = E('div', 'sw' + (get() ? ' on' : ''));
-    s.onclick = function () { var v = !s.classList.contains('on'); s.classList.toggle('on', v); change(v); };
-    r.appendChild(s); g.appendChild(r); return { row: r, sw: s };
-  }
-  function sNav(g, label, value, go, ic) {
-    var r = E('div', 'row tap', (ic || '') + '<span class="l">' + esc(label) + '</span>' + (value != null ? '<span class="v">' + esc(value) + '</span>' : '') + CHEV);
-    r.onclick = go; g.appendChild(r); return r;
-  }
-  function sAct(g, label, go, cls) { var r = E('div', 'row tap ' + (cls || 'tint'), '<span class="l">' + esc(label) + '</span>'); r.onclick = go; g.appendChild(r); return r; }
-  function sField(g, label, type, ph, val) {
-    var r = E('div', 'row', '<span class="l" style="flex:none;min-width:34%">' + esc(label) + '</span>');
-    var i = E('input', 'fld'); i.type = type; i.placeholder = ph || ''; i.value = val || ''; i.autocomplete = 'off'; i.autocapitalize = 'off'; i.spellcheck = false; i.maxLength = 128;
-    r.appendChild(i); g.appendChild(r); return i;
-  }
-  function sSlider(g, label, val, min, max, fmt, onInput) {
-    var r = E('div', 'row col'), head = E('div', ''); head.style.cssText = 'display:flex;justify-content:space-between';
-    var v = E('span', ''); v.style.color = 'var(--sub)';
-    head.appendChild(E('span', '', esc(label))); head.appendChild(v);
-    var inp = document.createElement('input'); inp.type = 'range'; inp.min = min; inp.max = max; inp.value = val;
-    function paint() { inp.style.setProperty('--fill', ((inp.value - min) / (max - min) * 100) + '%'); v.textContent = fmt(+inp.value); }
-    var t = 0;
-    inp.oninput = function () { paint(); var now = Date.now(); if (now - t > 60) { t = now; onInput(+inp.value, false); } };
-    inp.onchange = function () { onInput(+inp.value, true); };
-    paint(); r.appendChild(head); r.appendChild(inp); g.appendChild(r);
-  }
-  function sSeg(g, cur, opts, cb) {
-    var r = E('div', 'row col'), seg = E('div', 'seg');
-    opts.forEach(function (o) {
-      var d = E('div', cur === o[0] ? 'on' : '', esc(o[1]));
-      d.onclick = function () { [].forEach.call(seg.children, function (c) { c.classList.remove('on'); }); d.classList.add('on'); cb(o[0]); };
-      seg.appendChild(d);
-    });
-    r.appendChild(seg); g.appendChild(r);
-  }
-  function sNote(p, text) { if (!p.note) { p.note = E('div', 'foot', ''); p.note.style.margin = '0 0 22px'; p.body.appendChild(p.note); } p.note.textContent = text || ''; }
-  function sys(name) { if (A) A.shortcut(name); else stToast('Only works inside the launcher app'); }
-  function stToast(t) { try { msg(t); } catch (e) {} }
-
-  /* ----- pages ----- */
-  function stRootPage() {
-    var p = stPage('Settings', 'Settings', true), b = p.body;
-    var g0 = grp(b);
-    var who = E('div', 'row tap big');
-    function paintWho() {
-      var signed = acct && acct.signedIn;
-      who.innerHTML = '<div class="who">' + (signed ? esc((acct.id || '?').charAt(0).toUpperCase()) : '+') + '</div><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:20px;overflow:hidden;text-overflow:ellipsis">' + (signed ? esc(acct.id) : 'Sign in to your iPhone') + '</div><div class="sub">' + (signed ? 'iCloud' : 'Set up iCloud, the App Store and more.') + '</div></div>' + CHEV;
-    }
-    paintWho(); who.onclick = function () { stAccount(); }; g0.appendChild(who);
-    p.refresh = paintWho;
-
-    var sr = E('input', 'fld'); sr.type = 'text'; sr.placeholder = 'Search'; sr.autocomplete = 'off'; sr.style.cssText = 'width:100%;box-sizing:border-box;margin:2px 0 14px;padding:10px 14px;border-radius:12px;border:0;outline:0;background:rgba(120,120,128,.2);font-size:17px;color:inherit';
-    b.insertBefore(sr, g0);
-    var s = stSt();
-    var g1 = grp(b);
-    sNav(g1, 'Airplane Mode', null, function () { sys('air'); }, sico('#FF9500', SP.plane));
-    sNav(g1, 'Wi-Fi', s.wifi === undefined ? null : (s.wifi ? 'On' : 'Off'), function () { sys('wifi'); }, sico('#007AFF', SP.wifi));
-    sNav(g1, 'Bluetooth', s.bt === undefined ? null : (s.bt ? 'On' : 'Off'), function () { sys('bt'); }, sico('#007AFF', SP.bt));
-    sNav(g1, 'Cellular', null, function () { sys('data'); }, sico('#34C759', SP.sig));
-    sNav(g1, 'Personal Hotspot', null, function () { sys('hotspot'); }, sico('#34C759', SP2.hot));
-    var g1b = grp(b);
-    sNav(g1b, 'Battery', null, function () { stBattery(); }, sico('#34C759', SP.bat));
-    sNav(g1b, 'VPN', null, function () { osx('VPN_SETTINGS'); }, sico('#007AFF', SP2.web));
-    var g3 = grp(b);
-    sNav(g3, 'General', null, function () { stGeneral(); }, sico('#8E8E93', SP2.gen));
-    sNav(g3, 'Accessibility', null, function () { stAccess(); }, sico('#007AFF', SP2.acc));
-    sNav(g3, 'Control Center', null, function () { stCC(); }, sico('#8E8E93', SP2.cc));
-    sNav(g3, 'Display & Brightness', null, function () { stDisplay(); }, sico('#007AFF', SP.disp));
-    sNav(g3, 'Home Screen & App Library', null, function () { stHome(); }, sico('#5856D6', SP2.home));
-    sNav(g3, 'Siri & Search', null, function () { stSiri(); }, sico('#5856D6', SP.ai));
-    sNav(g3, 'Wallpaper', null, function () { hide(stg); setTimeout(openCz, 200); }, sico('#32ADE6', SP2.wall));
-    var g2 = grp(b);
-    sNav(g2, 'Notifications', null, function () { stNotif(); }, sico('#FF3B30', SP.notif));
-    sNav(g2, 'Sounds & Haptics', null, function () { stSounds(); }, sico('#FF2D55', SP.snd));
-    sNav(g2, 'Focus', s.dnd ? 'On' : null, function () { stFocus(); }, sico('#5E5CE6', SP2.moon));
-    sNav(g2, 'Screen Time', null, function () { stScreenTime(); }, sico('#5E5CE6', SP2.hour));
-    var g3b = grp(b);
-    sNav(g3b, 'Face ID & Passcode', null, function () { stSecurity(); }, sico('#34C759', SP.lock));
-    sNav(g3b, 'Emergency SOS', null, function () { stSOS(); }, sico('#FF3B30', SP2.sos));
-    sNav(g3b, 'Privacy & Security', null, function () { stPrivacy(); }, sico('#007AFF', SP.key));
-    var g4 = grp(b);
-    sNav(g4, 'App Store', null, function () { hide(stg); setTimeout(openStore, 200); }, sico('#007AFF', SP.app));
-    sNav(g4, 'Wallet & Apple Pay', null, function () { hide(stg); setTimeout(function () { openBuiltin('wallet'); }, 200); }, sico('#1C1C1E', SP2.wallet));
-    var g5 = grp(b);
-    sNav(g5, 'Apps', null, function () { stAppsList(); }, sico('#5856D6', SP.app));
-    var g6 = grp(b);
-    sSwitch(g6, 'Exact iOS (Experimental)', exactOn, function (v) { try { localStorage.setItem('p18.exact', v ? '1' : '0'); } catch (e) {} applyExact(); render(); stToast(v ? 'Exact iOS on' : 'Exact iOS off'); }, sico('#FF9500', SP2.gen));
-    sNav(g6, 'Customize Launcher', null, function () { hide(stg); setTimeout(openCz, 200); }, sico('#AF52DE', SP.app));
-    sNav(g6, 'Assistant', null, function () { hide(stg); setTimeout(openAI, 200); }, sico('#5856D6', SP.ai));
-    sNav(g6, 'About', null, function () { stAbout(); }, sico('#8E8E93', SP.about));
-    sr.oninput = function () {
-      var q = sr.value.trim().toLowerCase();
-      [].forEach.call(b.querySelectorAll('.row'), function (r) { var l = r.querySelector('.l'); if (r.classList.contains('big')) return; r.style.display = !q || (l && l.textContent.toLowerCase().indexOf(q) >= 0) ? '' : 'none'; });
-    };
-    return p;
-  }
-  function stCC() {
-    stPush(function () {
-      var p = stPage('Control Center', 'Control Center');
-      var g = grp(p.body, 'Control Center', 'Swipe down from the top-right to open it. Buttons, sliders and Focus act on your phone; Lock, Screenshot and Power need Full Control (shown at the bottom of Control Center).');
-      return p;
-    });
-  }
-
-  /* ===== Settings: the full iPhone list, every row does something ===== */
-  var SP2 = {
-    hot: 'M12 11c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm6 2c0-3.3-2.7-6-6-6s-6 2.7-6 6c0 2.2 1.2 4.1 3 5.2l1-1.7c-1.2-.7-2-2-2-3.5 0-2.2 1.8-4 4-4s4 1.8 4 4c0 1.5-.8 2.8-2 3.5l1 1.7c1.8-1.1 3-3 3-5.2z',
-    moon: 'M12.7 2.2A10 10 0 1021.8 14 8 8 0 0112.7 2.2z',
-    hour: 'M6 2v6l4 4-4 4v6h12v-6l-4-4 4-4V2H6zm10 14.5V20H8v-3.5l4-4 4 4zm-4-5l-4-4V4h8v3.5l-4 4z',
-    gen: 'M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z',
-    acc: 'M12 2a2 2 0 110 4 2 2 0 010-4zM4 8h16v2h-6v4l2 8h-2.2L12 16l-1.8 6H8l2-8v-4H4z',
-    wall: 'M4 4h16v16H4zm2 13h12l-4-5-3 4-2-2z',
-    sos: 'M12 2L2 20h20L12 2zm1 14h-2v-2h2v2zm0-4h-2V8h2v4z',
-    wallet: 'M3 6h18v12H3zm13 5h3v2h-3z',
-    cc: 'M7 4a3 3 0 100 6 3 3 0 000-6zm10 10a3 3 0 100 6 3 3 0 000-6zM3 6h1M10 6h11M3 18h10M20 18h1',
-    home: 'M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z',
-    msg: 'M4 4h16v12H8l-4 4z',
-    cam: 'M9 3L7.2 5H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V7a2 2 0 00-2-2h-3.2L15 3H9zm3 15a5 5 0 110-10 5 5 0 010 10z',
-    web: 'M12 2a10 10 0 100 20 10 10 0 000-20zm0 2c1.4 1.600 2.300 3.700 2.500 6h-5C9.700 7.700 10.600 5.600 12 4zM4.300 14a8 8 0 010-4h3.200a17 17 0 000 4zM12 20c-1.400-1.600-2.300-3.700-2.500-6h5c-.2 2.300-1.100 4.400-2.500 6z',
-    mail: 'M3 5h18v14H3zm0 2l9 6 9-6',
-    phone: 'M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11 11 0 003.5.56 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.2.2 2.4.56 3.5a1 1 0 01-.25 1z',
-    music: 'M9 18V6l10-2v12M9 18a2.500 2.500 0 11-2.500-2.500M19 16a2.500 2.500 0 11-2.500-2.500',
-    note: 'M6 3h12v18H6zM9 8h6M9 12h6M9 16h4',
-    wx: 'M12 7a5 5 0 100 10 5 5 0 000-10z'
-  };
-  function osx(a) { if (A && A.openSetting) A.openSetting('android.settings.' + a); else stToast('Only works inside the launcher app'); }
-  function sub(title, build) { stPush(function () { var p = stPage(title, title); build(p, stSt()); return p; }); }
-  function appByRe(re) { var l = getApps(); for (var i = 0; i < l.length; i++) if (re.test((l[i].pkg + ' ' + l[i].name).toLowerCase())) return l[i]; return null; }
-  function openAppRe(re, fallback) { var a = appByRe(re); if (a) { hide(stg); setTimeout(function () { launchApp(a); }, 220); } else if (fallback) fallback(); else stToast('That app is not on this phone'); }
-  function stGeneral() {
-    sub('General', function (p, s) {
-      var g = grp(p.body);
-      sNav(g, 'About', null, function () { stAbout(); }, sico('#8E8E93', SP.about));
-      sNav(g, 'Software Update', null, function () { osx('SYSTEM_UPDATE_SETTINGS'); }, sico('#8E8E93', SP2.gen));
-      var g2 = grp(p.body);
-      sNav(g2, 'iPhone Storage', null, function () { stStorage(); }, sico('#8E8E93', SP.stor));
-      sNav(g2, 'Background App Refresh', null, function () { osx('IGNORE_BATTERY_OPTIMIZATION_SETTINGS'); }, sico('#8E8E93', SP.app));
-      var g3 = grp(p.body);
-      sNav(g3, 'Date & Time', null, function () { osx('DATE_SETTINGS'); }, sico('#007AFF', SP2.gen));
-      sNav(g3, 'Keyboard', null, function () { osx('INPUT_METHOD_SETTINGS'); }, sico('#8E8E93', SP2.gen));
-      sNav(g3, 'Language & Region', null, function () { osx('LOCALE_SETTINGS'); }, sico('#007AFF', SP2.web));
-      sNav(g3, 'AutoFill & Passwords', null, function () { osx('REQUEST_SET_AUTOFILL_SERVICE'); }, sico('#8E8E93', SP.key));
-      var g4 = grp(p.body);
-      sNav(g4, 'VPN & Device Management', null, function () { osx('VPN_SETTINGS'); }, sico('#8E8E93', SP.lock));
-      sNav(g4, 'AirDrop (nearby sharing)', null, function () { sys('bt'); }, sico('#007AFF', SP.bt));
-      var g5 = grp(p.body);
-      sNav(g5, 'Transfer or Reset', null, function () { osx('PRIVACY_SETTINGS'); }, sico('#8E8E93', SP2.gen));
-    });
-  }
-  function stFocus() {
-    sub('Focus', function (p, s) {
-      var g = grp(p.body, null, 'Do Not Disturb silences calls and alerts. Android asks permission the first time.');
-      sSwitch(g, 'Do Not Disturb', function () { return !!s.dnd; }, function () { if (A) A.toggle('dnd'); else stToast('Only works inside the launcher app'); }, sico('#5E5CE6', SP2.moon));
-      var g2 = grp(p.body);
-      sNav(g2, 'Allowed notifications & schedules', null, function () { osx('ZEN_MODE_SETTINGS'); }, sico('#5E5CE6', SP.notif));
-      sNav(g2, 'Sleep schedule', null, function () { osx('ZEN_MODE_AUTOMATION_SETTINGS'); }, sico('#32ADE6', SP2.moon));
-    });
-  }
-  function stScreenTime() {
-    sub('Screen Time', function (p, s) {
-      var g = grp(p.body);
-      sNav(g, 'See all activity', null, function () { openAppRe(/wellbeing/, function () { osx('USAGE_ACCESS_SETTINGS'); }); }, sico('#5E5CE6', SP2.hour));
-      sNav(g, 'App Limits & Downtime', null, function () { openAppRe(/wellbeing/, function () { osx('USAGE_ACCESS_SETTINGS'); }); }, sico('#FF9500', SP2.hour));
-      var g2 = grp(p.body, null, 'Recent apps in the launcher need Usage access.');
-      sNav(g2, 'Usage access for this launcher', s.usage ? 'On' : 'Off', function () { if (A) A.requestUsageAccess(); }, sico('#34C759', SP.app));
-    });
-  }
-  function stHome() {
-    sub('Home Screen & App Library', function (p) {
-      var g = grp(p.body, 'Home screen grid');
-      sSeg(g, String(cfg.cols), [['4', '4 across'], ['5', '5 across'], ['6', '6 across']], function (v) { cfg.cols = +v; changed(); });
-      sSlider(g, 'Icon size', cfg.size, 56, 110, function (v) { return v + ''; }, function (v) { cfg.size = v; changed(); });
-      sSwitch(g, 'Show app names', function () { return cfg.labels; }, function (v) { cfg.labels = v; changed(); });
-      var g2 = grp(p.body, 'Icon shape');
-      sSeg(g2, cfg.shape, [['squircle', 'Rounded'], ['circle', 'Circle'], ['square', 'Square']], function (v) { cfg.shape = v; changed(); });
-      var g3 = grp(p.body);
-      sSwitch(g3, 'Show clock on home', function () { return cfg.clock; }, function (v) { cfg.clock = v; changed(); });
-      sNav(g3, 'Widgets (long-press a widget)', null, function () { hide(stg); setTimeout(function () { wpicker(); }, 250); });
-      sNav(g3, 'App Library', null, function () { hide(stg); setTimeout(openLib, 250); });
-    });
-  }
-  function stAccess() {
-    sub('Accessibility', function (p) {
-      var g = grp(p.body, 'Display & Text Size');
-      sSwitch(g, 'Bold Text', function () { return stPref.bold; }, function (v) { stPref.bold = v; stPrefSave(); stTheme(); });
-      sSlider(g, 'Larger Text', stPref.textSize, 13, 24, function (v) { return v + ' pt'; }, function (v) { stPref.textSize = v; stPrefSave(); stTheme(); });
-      sSwitch(g, 'Reduce Motion', function () { return !!stPref.reduceMotion; }, function (v) { stPref.reduceMotion = v; stPrefSave(); document.body.classList.toggle('rm', v); });
-      var g2 = grp(p.body, 'Android accessibility');
-      sNav(g2, 'VoiceOver, Zoom, Display & Text Size', null, function () { osx('ACCESSIBILITY_SETTINGS'); }, sico('#007AFF', SP2.acc));
-      sNav(g2, 'Full Control (lock, screenshot, power)', null, function () { if (A) A.openAccessibilitySettings(); }, sico('#34C759', SP.lock));
-    });
-  }
-  function stSiri() {
-    sub('Siri & Search', function (p) {
-      var g = grp(p.body);
-      sNav(g, 'Ask the Assistant', null, function () { hide(stg); setTimeout(openAI, 220); }, sico('#5856D6', SP.ai));
-      sNav(g, 'Search the App Library', null, function () { hide(stg); setTimeout(openSearch, 300); }, sico('#8E8E93', SP.app));
-      var g2 = grp(p.body, null, 'Voice input uses the Android speech service.');
-      sNav(g2, 'Voice input & language', null, function () { osx('VOICE_INPUT_SETTINGS'); }, sico('#FF2D55', SP.snd));
-    });
-  }
-  function stSecurity() {
-    sub('Face ID & Passcode', function (p) {
-      var g = grp(p.body, null, 'Your launcher lock screen is separate from Android’s screen lock.');
-      sSwitch(g, 'Launcher lock screen', function () { return cfg.lockscreen; }, function (v) { cfg.lockscreen = v; save(); }, sico('#FF9500', SP.lock));
-      sNav(g, 'Customize lock screen', null, function () { hide(stg); setTimeout(function () { showLock(); setTimeout(function () { lsEdit(true); }, 500); }, 250); }, sico('#AF52DE', SP2.wall));
-      var g2 = grp(p.body);
-      sNav(g2, 'Face ID & Passcode', null, function () { osx('SECURITY_SETTINGS'); }, sico('#34C759', SP.key));
-    });
-  }
-  function stSOS() {
-    sub('Emergency SOS', function (p) {
-      var g = grp(p.body, null, 'Calls the international emergency number 112.');
-      sAct(g, 'Call emergency services', function () { if (A) A.dial('112'); else stToast('Only works inside the launcher app'); }, 'red');
-      var g2 = grp(p.body);
-      sNav(g2, 'Emergency information', null, function () { osx('DEVICE_INFO_SETTINGS'); }, sico('#FF3B30', SP2.sos));
-    });
-  }
-  function stPrivacy() {
-    sub('Privacy & Security', function (p, s) {
-      var g = grp(p.body);
-      sNav(g, 'Location Services', null, function () { sys('location'); }, sico('#007AFF', SP2.home));
-      sNav(g, 'App Privacy Report', null, function () { osx('PRIVACY_SETTINGS'); }, sico('#007AFF', SP.key));
-      sNav(g, 'Allow Phone: contacts, calls, call history', null, function () { if (A) A.requestPhonePerms(); else stToast('Only works inside the launcher app'); }, sico('#34C759', SP2.phone));
-      var g2 = grp(p.body);
-      sNav(g2, 'Security', null, function () { osx('SECURITY_SETTINGS'); }, sico('#8E8E93', SP.lock));
-      sNav(g2, 'Notification Access', null, function () { osx('NOTIFICATION_LISTENER_SETTINGS'); }, sico('#FF3B30', SP.notif));
-      sNav(g2, 'Allow apps from the Store', null, function () { osx('MANAGE_UNKNOWN_APP_SOURCES'); }, sico('#FF9500', SP.stor));
-    });
-  }
-  function stCCpage() { stCC(); }
-  function stAppsList() {
-    sub('Apps', function (p) {
-      var rows = [['Phone', SP2.phone, '#34C759', function () { hide(stg); setTimeout(openPhone, 220); }], ['Messages', SP2.msg, '#34C759', function () { openAppRe(/messag|mms|\.sms/); }], ['Camera', SP2.cam, '#8E8E93', function () { sys('camera'); }],
-        ['Safari (browser)', SP2.web, '#007AFF', function () { openAppRe(/chrome|browser|firefox|brave|opera/); }], ['Mail', SP2.mail, '#007AFF', function () { openAppRe(/mail/); }], ['Music (Fmusic)', SP2.music, '#FF2D55', function () { hide(stg); setTimeout(openMusic, 220); }],
-        ['Weather', SP2.wx, '#007AFF', function () { hide(stg); setTimeout(openWeather, 220); }], ['Notes', SP2.note, '#FFCC00', function () { hide(stg); setTimeout(function () { openBuiltin('notes'); }, 220); }], ['Wallet', SP2.wallet, '#1C1C1E', function () { hide(stg); setTimeout(function () { openBuiltin('wallet'); }, 220); }],
-        ['Health', SP.bat, '#FF2D55', function () { hide(stg); setTimeout(function () { openBuiltin('health'); }, 220); }], ['Calendar', SP2.gen, '#FF3B30', function () { hide(stg); setTimeout(function () { openBuiltin('cal'); }, 220); }], ['Store', SP.app, '#007AFF', function () { hide(stg); setTimeout(openStore, 220); }]];
-      var g = grp(p.body);
-      rows.forEach(function (r) { sNav(g, r[0], null, r[3], sico(r[2], r[1])); });
-    });
-  }
-  function stNotif() {
-    stPush(function () {
-      var p = stPage('Notifications'), s = stSt();
-      var g = grp(p.body, null, 'Do Not Disturb needs permission the first time. Android may ask you to allow it for this launcher.');
-      sSwitch(g, 'Do Not Disturb', function () { return !!s.dnd; }, function () { if (A) A.toggle('dnd'); else stToast('Only works inside the launcher app'); });
-      var g2 = grp(p.body);
-      sAct(g2, 'Show notification shade', function () { if (exactOn()) { hide(stg); setTimeout(openNC, 220); } else if (A) A.openNotifications(); });
-      sAct(g2, 'Phone notification settings', function () { sys('settings'); });
-      return p;
-    });
-  }
-  function stSounds() {
-    stPush(function () {
-      var p = stPage('Sounds'), s = stSt();
-      var g = grp(p.body, 'Volume');
-      sSlider(g, 'Media', s.volume || 0, 0, 100, function (v) { return v + '%'; }, function (v) { if (A) A.setVolume(v); });
-      var g2 = grp(p.body, null, 'Silent mode switches the ringer to vibrate.');
-      sSwitch(g2, 'Silent Mode', function () { return !!s.silent; }, function () { if (A) A.toggle('silent'); });
-      return p;
-    });
-  }
-  function stDisplay() {
-    stPush(function () {
-      var p = stPage('Display & Brightness', 'Display & Brightness'), s = stSt();
-      var g = grp(p.body, 'Settings appearance');
-      sSeg(g, stPref.appearance, [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Automatic']], function (v) { stPref.appearance = v; stPrefSave(); stTheme(); });
-      var g2 = grp(p.body, 'Brightness', A ? 'Changing brightness needs the \"modify system settings\" permission; Android will ask the first time.' : '');
-      sSlider(g2, 'Brightness', s.brightness || 50, 1, 100, function (v) { return v + '%'; }, function (v) { if (A) A.setBrightness(v); });
-      sSwitch(g2, 'Auto-Rotate', function () { return s.rotate !== false; }, function () { if (A) A.toggle('rotate'); });
-      var g3 = grp(p.body, 'Text');
-      g3.appendChild(E('div', 'preview', 'The quick brown fox jumps over the lazy dog.'));
-      sSlider(g3, 'Text Size', stPref.textSize, 13, 24, function (v) { return v + ' pt'; }, function (v) { stPref.textSize = v; stPrefSave(); stTheme(); });
-      sSwitch(g3, 'Bold Text', function () { return stPref.bold; }, function (v) { stPref.bold = v; stPrefSave(); stTheme(); });
-      var g4 = grp(p.body);
-      sNav(g4, 'Wallpaper & Icons', null, function () { hide(stg); setTimeout(openCz, 200); });
-      sNav(g4, 'More display settings', null, function () { sys('display'); });
-      return p;
-    });
-  }
-  function stBattery() {
-    stPush(function () {
-      var p = stPage('Battery');
-      var g = grp(p.body, 'Charge');
-      var r = E('div', 'row col'); r.innerHTML = '<div style="display:flex;justify-content:space-between"><span>Battery level</span><span style="color:var(--sub)" id="bl">—</span></div><div class="meter"><i id="bf" style="width:0"></i></div>';
-      g.appendChild(r);
-      try { var pc = A ? A.getBattery() : -1; if (pc >= 0) { r.querySelector('#bl').textContent = pc + '%'; r.querySelector('#bf').style.width = pc + '%'; } } catch (e) {}
-      var g2 = grp(p.body);
-      sNav(g2, 'Battery Saver', null, function () { sys('saver'); });
-      return p;
-    });
-  }
-  function fmtB(n) { if (n >= 1e9) return (n / 1e9).toFixed(1) + ' GB'; if (n >= 1e6) return (n / 1e6).toFixed(1) + ' MB'; return Math.round(n / 1e3) + ' KB'; }
-  function stStorage() {
-    stPush(function () {
-      var p = stPage('Storage');
-      var g = grp(p.body, 'Launcher data');
-      var r = E('div', 'row col'); r.innerHTML = '<div style="display:flex;justify-content:space-between"><span>Used</span><span style="color:var(--sub)" id="su">—</span></div><div class="meter"><i id="sf" style="width:1%"></i></div>';
-      g.appendChild(r);
-      if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (e) {
-        var u = e.usage || 0, q = e.quota || 1; r.querySelector('#su').textContent = fmtB(u) + ' of ' + fmtB(q); r.querySelector('#sf').style.width = Math.max(1, Math.min(100, u / q * 100)) + '%';
-      });
-      var g2 = grp(p.body, null, 'Restores the launcher to its default layout and settings. Your account stays signed in.');
-      sAct(g2, 'Reset Launcher Settings', function () {
-        iosAlert({ title: 'Reset Launcher Settings?', message: 'This restores the default layout and settings.', ok: 'Reset', destructive: true }, function () {
-          try { localStorage.removeItem('ios27cfg'); localStorage.removeItem('ios27st'); } catch (e) {}
-          location.reload();
-        });
-      }, 'red');
-      return p;
-    });
-  }
-  function stAbout() {
-    stPush(function () {
-      var p = stPage('About'), g = grp(p.body);
-      var ua = navigator.userAgent, m = /Android ([\d.]+)/.exec(ua), mod = /;\s*([^;)]+)\sBuild/.exec(ua);
-      var nm = 'iPhone', mdl = 'iPhone 17 Pro';
-      var rows = [['Name', nm, 1], ['iOS Version', '26.0'], ['Model Name', mdl], ['Model Number', 'MG8H4LL/A'], ['Serial Number', 'F2LXK9QD0N']];
-      rows.forEach(function (x) { g.appendChild(E('div', 'row', '<span class="l">' + esc(x[0]) + '</span><span class="v">' + esc(x[1]) + (x[2] ? ' <span style="opacity:.4">\u203A</span>' : '') + '</span>')); });
-      var gs = grp(p.body);
-      [['Songs', '0'], ['Videos', '0'], ['Photos', '0'], ['Applications', String(((window.__appCount) || 0) || '')], ['Capacity', '256 GB'], ['Available', '181.4 GB']].forEach(function (x) { if (x[1] === '') return; gs.appendChild(E('div', 'row', '<span class="l">' + esc(x[0]) + '</span><span class="v">' + esc(x[1]) + '</span>')); });
-      var gn = grp(p.body);
-      [['Wi-Fi Address', 'A4:83:E7:3C:19:5B'], ['Bluetooth', 'A4:83:E7:3C:19:5C'], ['Modem Firmware', '1.40.01'], ['SEID', '\u203A']].forEach(function (x) { gn.appendChild(E('div', 'row', '<span class="l">' + esc(x[0]) + '</span><span class="v">' + esc(x[1]) + '</span>')); });
-      var gl = grp(p.body);
-      ['Legal & Regulatory', 'Certificate Trust Settings'].forEach(function (x) { gl.appendChild(E('div', 'row', '<span class="l">' + esc(x) + '</span><span class="v" style="opacity:.4">\u203A</span>')); });
-      var g2 = grp(p.body, 'Permissions');
-      var s = stSt();
-      sNav(g2, 'Control Center actions', s.a11y ? 'On' : 'Off', function () { if (A) A.openAccessibilitySettings(); });
-      sNav(g2, 'Recent apps (usage access)', s.usage ? 'On' : 'Off', function () { if (A) A.requestUsageAccess(); });
-      var g3 = grp(p.body, 'Privacy');
-      g3.appendChild(E('div', 'row col', '<div class="sub" style="font-size:14px;line-height:1.4">The launcher and assistant work offline. The internet is used only when you sign in to your own account server. Passwords are sent over HTTPS and stored only as salted hashes; the sign-in token never leaves the app.</div>'));
-      return p;
-    });
-  }
-
-  /* ----- account ----- */
-  /* ----- iOS 26 style iCloud setup: welcome -> sign in / create -> ready ----- */
-  function icSetup(p, build) {
-    var CLOUD = '<svg width="58" height="58" viewBox="0 0 24 24" fill="#fff"><path d="M19.4 10.04A7.5 7.5 0 005.1 8.2 5.5 5.5 0 006.5 19h12a4.5 4.5 0 00.9-8.96z"/></svg>';
-    function clear() { p.body.innerHTML = ''; p.note = null; }
-    function hero(title, sub, icon) {
-      p.body.appendChild(E('div', '', '<div style="text-align:center;padding:30px 12px 14px"><div style="width:100px;height:100px;margin:0 auto 20px;border-radius:26px;background:linear-gradient(160deg,#5AC8FA,#007AFF);display:flex;align-items:center;justify-content:center;box-shadow:0 12px 32px rgba(0,122,255,.38)">' + (icon || CLOUD) + '</div><div style="font-size:30px;font-weight:700;letter-spacing:-.5px">' + title + '</div><div style="font-size:15px;opacity:.62;margin-top:9px;line-height:1.38;padding:0 8px">' + sub + '</div></div>'));
-    }
-    function btn(label, fn, kind) {
-      var b = E('div', '', esc(label));
-      b.style.cssText = kind === 'link' ? 'text-align:center;color:#0A84FF;font-size:17px;padding:14px;cursor:pointer' : 'margin:10px 4px;height:54px;border-radius:27px;background:#0A84FF;color:#fff;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 18px rgba(10,132,255,.35)';
-      b.onclick = fn; p.body.appendChild(b); return b;
-    }
-    function done(title, sub) {
-      clear(); hero(title, sub, '<svg width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>');
-      var g = grp(p.body, 'Syncs with iCloud', 'Layout, wallpaper choice, icon style, dock and hidden apps. Photos are not uploaded.');
-      sSwitch(g, 'Auto-sync', function () { return !!syncState.auto; }, function (v) { syncState.auto = v; saveSync(); });
-      btn('Done', function () { acctRefresh(); build(); });
-    }
-    function afterIn(msgTitle) {
-      acctRefresh();
-      api('GET', '/api/settings', null, function (s2, j2) {
-        if (s2 === 200 && j2.settings) { applySync(j2.settings); syncState.last = j2.updatedAt; saveSync(); } else pushSettings(true);
-        done(msgTitle, 'Your launcher settings are now synced with iCloud.');
-      });
-    }
-    function chk(id, pw) {
-      if (!/^[a-z0-9_.]{3,24}$/.test(id)) { sNote(p, 'ID: 3–24 letters, numbers, dot or underscore.'); return false; }
-      if (pw.length < 8) { sNote(p, 'Password needs at least 8 characters.'); return false; }
-      return true;
-    }
-    function welcome() {
-      clear(); hero('iCloud', 'Sign in to sync your layout, wallpaper and settings across your phones. No email or phone number needed.');
-      btn('Sign In', signin); btn('Create New iCloud ID', create, 'link');
-    }
-    function signin() {
-      clear(); hero('Sign in to iCloud', 'Enter your iCloud ID and password.');
-      var g = grp(p.body); var idI = sField(g, 'iCloud ID', 'text', 'name'), pwI = sField(g, 'Password', 'password', 'required');
-      btn('Next', function () {
-        var id = idI.value.trim().toLowerCase(), pw = pwI.value; if (!chk(id, pw)) return; sNote(p, 'Signing in…');
-        api('POST', '/api/login', { id: id, password: pw }, function (s, j) { if (s !== 200) { sNote(p, errText(s, j)); return; } afterIn('Welcome back'); });
-      });
-      btn('Forgot Password?', function () { stForgot(build); }, 'link'); btn('Back', welcome, 'link');
-    }
-    function create() {
-      clear(); hero('Create iCloud ID', 'Pick any ID and password. You get a recovery code in case you forget your password.');
-      var g = grp(p.body); var idI = sField(g, 'iCloud ID', 'text', 'name'), pwI = sField(g, 'Password', 'password', 'required'), vI = sField(g, 'Verify', 'password', 'retype password');
-      btn('Create', function () {
-        var id = idI.value.trim().toLowerCase(), pw = pwI.value; if (!chk(id, pw)) return;
-        if (pw !== vI.value) { sNote(p, 'Passwords don\u2019t match.'); return; }
-        sNote(p, 'Creating your iCloud ID…');
-        api('POST', '/api/register', { id: id, password: pw }, function (s, j) {
-          if (s === 201 || s === 200) { acctRefresh(); pushSettings(true); stRecovery(j.recovery, function () { done('iCloud is ready', 'Your iCloud ID ' + esc(id) + ' is set up.'); }); }
-          else sNote(p, errText(s, j));
-        });
-      });
-      btn('Back', welcome, 'link');
-    }
-    welcome();
-  }
-  function stAccount() {
-    acctRefresh();
-    var p = stPush(function () { return stPage('iCloud', 'iCloud'); });
-    function build() {
-      p.body.innerHTML = ''; p.body.appendChild(E('h1', '', 'iCloud')); p.note = null;
-      if (!acct.server) {
-        var g = grp(p.body, null, 'iCloud has no server yet. Enter its address (see DEPLOY.md in the project).');
-        sNav(g, 'Server', null, function () { stServer(build); });
-        return;
-      }
-      if (!acct.signedIn) { icSetup(p, build); return; }
-      var g = grp(p.body);
-      g.appendChild(E('div', 'row', '<span class="l">iCloud ID</span><span class="v">' + esc(acct.id) + '</span>'));
-      var g2 = grp(p.body, 'Sync', 'Syncs layout, wallpaper choice, icon style, dock and hidden apps. Photos are not uploaded.');
-      sSwitch(g2, 'Auto-sync', function () { return !!syncState.auto; }, function (v) { syncState.auto = v; saveSync(); });
-      sAct(g2, 'Upload Now', function () { sNote(p, 'Uploading…'); stMsgEl = p.note; pushSettings(false); });
-      sAct(g2, 'Download Settings', function () { sNote(p, 'Downloading…'); stMsgEl = p.note; pullSettings(); });
-      var g3 = grp(p.body, 'Security');
-      sNav(g3, 'Change Password', null, function () { stChangePw(); });
-      sNav(g3, 'New Recovery Code', null, function () { stNewRc(build); });
-      var g4 = grp(p.body);
-      sAct(g4, 'Sign Out', function () {
-        api('POST', '/api/logout', {}, function () { if (A) A.acctSignOut(); acctRefresh(); if (stack[0] && stack[0].refresh) stack[0].refresh(); build(); });
-      }, 'tint');
-      sNav(g4, 'Delete iCloud Account', null, function () { stDelete(build); });
-      if (!acct.builtIn) { var g5 = grp(p.body); sNav(g5, 'Server', acct.server.replace('https://', ''), function () { stServer(build); }); }
-    }
-    stMsgEl = null; p.rebuild = build; build();
-  }
-  // status text for pages built by stAccount goes to p.note; sync callbacks use stNote(), so point it at the visible page
-  var _stNote = stNote;
-  stNote = function (t) { var top = stack[stack.length - 1]; if (top && top.body) sNote(top, t); };
-  function stRecovery(code, done) {
-    var p = stPush(function () { return stPage('Recovery Code', 'Recovery Code'); });
-    var g = grp(p.body, null, 'Save this code somewhere safe (a note or screenshot). It is the only way to reset your password if you forget it — there is no email. It is shown once.');
-    g.appendChild(E('div', 'row col', '<div class="rc">' + esc(code || '') + '</div>'));
-    var g2 = grp(p.body);
-    sAct(g2, 'Copy Code', function () { try { navigator.clipboard.writeText(code).then(function () { sNote(p, 'Copied.'); }, function () { sNote(p, 'Press and hold the code to copy it.'); }); } catch (e) { sNote(p, 'Press and hold the code to copy it.'); } });
-    sAct(g2, 'I’ve Saved It', function () { stPop(); if (stack[0] && stack[0].refresh) stack[0].refresh(); if (done) done(); }, 'tint');
-  }
-  function stForgot(done) {
-    var p = stPush(function () { return stPage('Forgot Password', 'Reset Password'); });
-    var g = grp(p.body, null, 'Enter your ID, the recovery code you saved at sign-up, and a new password.');
-    var idI = sField(g, 'ID', 'text', 'your launcher ID'), rcI = sField(g, 'Code', 'text', 'XXXXX-XXXXX-XXXXX-XXXXX'), pwI = sField(g, 'New password', 'password', '8+ characters');
-    var g2 = grp(p.body);
-    sAct(g2, 'Reset Password', function () {
-      var id = idI.value.trim().toLowerCase(), rc = rcI.value.trim(), pw = pwI.value;
-      if (!id || !rc) { sNote(p, 'Enter your ID and recovery code.'); return; }
-      if (pw.length < 8) { sNote(p, 'New password needs at least 8 characters.'); return; }
-      sNote(p, 'Resetting…');
-      api('POST', '/api/recover', { id: id, recovery: rc, newPassword: pw }, function (s, j) {
-        if (s !== 200) { sNote(p, errText(s, j)); return; }
-        acctRefresh(); stPop(); if (stack[0] && stack[0].refresh) stack[0].refresh();
-        stRecovery(j.recovery, done); if (done) done();
-      });
-    });
-  }
-  function stChangePw() {
-    var p = stPush(function () { return stPage('Change Password', 'Change Password'); });
-    var g = grp(p.body, null, 'Changing your password signs out your other devices.');
-    var oI = sField(g, 'Current', 'password', 'current password'), nI = sField(g, 'New', 'password', '8+ characters');
-    var g2 = grp(p.body);
-    sAct(g2, 'Change Password', function () {
-      if (nI.value.length < 8) { sNote(p, 'New password needs at least 8 characters.'); return; }
-      api('POST', '/api/password', { oldPassword: oI.value, newPassword: nI.value }, function (s, j) {
-        if (s === 200) { oI.value = ''; nI.value = ''; sNote(p, 'Password changed.'); } else sNote(p, errText(s, j));
-      });
-    });
-  }
-  function stNewRc(done) {
-    var p = stPush(function () { return stPage('Recovery Code', 'New Recovery Code'); });
-    var g = grp(p.body, null, 'Your old recovery code stops working as soon as you make a new one.');
-    var pwI = sField(g, 'Password', 'password', 'your password');
-    var g2 = grp(p.body);
-    sAct(g2, 'Create New Code', function () {
-      api('POST', '/api/recovery-code', { password: pwI.value }, function (s, j) {
-        if (s === 200) { stPop(); stRecovery(j.recovery, done); } else sNote(p, errText(s, j));
-      });
-    });
-  }
-  function stDelete(done) {
-    var p = stPush(function () { return stPage('Delete Account', 'Delete Account'); });
-    var g = grp(p.body, null, 'This permanently deletes your launcher account and its saved settings from the server. This phone keeps its own settings.');
-    var pwI = sField(g, 'Password', 'password', 'your password');
-    var g2 = grp(p.body);
-    sAct(g2, 'Delete Account', function () {
-      if (!pwI.value) { sNote(p, 'Type your password first.'); return; }
-      iosAlert({ title: 'Delete Account?', message: 'This permanently deletes your account.', ok: 'Delete', destructive: true }, function () {
-        api('POST', '/api/account/delete', { password: pwI.value }, function (s, j) {
-          if (s === 200) { if (A) A.acctSignOut(); acctRefresh(); stPop(); if (stack[0] && stack[0].refresh) stack[0].refresh(); if (done) done(); }
-          else sNote(p, errText(s, j));
-        });
-      });
-    }, 'red');
-  }
-  function stServer(done) {
-    var p = stPush(function () { return stPage('Server', 'Server'); });
-    var g = grp(p.body, null, 'The https:// address of your launcher account server.');
-    var sI = sField(g, 'Address', 'url', 'https://your-server.example.com', acct.server || '');
-    var g2 = grp(p.body);
-    function saveIt() { var e = A ? A.acctSetServer(sI.value) : 'Only works inside the launcher app'; if (e) { sNote(p, e); return false; } acctRefresh(); sNote(p, 'Saved.'); return true; }
-    sAct(g2, 'Save', function () { if (saveIt() && done) done(); });
-    sAct(g2, 'Test Connection', function () {
-      if (!saveIt()) return; sNote(p, 'Testing…');
-      api('GET', '/health', null, function (s, j) { sNote(p, (s === 200 && j.ok) ? 'Connected ✓' : 'Could not reach the server: ' + errText(s, j)); });
-    });
-  }
-
+  /* ---------- Settings app: hosted from settings-app.html in a frame ---------- */
+  var stHost = $('stHost'), stack = [], stFrame = null;
   function acctRefresh() {
     if (A) { try { acct = JSON.parse(A.acctState()); } catch (e) {} }
-    if (stack[0] && stack[0].refresh) stack[0].refresh();
   }
   var storeCtl = null;
   function openStore() {
@@ -3274,12 +2602,14 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
   }
   $('psearch').addEventListener('click', function () { openSearch(); });
   function openSt() {
-    closeAll(); stTheme(); acctRefresh();
-    stShadow.innerHTML = '<style>' + ST_CSS + '</style><div id="app"></div>';
-    stApp = stShadow.getElementById('app'); stack = [];
-    var r = stRootPage(); stApp.appendChild(r.el); stack = [r];
+    closeAll(); acctRefresh();
+    stHost.innerHTML = '<iframe title="Settings" src="settings-app.html" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#000"></iframe>';
+    stFrame = stHost.firstChild; stDepth = 1;
     show(stg);
   }
+  var stDepth = 1;
+  window.addEventListener('message', function (e) { if (e.data && e.data.st === 'depth' && stFrame && e.source === stFrame.contentWindow) stDepth = e.data.n; });
+  function stPop() { if (stFrame && stDepth > 1) { stFrame.contentWindow.postMessage('st-back', '*'); stDepth--; return true; } return false; }
   window.stBack = function () { return stPop(); };
   acctRefresh();
 
@@ -3409,7 +2739,7 @@ input.txt { flex: 1; min-width: 0; border: 0; outline: 0; background: transparen
 
   window.onBack = function () {
     if (locked) return true;
-    if (isOpen(stg) && stack.length > 1) { stPop(); return true; }
+    if (isOpen(stg) && stPop()) return true;
     if (isOpen(stor) && storeCtl && storeCtl.depth() > 1) { storeCtl.back(); return true; }
     if (isOpen(wxs) && wxCtl && wxCtl.back()) return true;
     if (isOpen(mus) && musCtl && musCtl.depth() > 1) { musCtl.back(); return true; }
