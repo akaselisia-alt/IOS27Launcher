@@ -638,6 +638,18 @@
 <script src="kb-dict.js"></script>
 <script src="ios-keyboard.js"></script>
 <script>
+/* safety net: if the main script throws during start-up, show the error instead of a blank screen and always drop the splash */
+(function () {
+  var msg = '';
+  window.addEventListener('error', function (e) { if (!msg) msg = (e.message || 'error') + (e.lineno ? ' (line ' + e.lineno + ')' : ''); });
+  setTimeout(function () {
+    var bs = document.getElementById('bootsplash'); if (!bs) return;
+    if (msg) { var d = document.createElement('div'); d.style.cssText = 'position:absolute;left:16px;right:16px;bottom:60px;color:#ff8a80;font:12px/1.4 monospace;text-align:center'; d.textContent = 'Start-up error: ' + msg; bs.appendChild(d); }
+    else { document.body.classList.remove('boot'); bs.parentNode && bs.parentNode.removeChild(bs); }
+  }, 6000);
+})();
+</script>
+<script>
 (function () {
   var A = window.Android;
   var $ = function (id) { return document.getElementById(id); };
