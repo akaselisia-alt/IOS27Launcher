@@ -633,6 +633,7 @@
 <script src="messages-ui.js"></script>
 <script src="camera-ui.js"></script>
 <script src="glass-ui.js"></script>
+<script src="settings-ui.js"></script>
 <script src="lock-glass.js"></script>
 <script src="kb-dict.js"></script>
 <script src="ios-keyboard.js"></script>
@@ -2610,7 +2611,8 @@
   $('psearch').addEventListener('click', function () { openSearch(); });
   function openSt() {
     closeAll(); acctRefresh();
-    stHost.innerHTML = '<iframe title="Settings" src="settings-app.html" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#000"></iframe>';
+    stHost.innerHTML = '<iframe title="Settings" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#000"></iframe>';
+    stHost.firstChild.srcdoc = window.SETTINGS_HTML || '<body style="background:#000;color:#fff;font:16px sans-serif;padding:40px">Settings failed to load.</body>';
     stFrame = stHost.firstChild; stDepth = 1;
     show(stg);
   }
