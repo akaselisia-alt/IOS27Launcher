@@ -718,11 +718,11 @@
   function lwGet() { try { return localStorage.getItem('p18.lwall') || 'clouds'; } catch (e) { return 'clouds'; } }
   function lwSet(v) { try { localStorage.setItem('p18.lwall', v); } catch (e) {} applyWall(); }
   function applyLW() {
-    var lw = lwGet(), l = $('lsWall'), L = $('ls'); L.classList.toggle('lw', lw !== 'clouds');
+    var lw = lwGet(), l = $('lsWall'), L = $('ls'); L.classList.toggle('lwp', lw !== 'clouds');
     if (lw === 'clouds' || lw === 'same') return;
     l.innerHTML = '';
-    if (lw === 'photo') { var ph = null; try { ph = localStorage.getItem('p18.lwphoto'); } catch (e) {} if (ph) { l.style.background = SCRIM + ', url("' + ph + '") center/cover'; return; } L.classList.remove('lw'); return; }
-    var p = WALLS[lw]; if (p) l.style.background = SCRIM + ', ' + p.css; else L.classList.remove('lw');
+    if (lw === 'photo') { var ph = null; try { ph = localStorage.getItem('p18.lwphoto'); } catch (e) {} if (ph) { l.style.background = SCRIM + ', url("' + ph + '") center/cover'; return; } L.classList.remove('lwp'); return; }
+    var p = WALLS[lw]; if (p) l.style.background = SCRIM + ', ' + p.css; else L.classList.remove('lwp');
   }
   function applyWall() { applyWall0(); try { applyLW(); } catch (e) {} }
   function applyWall0() {

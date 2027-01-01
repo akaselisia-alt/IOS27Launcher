@@ -9,7 +9,7 @@
   var CSS = '' +
     'html body #ls{background:#000}' +
     'html body #ls #lsWall{display:none}' +
-    'html body #ls.lw #lsWall{display:block}#ls.lw #lgBack,#ls.lw #lgFront{display:none}' +
+    'html body #ls.lwp #lsWall{display:block}#ls.lwp #lgBack,#ls.lwp #lgFront{display:none}' +
     '#lgBack,#lgFront{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}' +
     '#lgBack{z-index:0}#lgFront{z-index:2;animation:lgDrift 46s ease-in-out infinite alternate}' +
     '@keyframes lgDrift{from{transform:translate3d(-6px,0,0)}to{transform:translate3d(8px,-3px,0)}}' +
